@@ -113,7 +113,8 @@ export function Navbar() {
   const isOpd = pathname.startsWith('/opd')
   const isEvaluation = pathname.startsWith('/evaluasi')
   const dashboardHref = user?.role === 'SUPER_ADMIN' ? '/admin' : '/opd'
-  const isHome = pathname === '/'
+  // Apply the crisp SumoPod morphing look across all public pages (excluding /evaluasi)
+  const isHome = !isEvaluation
 
   const [isScrolled, setIsScrolled] = useState(false)
 
@@ -130,19 +131,43 @@ export function Navbar() {
   }, [])
 
   // Dynamic navbar styling:
-  // - Homepage (/): completely transparent at top (merging into the jumbotron), frosts when scrolling.
+  // - Homepage (/): Choreographed morphing navbar:
+  //   - Scrolling down: detaches & narrows into a floating pill smoothly.
+  //   - Returning to top: widens first (0ms delay), then glides up to stick to the top edge & flattens (220ms delay).
   // - Sub-pages (/alur-proses, /hasil, etc.): solid fixed brand navbar.
-  const navbarClasses = isHome
-    ? isScrolled
-      ? 'bg-[#154E9E]/95 dark:bg-[#0B0C10]/95 backdrop-blur-md border-b border-white/10 shadow-md text-white'
-      : 'bg-transparent border-b border-transparent text-white'
-    : 'bg-[#154E9E] dark:bg-[#0B0C10]/95 backdrop-blur-md border-b border-white/10 shadow-sm text-white'
+  const navOuterClasses = isHome
+    ? `fixed top-0 left-0 right-0 z-50 w-full pointer-events-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isScrolled ? 'pt-2.5 px-3 sm:px-6 delay-0' : 'pt-0 px-0 delay-[220ms]'
+      }`
+    : 'fixed top-0 left-0 right-0 z-50 w-full bg-[#154E9E] dark:bg-[#0B0C10]/95 backdrop-blur-md border-b border-white/10 shadow-sm text-white transition-all duration-300'
+
+  const navShellClasses = isHome
+    ? `mx-auto w-full pointer-events-auto backdrop-blur-md text-[#050505] dark:text-[#f5f5f5] ${
+        isScrolled
+          ? 'max-w-[1160px] rounded-full bg-white/95 dark:bg-[#111111]/95 border border-[#e4e4e4] dark:border-[#303030] shadow-[0_10px_30px_rgba(17,24,39,0.08)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)]'
+          : 'max-w-[1920px] rounded-none bg-white/90 dark:bg-[#0a0a0a]/90 border-b border-x-0 border-t-0 border-[#e8ebfd] dark:border-[#242424] shadow-none'
+      }`
+    : 'w-full'
+
+  const navShellStyle = isHome
+    ? {
+        transition: isScrolled
+          ? 'max-width 420ms cubic-bezier(0.22,1,0.36,1) 0ms, border-radius 350ms cubic-bezier(0.22,1,0.36,1) 0ms, background-color 300ms ease 0ms, border-color 300ms ease 0ms, box-shadow 350ms ease 0ms'
+          : 'max-width 320ms cubic-bezier(0.22,1,0.36,1) 0ms, border-radius 280ms cubic-bezier(0.22,1,0.36,1) 220ms, background-color 280ms ease 220ms, border-color 280ms ease 220ms, box-shadow 280ms ease 220ms'
+      }
+    : undefined
+
+  const navInnerClasses = isHome
+    ? `w-full max-w-[1280px] mx-auto flex items-center justify-between gap-2 transition-[height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isScrolled ? 'h-14 px-4 sm:px-5 delay-0' : 'h-16 px-5 sm:px-8 2xl:px-0 delay-[220ms]'
+      }`
+    : 'w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2'
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${navbarClasses}`}>
-        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <nav className={navOuterClasses}>
+        <div className={navShellClasses} style={navShellStyle}>
+          <div className={navInnerClasses}>
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group py-0.5 min-w-0 shrink-0">
             <div className="w-8 h-8 flex items-center justify-center shrink-0">
@@ -155,25 +180,44 @@ export function Navbar() {
               />
             </div>
             <div className="flex flex-col leading-tight min-w-0">
-              <span className="font-semibold text-sm sm:text-base tracking-tight text-white dark:text-ink">PEKPPP.ext</span>
-              <span className="text-[10px] sm:text-[11px] font-medium tracking-wider text-white/80 dark:text-ink-muted">Kutai Barat</span>
+              <span
+                className={`font-semibold text-sm sm:text-base tracking-tight ${
+                  isHome ? 'text-[#050505] dark:text-[#f5f5f5]' : 'text-white dark:text-ink'
+                }`}>
+                PEKPPP.ext
+              </span>
+              <span
+                className={`text-[10px] sm:text-[11px] font-medium tracking-wider ${
+                  isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-white/80 dark:text-ink-muted'
+                }`}>
+                Kutai Barat
+              </span>
             </div>
           </Link>
 
           {/* Center Section: Public Nav Pills */}
           {!isEvaluation && (
-            <div className="hidden lg:flex items-center gap-1 p-1 bg-black/15 backdrop-blur-sm border border-white/15 rounded-full shadow-inner dark:bg-white/[0.06] dark:border-white/10">
+            <div
+              className={
+                isHome
+                  ? 'hidden lg:flex items-center gap-0.5'
+                  : 'hidden lg:flex items-center gap-1 p-1 bg-black/15 backdrop-blur-sm border border-white/15 rounded-full shadow-inner dark:bg-white/[0.06] dark:border-white/10'
+              }>
               {NAV_ITEMS.map((item) => {
                 const isActive = pathname === item.href
+                const linkClass = isHome
+                  ? isActive
+                    ? 'bg-[#e8ebfd] text-[#1433d6] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+                    : 'text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c] font-normal'
+                  : isActive
+                    ? 'bg-white text-brand dark:bg-brand dark:text-white font-semibold shadow-sm'
+                    : 'text-white/85 hover:text-white hover:bg-white/10 dark:text-ink-secondary dark:hover:text-white dark:hover:bg-white/[0.08] font-normal'
+
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-4 py-1.5 rounded-full text-xs transition-all whitespace-nowrap ${
-                      isActive
-                        ? 'bg-white text-brand dark:bg-brand dark:text-white font-semibold shadow-sm'
-                        : 'text-white/85 hover:text-white hover:bg-white/10 dark:text-ink-secondary dark:hover:text-white dark:hover:bg-white/[0.08] font-normal'
-                    }`}>
+                    className={`px-3.5 py-1.5 rounded-full text-xs transition-all whitespace-nowrap ${linkClass}`}>
                     {item.label}
                   </Link>
                 )
@@ -184,16 +228,20 @@ export function Navbar() {
           {/* Right Section: Notification Bell + Profile (Desktop) + Hamburger (Mobile) */}
           <div className="flex items-center gap-2 sm:gap-2.5">
             {isEvaluation && <EvaluationNavbarStatus variant="navbar" className="flex" />}
-            {user && <NotificationBell />}
+            {user && <NotificationBell variant={isHome ? 'public' : 'default'} />}
 
             {/* Desktop User Dropdown */}
             <div className="hidden lg:block">
               {user ? (
-                <UserNavDropdown user={user} />
+                <UserNavDropdown user={user} variant={isHome ? 'public' : 'default'} />
               ) : (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-white/90 text-brand dark:bg-brand dark:hover:bg-brand-hover dark:text-white text-xs font-semibold transition-all shadow-sm cursor-pointer">
+                  className={
+                    isHome
+                      ? 'inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white text-xs font-medium transition-all active:scale-95 cursor-pointer'
+                      : 'inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-white/90 text-brand dark:bg-brand dark:hover:bg-brand-hover dark:text-white text-xs font-semibold transition-all shadow-sm cursor-pointer'
+                  }>
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Masuk</span>
                 </Link>
@@ -205,10 +253,15 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white dark:bg-surface-elevated dark:hover:bg-surface-subtle dark:border-stroke dark:text-ink flex items-center justify-center transition-all cursor-pointer shadow-sm shrink-0">
+              className={
+                isHome
+                  ? 'lg:hidden w-9 h-9 rounded-full bg-[#fafaf9] hover:bg-[#f0f0ef] border border-[#e4e4e4] text-[#050505] dark:bg-[#1c1c1c] dark:hover:bg-[#262626] dark:border-[#303030] dark:text-[#f5f5f5] flex items-center justify-center transition-all cursor-pointer shrink-0'
+                  : 'lg:hidden w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white dark:bg-surface-elevated dark:hover:bg-surface-subtle dark:border-stroke dark:text-ink flex items-center justify-center transition-all cursor-pointer shadow-sm shrink-0'
+              }>
               <Menu className="w-4 h-4" />
             </button>
           </div>
+        </div>
         </div>
       </nav>
 
@@ -226,11 +279,18 @@ export function Navbar() {
 
         {/* Drawer Panel */}
         <aside
-          className={`absolute top-0 right-0 bottom-0 w-[85vw] max-w-[340px] bg-canvas border-l border-stroke shadow-2xl flex flex-col justify-between overflow-y-auto transition-transform duration-300 ease-out ${
-            mobileDrawerOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}>
+          className={`absolute top-0 right-0 bottom-0 w-[85vw] max-w-[340px] shadow-2xl flex flex-col justify-between overflow-y-auto transition-transform duration-300 ease-out ${
+            isHome
+              ? 'bg-white dark:bg-[#0a0a0a] border-l border-[#e4e4e4] dark:border-[#303030]'
+              : 'bg-canvas border-l border-stroke'
+          } ${mobileDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           {/* Drawer Header */}
-          <div className="p-4 sm:p-5 border-b border-stroke flex items-center justify-between gap-3 bg-surface">
+          <div
+            className={`p-4 sm:p-5 border-b flex items-center justify-between gap-3 ${
+              isHome
+                ? 'bg-white dark:bg-[#0a0a0a] border-[#e4e4e4] dark:border-[#242424]'
+                : 'bg-surface border-stroke'
+            }`}>
             <Link
               href="/"
               onClick={() => setMobileDrawerOpen(false)}
@@ -245,8 +305,18 @@ export function Navbar() {
                 />
               </div>
               <div className="flex flex-col leading-tight">
-                <span className="font-semibold text-sm tracking-tight text-ink">PEKPPP.ext</span>
-                <span className="text-[10px] font-medium tracking-wider text-ink-muted">Kutai Barat</span>
+                <span
+                  className={`font-semibold text-sm tracking-tight ${
+                    isHome ? 'text-[#050505] dark:text-[#f5f5f5]' : 'text-ink'
+                  }`}>
+                  PEKPPP.ext
+                </span>
+                <span
+                  className={`text-[10px] font-medium tracking-wider ${
+                    isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-ink-muted'
+                  }`}>
+                  Kutai Barat
+                </span>
               </div>
             </Link>
 
@@ -254,7 +324,11 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileDrawerOpen(false)}
               aria-label="Tutup menu navigasi"
-              className="min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-surface-subtle hover:bg-stroke/30 text-ink flex items-center justify-center transition-colors cursor-pointer border border-stroke/50">
+              className={`min-w-[40px] min-h-[40px] w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer border ${
+                isHome
+                  ? 'bg-[#fafaf9] hover:bg-[#f0f0ef] border-[#e4e4e4] text-[#050505] dark:bg-[#1c1c1c] dark:hover:bg-[#262626] dark:border-[#303030] dark:text-[#f5f5f5]'
+                  : 'bg-surface-subtle hover:bg-stroke/30 text-ink border-stroke/50'
+              }`}>
               <X className="w-4.5 h-4.5" />
             </button>
           </div>
@@ -263,14 +337,26 @@ export function Navbar() {
           <div className="p-4 space-y-5 flex-1 overflow-y-auto">
             {/* Context Capsule for Logged-In Roles */}
             {user && (
-              <div className="p-3 rounded-xl bg-surface border border-stroke/60 space-y-1">
+              <div
+                className={`p-3.5 space-y-1 ${
+                  isHome
+                    ? 'rounded-[15px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030]'
+                    : 'rounded-xl bg-surface border border-stroke/60'
+                }`}>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-ink truncate">{user.fullName}</span>
-                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-brand-light text-brand border border-brand/20 shrink-0">
+                  <span className={`font-semibold truncate ${isHome ? 'text-[#050505] dark:text-[#f5f5f5]' : 'text-ink'}`}>
+                    {user.fullName}
+                  </span>
+                  <span
+                    className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${
+                      isHome
+                        ? 'bg-[#e8ebfd] text-[#1433d6] dark:bg-[#1b1d26] dark:text-[#8ea2ff]'
+                        : 'bg-brand-light text-brand border border-brand/20'
+                    }`}>
                     {user.role === 'SUPER_ADMIN' ? 'Admin' : 'OPD'}
                   </span>
                 </div>
-                <div className="text-[11px] text-ink-muted truncate font-mono">
+                <div className={`text-[11px] truncate font-mono ${isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-ink-muted'}`}>
                   {user.email}
                 </div>
               </div>
@@ -278,24 +364,39 @@ export function Navbar() {
 
             {/* Navigation Links */}
             <div className="space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted px-2 pb-1.5">
+              <div
+                className={`text-[10px] font-semibold uppercase tracking-wider px-3 pb-1.5 ${
+                  isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-ink-muted font-bold'
+                }`}>
                 Navigasi Halaman
               </div>
               <nav className="space-y-1">
                 {NAV_ITEMS.map((item) => {
                   const isActive = pathname === item.href
                   const Icon = item.icon
+                  const itemClasses = isHome
+                    ? isActive
+                      ? 'rounded-full bg-[#e8ebfd] text-[#1433d6] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+                      : 'rounded-full text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c]'
+                    : isActive
+                      ? 'rounded-xl bg-brand text-white font-semibold shadow-2xs'
+                      : 'rounded-xl text-ink-secondary hover:text-ink hover:bg-surface border border-transparent'
+
+                  const iconClasses = isHome
+                    ? isActive
+                      ? 'text-[#1433d6] dark:text-[#f5f5f5]'
+                      : 'text-[#646464] dark:text-[#a3a3a3]'
+                    : isActive
+                      ? 'text-white'
+                      : 'text-ink-muted'
+
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileDrawerOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-colors min-h-[44px] ${
-                        isActive
-                          ? 'bg-brand text-white font-semibold shadow-2xs'
-                          : 'text-ink-secondary hover:text-ink hover:bg-surface border border-transparent'
-                      }`}>
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-ink-muted'}`} />
+                      className={`flex items-center gap-3 px-3.5 py-2.5 text-[13px] transition-colors min-h-[44px] ${itemClasses}`}>
+                      <Icon className={`w-4 h-4 shrink-0 ${iconClasses}`} />
                       <span className="flex-1">{item.label}</span>
                     </Link>
                   )
@@ -304,18 +405,35 @@ export function Navbar() {
             </div>
 
             {/* Theme Mode Segmented Switcher (System, Dark, Light) */}
-            <div className="space-y-1.5 pt-2 border-t border-stroke/40">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted px-2">
+            <div
+              className={`space-y-2 pt-3 border-t ${
+                isHome ? 'border-[#e4e4e4] dark:border-[#242424]' : 'border-stroke/40'
+              }`}>
+              <div
+                className={`text-[10px] font-semibold uppercase tracking-wider px-3 ${
+                  isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-ink-muted font-bold'
+                }`}>
                 Tampilan Tema
               </div>
-              <div className="grid grid-cols-3 p-1 bg-surface-subtle rounded-xl border border-stroke/60 gap-1">
+              <div
+                className={`grid grid-cols-3 p-1 gap-1 border ${
+                  isHome
+                    ? 'bg-[#fafaf9] dark:bg-[#141414] rounded-full border-[#e4e4e4] dark:border-[#303030]'
+                    : 'bg-surface-subtle rounded-xl border-stroke/60'
+                }`}>
                 <button
                   type="button"
                   onClick={() => applyTheme('system')}
-                  className={`py-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    isHome ? 'rounded-full' : 'rounded-lg'
+                  } ${
                     themeMode === 'system'
-                      ? 'bg-surface-elevated text-ink shadow-2xs font-semibold'
-                      : 'text-ink-muted hover:text-ink'
+                      ? isHome
+                        ? 'bg-white dark:bg-[#262626] text-[#050505] dark:text-[#f5f5f5] shadow-xs font-semibold'
+                        : 'bg-surface-elevated text-ink shadow-2xs font-semibold'
+                      : isHome
+                        ? 'text-[#646464] dark:text-[#a3a3a3] hover:text-[#050505] dark:hover:text-[#f5f5f5]'
+                        : 'text-ink-muted hover:text-ink'
                   }`}>
                   <Monitor className="w-3.5 h-3.5" />
                   <span>Sistem</span>
@@ -323,10 +441,16 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => applyTheme('light')}
-                  className={`py-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    isHome ? 'rounded-full' : 'rounded-lg'
+                  } ${
                     themeMode === 'light'
-                      ? 'bg-surface-elevated text-ink shadow-2xs font-semibold'
-                      : 'text-ink-muted hover:text-ink'
+                      ? isHome
+                        ? 'bg-white dark:bg-[#262626] text-[#050505] dark:text-[#f5f5f5] shadow-xs font-semibold'
+                        : 'bg-surface-elevated text-ink shadow-2xs font-semibold'
+                      : isHome
+                        ? 'text-[#646464] dark:text-[#a3a3a3] hover:text-[#050505] dark:hover:text-[#f5f5f5]'
+                        : 'text-ink-muted hover:text-ink'
                   }`}>
                   <Sun className="w-3.5 h-3.5 text-amber-500" />
                   <span>Terang</span>
@@ -334,10 +458,16 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => applyTheme('dark')}
-                  className={`py-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    isHome ? 'rounded-full' : 'rounded-lg'
+                  } ${
                     themeMode === 'dark'
-                      ? 'bg-surface-elevated text-ink shadow-2xs font-semibold'
-                      : 'text-ink-muted hover:text-ink'
+                      ? isHome
+                        ? 'bg-white dark:bg-[#262626] text-[#050505] dark:text-[#f5f5f5] shadow-xs font-semibold'
+                        : 'bg-surface-elevated text-ink shadow-2xs font-semibold'
+                      : isHome
+                        ? 'text-[#646464] dark:text-[#a3a3a3] hover:text-[#050505] dark:hover:text-[#f5f5f5]'
+                        : 'text-ink-muted hover:text-ink'
                   }`}>
                   <Moon className="w-3.5 h-3.5 text-blue-400" />
                   <span>Gelap</span>
@@ -347,13 +477,22 @@ export function Navbar() {
           </div>
 
           {/* Drawer Footer: Dashboard Shortcut & Auth Action */}
-          <div className="p-4 border-t border-stroke bg-surface space-y-2">
+          <div
+            className={`p-4 border-t space-y-2 ${
+              isHome
+                ? 'bg-white dark:bg-[#0a0a0a] border-[#e4e4e4] dark:border-[#242424]'
+                : 'bg-surface border-stroke'
+            }`}>
             {user ? (
               <>
                 <Link
                   href={dashboardHref}
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-2xs cursor-pointer">
+                  className={`w-full min-h-[44px] py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    isHome
+                      ? 'rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white active:scale-[0.98]'
+                      : 'rounded-xl bg-brand hover:bg-brand-hover text-white shadow-2xs'
+                  }`}>
                   <LayoutDashboard className="w-4 h-4" />
                   <span>{user.role === 'SUPER_ADMIN' ? 'Admin Dashboard' : 'Dashboard OPD'}</span>
                 </Link>
@@ -361,7 +500,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/60 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                  className={`w-full min-h-[44px] py-2.5 px-4 border border-rose-200 dark:border-rose-900/40 bg-rose-50/60 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    isHome ? 'rounded-full' : 'rounded-xl'
+                  }`}>
                   <LogOut className="w-4 h-4" />
                   <span>Keluar Akun</span>
                 </button>
@@ -370,7 +511,11 @@ export function Navbar() {
               <Link
                 href="/login"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-hz-button">
+                className={`w-full min-h-[44px] py-2.5 px-4 text-xs font-medium flex items-center justify-center gap-2 transition-all ${
+                  isHome
+                    ? 'rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white active:scale-[0.98]'
+                    : 'rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold shadow-hz-button'
+                }`}>
                 <LogIn className="w-4 h-4" />
                 <span>Masuk ke Portal</span>
               </Link>

@@ -6,7 +6,8 @@ import { Bell, Check, CheckCheck, ExternalLink, Loader2 } from 'lucide-react'
 import { getNotificationsAction, markAsReadAction, markAllAsReadAction, NotificationData } from '../../actions/notification-actions'
 import { usePathname } from 'next/navigation'
 
-export function NotificationBell() {
+export function NotificationBell({ variant = 'default' }: { variant?: 'default' | 'public' }) {
+  const isPublic = variant === 'public'
   const pathname = usePathname()
   const [notifications, setNotifications] = useState<NotificationData[]>([])
   const [unreadCount, setUnreadCount] = useState<number>(0)
@@ -119,11 +120,18 @@ export function NotificationBell() {
           setIsOpen(next)
           if (next) fetchNotifications(true)
         }}
-        className="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer shadow-sm group shrink-0"
+        className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer group shrink-0 ${
+          isPublic
+            ? 'bg-[#fafaf9] hover:bg-[#f0f0ef] border border-[#e4e4e4] text-[#050505] dark:bg-[#1c1c1c] dark:hover:bg-[#262626] dark:border-[#303030] dark:text-[#f5f5f5]'
+            : 'bg-white/15 hover:bg-white/25 border border-white/20 text-white shadow-sm'
+        }`}
         title="Notifikasi">
-        <Bell className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+        <Bell className={`w-4 h-4 group-hover:scale-110 transition-transform ${isPublic ? 'text-[#050505] dark:text-[#f5f5f5]' : 'text-white'}`} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-mono font-bold flex items-center justify-center border-2 border-brand dark:border-[#0B0C10] shadow-xs">
+          <span
+            className={`absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-mono font-bold flex items-center justify-center border-2 shadow-xs ${
+              isPublic ? 'border-white dark:border-[#111111]' : 'border-brand dark:border-[#0B0C10]'
+            }`}>
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

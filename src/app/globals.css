@@ -27,10 +27,10 @@
   --line: #D9E7F4;
   --line-subtle: #DFEDF8;
   --line-border: #D9E7F4;
-  --brand: #1D5BB9;
-  --brand-hover: #154694;
-  --brand-light: #EEF4FD;
-  --brand-muted: #C9DCFB;
+  --brand: #1433d6;
+  --brand-hover: #0b25ae;
+  --brand-light: #e8ebfd;
+  --brand-muted: #d2d9fb;
 
   --nav-visible-height: 64px;
   --navbar-translate-y: 0px;
@@ -113,10 +113,10 @@ html {
 
 /* Warm Minimalist Bento utilities */
 .bg-hz-brand {
-  background-color: #1D5BB9 !important;
+  background-color: #1433d6 !important;
 }
 .hover\:bg-hz-brand-hover:hover {
-  background-color: #154694 !important;
+  background-color: #0b25ae !important;
 }
 .bg-hz-brand-light {
   background-color: #EEF4FD !important;
@@ -868,4 +868,111 @@ html {
     border: none !important;
     box-shadow: none !important;
   }
+}
+
+/* ── Scoped SumoPod-Inspired Public Pages Design System (Excludes /admin, /opd, /evaluasi) ── */
+.sumopod-public,
+.sumopod-landing {
+  --sp-bg: #ffffff;
+  --sp-surface: #fafaf9;
+  --sp-card: #ffffff;
+  --sp-border: #e4e4e4;
+  --sp-line: #e8ebfd;
+  --sp-ink: #050505;
+  --sp-copy: #505050;
+  --sp-subtle: #646464;
+  --sp-brand: #1433d6;
+  --sp-brand-dark: #0b25ae;
+  --sp-brand-soft: #e8ebfd;
+  --sp-brand-pale: #f6f7fe;
+  --sp-ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Override semantic app tokens strictly within public pages */
+  --canvas: #ffffff;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #fafaf9;
+  --surface-muted: #f6f7fe;
+  --stroke: #e4e4e4;
+  --stroke-soft: #ececec;
+  --line: #e4e4e4;
+  --line-subtle: #f0f0ef;
+  --line-border: #e4e4e4;
+  --ink: #050505;
+  --ink-secondary: #505050;
+  --ink-muted: #646464;
+  --ink-faint: #8a8a8a;
+  --brand: #1433d6;
+  --brand-hover: #0b25ae;
+  --brand-light: #e8ebfd;
+  --brand-muted: #d2d9fb;
+
+  background-color: var(--sp-bg);
+  color: var(--sp-ink);
+}
+
+.dark .sumopod-public,
+.dark .sumopod-landing {
+  --sp-bg: #0a0a0a;
+  --sp-surface: #141414;
+  --sp-card: #1c1c1c;
+  --sp-border: #303030;
+  --sp-line: #292929;
+  --sp-ink: #f5f5f5;
+  --sp-copy: #c4c4c4;
+  --sp-subtle: #a3a3a3;
+  --sp-brand: #1433d6;
+  --sp-brand-dark: #242424;
+  --sp-brand-soft: #262626;
+  --sp-brand-pale: #1b1d26;
+
+  --canvas: #0a0a0a;
+  --card: #1c1c1c;
+  --surface: #1c1c1c;
+  --surface-elevated: #242424;
+  --surface-subtle: #141414;
+  --surface-muted: #141414;
+  --stroke: #303030;
+  --stroke-soft: #262626;
+  --line: #303030;
+  --line-subtle: #242424;
+  --line-border: #303030;
+  --ink: #f5f5f5;
+  --ink-secondary: #c4c4c4;
+  --ink-muted: #a3a3a3;
+  --ink-faint: #737373;
+  --brand: #4d6bff;
+  --brand-hover: #3b5bff;
+  --brand-light: #1b1d26;
+  --brand-muted: #242942;
+}
+
+.sumopod-public h1,
+.sumopod-public h2,
+.sumopod-landing .font-display {
+  font-family: var(--font-landing-display), var(--font-google-sans), sans-serif;
+}
+
+.sumopod-landing .sp-pressable {
+  transition: transform 0.15s var(--sp-ease-ui), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.sumopod-landing .sp-pressable:active {
+  transform: scale(0.96);
+}
+
+.sumopod-landing .sp-card {
+  background-color: var(--sp-card);
+  border: 1px solid var(--sp-border);
+  transition: transform 0.22s var(--sp-ease-ui), border-color 0.2s ease, box-shadow 0.22s var(--sp-ease-ui);
+}
+
+.sumopod-landing .sp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+}
+
+.dark .sumopod-landing .sp-card:hover {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
 }

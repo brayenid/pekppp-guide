@@ -8,7 +8,8 @@ import { FormModal } from '../ui/FormModal'
 import { Button } from '../ui/Button'
 import { toast } from 'sonner'
 
-export function UserNavDropdown({ user }: { user: UserSession }) {
+export function UserNavDropdown({ user, variant = 'default' }: { user: UserSession; variant?: 'default' | 'public' }) {
+  const isPublic = variant === 'public'
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -116,16 +117,34 @@ export function UserNavDropdown({ user }: { user: UserSession }) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 h-9 px-1.5 pr-2.5 rounded-full transition-all cursor-pointer shadow-2xs group">
-        <div className="w-6 h-6 rounded-full bg-white text-brand border border-white/30 flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">
+        className={`flex items-center gap-2 h-9 px-1.5 pr-2.5 rounded-full transition-all cursor-pointer group ${
+          isPublic
+            ? 'bg-[#fafaf9] hover:bg-[#f0f0ef] border border-[#e4e4e4] dark:bg-[#1c1c1c] dark:hover:bg-[#262626] dark:border-[#303030]'
+            : 'bg-white/15 hover:bg-white/25 border border-white/25 shadow-2xs'
+        }`}>
+        <div
+          className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+            isPublic
+              ? 'bg-[#1433d6] text-white'
+              : 'bg-white text-brand border border-white/30 shadow-2xs'
+          }`}>
           {user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U'}
         </div>
 
-        <span className="font-medium text-xs text-white max-w-[100px] sm:max-w-[130px] truncate hidden sm:inline-block">
+        <span
+          className={`font-medium text-xs max-w-[100px] sm:max-w-[130px] truncate hidden sm:inline-block ${
+            isPublic ? 'text-[#050505] dark:text-[#f5f5f5]' : 'text-white'
+          }`}>
           {user.fullName?.split(' ')[0] || user.fullName}
         </span>
 
-        <ChevronDown className={`w-3.5 h-3.5 text-white/80 group-hover:text-white transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-3.5 h-3.5 transition-transform ${
+            isPublic
+              ? 'text-[#646464] group-hover:text-[#050505] dark:text-[#a3a3a3] dark:group-hover:text-[#f5f5f5]'
+              : 'text-white/80 group-hover:text-white'
+          } ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {/* Refined Dropdown Menu Drawer */}

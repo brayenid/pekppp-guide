@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, X, ChevronDown } from 'lucide-react'
+import { useSidebarCollapse } from '../../lib/use-sidebar-collapse'
 import {
   CalendarBlankDuotoneIcon,
   BuildingDuotoneIcon,
@@ -163,6 +164,15 @@ export function AdminSidebar({
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const { isCollapsed, setCollapsed } = useSidebarCollapse()
+  const [hoveredTip, setHoveredTip] = useState<{ label: string; top: number; left: number } | null>(null)
+
+  const showTip = (e: React.MouseEvent<HTMLElement>, label: string) => {
+    if (!isCollapsed) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    setHoveredTip({ label, top: rect.top + rect.height / 2, left: rect.right + 12 })
+  }
+  const hideTip = () => setHoveredTip(null)
 
   useEffect(() => {
     setMounted(true)
@@ -253,6 +263,24 @@ export function AdminSidebar({
           if (!hasChildren && item.href) {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
 
+            if (!isMobile && isCollapsed) {
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onMouseEnter={(e) => showTip(e, item.label)}
+                  onMouseLeave={hideTip}
+                  aria-label={item.label}
+                  className={`mx-auto w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 ${
+                    isActive
+                      ? 'bg-white text-[#1433d6] shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
+                      : 'text-white/80 hover:bg-white/12 hover:text-white dark:text-[#a3a3a3] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5]'
+                  }`}>
+                  <Icon className="w-4 h-4" />
+                </Link>
+              )
+            }
+
             return (
               <Link
                 key={item.id}
@@ -260,13 +288,13 @@ export function AdminSidebar({
                 onClick={() => isMobile && setMobileOpen(false)}
                 className={`flex items-start gap-2.5 px-3 py-2 rounded-xl transition-all duration-200 group ${
                   isActive
-                    ? 'bg-white text-brand font-bold shadow-md dark:bg-brand dark:text-white dark:shadow-none'
+                    ? 'bg-white text-[#1433d6] font-bold shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
                     : 'text-white/85 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
                 }`}>
                 <div
                   className={`p-1.5 rounded-lg transition-colors shrink-0 mt-0.5 ${
                     isActive
-                      ? 'bg-brand-light text-brand dark:bg-white/20 dark:text-white'
+                      ? 'bg-[#e8ebfd] text-[#1433d6] dark:bg-white/20 dark:text-white'
                       : 'bg-white/10 text-white/75 group-hover:text-white group-hover:bg-white/15 dark:bg-white/[0.06] dark:text-ink-muted dark:group-hover:text-ink dark:group-hover:bg-white/10'
                   }`}>
                   <Icon className="w-4 h-4" />
@@ -275,7 +303,7 @@ export function AdminSidebar({
                   <div
                     className={`text-xs leading-tight ${
                       isActive
-                        ? 'font-bold text-brand dark:text-white'
+                        ? 'font-bold text-[#1433d6] dark:text-white'
                         : 'font-medium text-white group-hover:text-white dark:text-ink-secondary dark:group-hover:text-ink'
                     }`}>
                     {item.label}
@@ -284,7 +312,7 @@ export function AdminSidebar({
                     <div
                       className={`text-[10px] leading-tight mt-0.5 line-clamp-1 ${
                         isActive
-                          ? 'text-brand/80 font-medium dark:text-sky-100'
+                          ? 'text-[#1433d6]/80 font-medium dark:text-sky-100'
                           : 'text-white/60 group-hover:text-white/80 dark:text-ink-muted dark:group-hover:text-ink-secondary'
                       }`}>
                       {item.description}
@@ -301,6 +329,29 @@ export function AdminSidebar({
             item.children?.some(
               (c) => pathname === c.href || pathname.startsWith(c.href + '/')
             ) ?? false
+
+          if (!isMobile && isCollapsed) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setCollapsed(false)
+                  setExpandedGroups((prev) => ({ ...prev, [item.id]: true }))
+                  hideTip()
+                }}
+                onMouseEnter={(e) => showTip(e, item.label)}
+                onMouseLeave={hideTip}
+                aria-label={item.label}
+                className={`mx-auto w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                  isAnyChildActive
+                    ? 'bg-white/20 text-white dark:bg-[#1433d6]/30 dark:text-[#8ea2ff]'
+                    : 'text-white/80 hover:bg-white/12 hover:text-white dark:text-[#a3a3a3] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5]'
+                }`}>
+                <Icon className="w-4 h-4" />
+              </button>
+            )
+          }
 
           return (
             <div key={item.id} className="space-y-1">
@@ -476,11 +527,35 @@ export function AdminSidebar({
         ? createPortal(mobileDrawerContent, document.body)
         : mobileDrawerContent}
 
+      {/* ── Floating Tooltip Portal for Collapsed Sidebar ── */}
+      {mounted &&
+        isCollapsed &&
+        hoveredTip &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            style={{ top: hoveredTip.top, left: hoveredTip.left }}
+            className="fixed -translate-y-1/2 z-[120] px-2.5 py-1.5 rounded-lg bg-[#050505] text-white dark:bg-[#262626] dark:text-[#f5f5f5] text-xs font-medium shadow-lg whitespace-nowrap pointer-events-none border border-white/10">
+            {hoveredTip.label}
+          </div>,
+          document.body
+        )}
+
       {/* ── Desktop Persistent Sidebar (≥ lg) ───────────────────────── */}
-      <aside className="hidden lg:flex w-64 h-screen shrink-0 bg-brand dark:bg-[#0B0C10] flex-col overflow-hidden z-20 transition-colors">
+      <aside
+        className={`hidden lg:flex h-screen shrink-0 bg-[#1433d6] dark:bg-[#0a0a0a] flex-col overflow-hidden z-20 transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isCollapsed ? 'w-[72px]' : 'w-64'
+        }`}>
         {/* Top 56px Header: Website Title & Logo (Stay Pinned) */}
-        <div className="h-14 px-4 flex items-center justify-between shrink-0">
-          <Link href="/" className="flex items-center gap-2.5 group">
+        <div
+          className={`h-14 flex items-center shrink-0 ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}>
+          <Link
+            href="/"
+            onMouseEnter={(e) => showTip(e, 'PEKPPP.ext — Kutai Barat')}
+            onMouseLeave={hideTip}
+            className="flex items-center gap-2.5 group">
             <div className="w-7 h-7 flex items-center justify-center shrink-0">
               <Image
                 src="/kubar.png"
@@ -490,19 +565,21 @@ export function AdminSidebar({
                 className="w-full h-full object-contain dark:grayscale dark:contrast-125 dark:brightness-110 group-hover:scale-105 transition-transform"
               />
             </div>
-            <div className="flex flex-col leading-tight">
-              <span className="font-bold text-sm tracking-tight text-white dark:text-ink">
-                PEKPPP<span className="text-sky-200 dark:text-brand font-medium">.ext</span>
-              </span>
-              <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
-                Kutai Barat
-              </span>
-            </div>
+            {!isCollapsed && (
+              <div className="flex flex-col leading-tight">
+                <span className="font-bold text-sm tracking-tight text-white dark:text-ink">
+                  PEKPPP<span className="text-sky-200 dark:text-[#6e87ff] font-medium">.ext</span>
+                </span>
+                <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
+                  Kutai Barat
+                </span>
+              </div>
+            )}
           </Link>
         </div>
 
         {/* Nav Items (Only Menu Scrolls) */}
-        <nav className="flex-1 overflow-y-auto min-h-0 p-2.5">
+        <nav className={`flex-1 overflow-y-auto min-h-0 ${isCollapsed ? 'p-2' : 'p-2.5'}`}>
           {renderNavItems(false)}
         </nav>
 
@@ -510,9 +587,14 @@ export function AdminSidebar({
         <div className="p-3 shrink-0">
           <Link
             href="/"
-            className="flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-surface-elevated dark:border-stroke dark:text-ink dark:hover:bg-surface-subtle transition-all font-semibold shadow-2xs">
-            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-ink" />
-            <span>Kembali ke Situs</span>
+            onMouseEnter={(e) => showTip(e, 'Kembali ke Situs Publik')}
+            onMouseLeave={hideTip}
+            aria-label="Kembali ke Situs"
+            className={`flex items-center justify-center gap-2 rounded-full bg-white/12 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-[#1c1c1c] dark:border-[#303030] dark:text-[#f5f5f5] dark:hover:bg-[#262626] transition-all font-semibold shadow-2xs ${
+              isCollapsed ? 'w-10 h-10 mx-auto p-0' : 'px-3 py-2'
+            }`}>
+            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-[#f5f5f5] shrink-0" />
+            {!isCollapsed && <span>Kembali ke Situs</span>}
           </Link>
         </div>
       </aside>

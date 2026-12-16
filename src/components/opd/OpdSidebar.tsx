@@ -20,6 +20,7 @@ import {
   TicketDuotoneIcon
 } from '../ui/icons/SidebarIcons'
 import { OpdYearSelect } from '../features/OpdYearSelect'
+import { useSidebarCollapse } from '../../lib/use-sidebar-collapse'
 
 export interface OpdSidebarProps {
   user: {
@@ -60,6 +61,15 @@ export function OpdSidebar({
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const { isCollapsed } = useSidebarCollapse()
+  const [hoveredTip, setHoveredTip] = useState<{ label: string; top: number; left: number } | null>(null)
+
+  const showTip = (e: React.MouseEvent<HTMLElement>, label: string) => {
+    if (!isCollapsed) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    setHoveredTip({ label, top: rect.top + rect.height / 2, left: rect.right + 12 })
+  }
+  const hideTip = () => setHoveredTip(null)
 
   useEffect(() => {
     setMounted(true)
@@ -358,11 +368,35 @@ export function OpdSidebar({
         ? createPortal(mobileDrawerContent, document.body)
         : mobileDrawerContent}
 
+      {/* ── Floating Tooltip Portal for Collapsed Sidebar ── */}
+      {mounted &&
+        isCollapsed &&
+        hoveredTip &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            style={{ top: hoveredTip.top, left: hoveredTip.left }}
+            className="fixed -translate-y-1/2 z-[120] px-2.5 py-1.5 rounded-lg bg-[#050505] text-white dark:bg-[#262626] dark:text-[#f5f5f5] text-xs font-medium shadow-lg whitespace-nowrap pointer-events-none border border-white/10">
+            {hoveredTip.label}
+          </div>,
+          document.body
+        )}
+
       {/* ── Desktop Persistent Sidebar (≥ lg) ───────────────────────── */}
-      <aside className="hidden lg:flex w-64 h-screen shrink-0 bg-brand dark:bg-[#0B0C10] text-white dark:text-ink flex-col overflow-hidden z-20 transition-colors">
+      <aside
+        className={`hidden lg:flex h-screen shrink-0 bg-[#1433d6] dark:bg-[#0a0a0a] text-white dark:text-ink flex-col overflow-hidden z-20 transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isCollapsed ? 'w-[72px]' : 'w-64'
+        }`}>
         {/* Top 56px Header: Website Title & Logo (Stay Pinned) */}
-        <div className="h-14 px-4 flex items-center justify-between shrink-0">
-          <Link href="/" className="flex items-center gap-2.5 group">
+        <div
+          className={`h-14 flex items-center shrink-0 ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}>
+          <Link
+            href="/"
+            onMouseEnter={(e) => showTip(e, 'PEKPPP.ext — Portal OPD')}
+            onMouseLeave={hideTip}
+            className="flex items-center gap-2.5 group">
             <div className="w-7 h-7 flex items-center justify-center shrink-0">
               <Image
                 src="/kubar.png"
@@ -372,91 +406,113 @@ export function OpdSidebar({
                 className="w-full h-full object-contain dark:grayscale dark:contrast-125 dark:brightness-110 group-hover:scale-105 transition-transform"
               />
             </div>
-            <div className="flex flex-col leading-tight">
-              <span className="font-bold text-sm tracking-tight text-white dark:text-ink">
-                PEKPPP<span className="text-sky-200 dark:text-brand font-medium">.ext</span>
-              </span>
-              <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
-                Kutai Barat
-              </span>
-            </div>
+            {!isCollapsed && (
+              <div className="flex flex-col leading-tight">
+                <span className="font-bold text-sm tracking-tight text-white dark:text-ink">
+                  PEKPPP<span className="text-sky-200 dark:text-[#6e87ff] font-medium">.ext</span>
+                </span>
+                <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
+                  Kutai Barat
+                </span>
+              </div>
+            )}
           </Link>
         </div>
 
         {/* Sidebar Content (Only Content & Menu Scrolls) */}
-        <div className="flex-1 overflow-y-auto min-h-0 p-2.5 space-y-3">
-          {/* Lokus & Tahun Selector */}
-          <div className="space-y-2.5">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
-                  Lokus Pelayanan
-                </span>
-                {isPending && (
-                  <Loader2 className="w-2.5 h-2.5 animate-spin text-sky-300 dark:text-brand" />
-                )}
+        <div className={`flex-1 overflow-y-auto min-h-0 space-y-3 ${isCollapsed ? 'p-2' : 'p-2.5'}`}>
+          {/* Lokus & Tahun Selector (Hidden when collapsed) */}
+          {!isCollapsed && (
+            <div className="space-y-2.5">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
+                    Lokus Pelayanan
+                  </span>
+                  {isPending && (
+                    <Loader2 className="w-2.5 h-2.5 animate-spin text-sky-300 dark:text-brand" />
+                  )}
+                </div>
+                {allBoundUnits.length > 1 ? (
+                  <div className="relative">
+                    <select
+                      value={selectedUnitId}
+                      onChange={(e) => handleSelectUnit(e.target.value)}
+                      disabled={isPending}
+                      aria-label="Pilih Lokus Pelayanan"
+                      className="w-full px-2.5 py-1.5 pr-7 rounded-lg bg-white/10 hover:bg-white/15 dark:bg-surface-elevated dark:hover:bg-surface-subtle border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink appearance-none focus:outline-none focus:ring-2 focus:ring-sky-400/30 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait">
+                      {allBoundUnits.map((u) => (
+                        <option key={u.id} value={u.id} className="text-ink bg-surface">
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-white/70 dark:text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                ) : activeUnit ? (
+                  <div className="px-2.5 py-1.5 rounded-lg bg-white/10 dark:bg-surface-elevated border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink truncate">
+                    {activeUnit.name}
+                  </div>
+                ) : null}
               </div>
-              {allBoundUnits.length > 1 ? (
-                <div className="relative">
-                  <select
-                    value={selectedUnitId}
-                    onChange={(e) => handleSelectUnit(e.target.value)}
-                    disabled={isPending}
-                    aria-label="Pilih Lokus Pelayanan"
-                    className="w-full px-2.5 py-1.5 pr-7 rounded-lg bg-white/10 hover:bg-white/15 dark:bg-surface-elevated dark:hover:bg-surface-subtle border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink appearance-none focus:outline-none focus:ring-2 focus:ring-sky-400/30 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait">
-                    {allBoundUnits.map((u) => (
-                      <option key={u.id} value={u.id} className="text-ink bg-surface">
-                        {u.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-white/70 dark:text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              ) : activeUnit ? (
-                <div className="px-2.5 py-1.5 rounded-lg bg-white/10 dark:bg-surface-elevated border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink truncate">
-                  {activeUnit.name}
-                </div>
-              ) : null}
-            </div>
 
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
-                Tahun Evaluasi
-              </span>
-              <OpdYearSelect
-                years={availableYears}
-                selectedYear={selectedYear}
-                defaultYear={defaultYear}
-                className="!bg-white/10 hover:!bg-white/15 dark:!bg-surface-elevated dark:hover:!bg-surface-subtle !border-white/20 dark:!border-stroke !text-white dark:!text-ink"
-                onChangeYear={handleSelectYear}
-              />
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
+                  Tahun Evaluasi
+                </span>
+                <OpdYearSelect
+                  years={availableYears}
+                  selectedYear={selectedYear}
+                  defaultYear={defaultYear}
+                  className="!bg-white/10 hover:!bg-white/15 dark:!bg-surface-elevated dark:hover:!bg-surface-subtle !border-white/20 dark:!border-stroke !text-white dark:!text-ink"
+                  onChangeYear={handleSelectYear}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Nav Items */}
-          <div className="pt-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block mb-1">
-              Menu
-            </span>
+          <div className={isCollapsed ? 'pt-0' : 'pt-1.5'}>
+            {!isCollapsed && (
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block mb-1">
+                Menu
+              </span>
+            )}
             <nav className="space-y-1.5">
-              {NAV_ITEMS.map(({ id, href, label, icon: Icon, isActive, badge }) => (
-                <Link
-                  key={id}
-                  href={getHrefWithParams(href)}
-                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-[#1D5BB9] font-bold shadow-md dark:bg-brand dark:text-white dark:shadow-none'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
-                  }`}>
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#1D5BB9] dark:text-white' : 'text-white/70 dark:text-ink-muted'}`}
-                    />
-                    <span className="truncate">{label}</span>
-                  </div>
-                  {badge(isActive)}
-                </Link>
-              ))}
+              {NAV_ITEMS.map(({ id, href, label, icon: Icon, isActive, badge }) =>
+                isCollapsed ? (
+                  <Link
+                    key={id}
+                    href={getHrefWithParams(href)}
+                    onMouseEnter={(e) => showTip(e, label)}
+                    onMouseLeave={hideTip}
+                    aria-label={label}
+                    className={`mx-auto w-11 h-11 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-white text-[#1433d6] shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
+                        : 'text-white/80 hover:bg-white/12 hover:text-white dark:text-[#a3a3a3] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5]'
+                    }`}>
+                    <Icon className="w-4 h-4 shrink-0" />
+                  </Link>
+                ) : (
+                  <Link
+                    key={id}
+                    href={getHrefWithParams(href)}
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-white text-[#1433d6] font-bold shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
+                        : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
+                    }`}>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#1433d6] dark:text-white' : 'text-white/70 dark:text-ink-muted'}`}
+                      />
+                      <span className="truncate">{label}</span>
+                    </div>
+                    {badge(isActive)}
+                  </Link>
+                )
+              )}
             </nav>
           </div>
         </div>
@@ -465,9 +521,14 @@ export function OpdSidebar({
         <div className="p-3 shrink-0">
           <Link
             href="/"
-            className="flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-surface-elevated dark:border-stroke dark:text-ink dark:hover:bg-surface-subtle font-semibold transition-all shadow-2xs">
-            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-ink" />
-            <span>Kembali ke Situs</span>
+            onMouseEnter={(e) => showTip(e, 'Kembali ke Situs Publik')}
+            onMouseLeave={hideTip}
+            aria-label="Kembali ke Situs"
+            className={`flex items-center justify-center gap-2 rounded-full bg-white/12 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-[#1c1c1c] dark:border-[#303030] dark:text-[#f5f5f5] dark:hover:bg-[#262626] font-semibold transition-all shadow-2xs ${
+              isCollapsed ? 'w-10 h-10 mx-auto p-0' : 'px-3 py-2'
+            }`}>
+            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-[#f5f5f5] shrink-0" />
+            {!isCollapsed && <span>Kembali ke Situs</span>}
           </Link>
         </div>
       </aside>

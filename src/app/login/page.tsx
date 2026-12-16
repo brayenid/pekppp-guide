@@ -26,10 +26,9 @@ export default function LoginPage() {
   const router = useRouter()
 
   const isTurnstileConfigured = Boolean(process.env.NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY)
+  const isDev = process.env.NODE_ENV === 'development'
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-
+  const submitCredentials = async (targetEmail: string, targetPassword: string) => {
     if (isTurnstileConfigured && !turnstileToken) {
       toast.error('Harap selesaikan verifikasi keamanan (CAPTCHA) terlebih dahulu.')
       return
@@ -37,8 +36,8 @@ export default function LoginPage() {
 
     setLoading(true)
     const formData = new FormData()
-    formData.append('email', email)
-    formData.append('password', password)
+    formData.append('email', targetEmail)
+    formData.append('password', targetPassword)
     if (turnstileToken) {
       formData.append('cf-turnstile-response', turnstileToken)
     }
@@ -55,7 +54,6 @@ export default function LoginPage() {
         router.refresh()
       } else {
         toast.error(res.error || 'Email atau kata sandi tidak sesuai.')
-        // Reset CAPTCHA saat login gagal agar token baru dibuat
         setTurnstileToken(null)
         turnstileRef.current?.reset()
       }
@@ -66,6 +64,17 @@ export default function LoginPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await submitCredentials(email, password)
+  }
+
+  const handleQuickLogin = async (targetEmail: string, targetPassword: string) => {
+    setEmail(targetEmail)
+    setPassword(targetPassword)
+    await submitCredentials(targetEmail, targetPassword)
   }
 
   return (
@@ -195,6 +204,38 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {/* Dev-Only Quick Login */}
+          {isDev && (
+            <div className="pt-3 border-t border-line space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Dev Quick Login
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
+                  DEV ONLY
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleQuickLogin('admin@kubar.go.id', 'admin123')}
+                  className="py-2 px-3 rounded-full bg-surface-subtle hover:bg-brand-light border border-line hover:border-brand/40 text-xs font-medium text-ink hover:text-brand transition-all cursor-pointer disabled:opacity-50"
+                >
+                  Super Admin
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleQuickLogin('opd@kubar.go.id', 'opd123')}
+                  className="py-2 px-3 rounded-full bg-surface-subtle hover:bg-brand-light border border-line hover:border-brand/40 text-xs font-medium text-ink hover:text-brand transition-all cursor-pointer disabled:opacity-50"
+                >
+                  Admin OPD
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Help Notice */}
           <p className="text-[11px] text-ink-muted text-center leading-relaxed">
             Kendala akses atau lupa sandi? Hubungi tim administrator di{' '}
@@ -213,7 +254,7 @@ export default function LoginPage() {
         {/* Full Bleed Image using kantor.png */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="/kantor.png"
+            src="/kantor.webp"
             alt="Kantor Bupati Sendawar Kabupaten Kutai Barat"
             fill
             priority

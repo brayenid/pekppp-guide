@@ -4,10 +4,18 @@ import { PushNotificationManager } from '../components/layout/PushNotificationMa
 import { Toaster } from 'sonner'
 import NextTopLoader from 'nextjs-toploader'
 import localFont from 'next/font/local'
+import { Outfit } from 'next/font/google'
 
 const googleSans = localFont({
   src: '../../public/Google_Sans_Flex/GoogleSansFlex-VariableFont_ROND,opsz,slnt,wdth,wght.ttf',
   variable: '--font-google-sans',
+  display: 'swap',
+})
+
+const displayFont = Outfit({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-landing-display',
   display: 'swap',
 })
 
@@ -33,18 +41,18 @@ export const metadata = {
 }
 
 export const viewport = {
-  themeColor: '#1D5BB9',
+  themeColor: '#1433d6',
   width: 'device-width',
   initialScale: 1
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${googleSans.variable} font-sans`} suppressHydrationWarning>
+    <html lang="id" className={`${googleSans.variable} ${displayFont.variable} font-sans`} suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png" />
-        <meta name="theme-color" content="#1D5BB9" />
+        <meta name="theme-color" content="#1433d6" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Menu, LogIn } from 'lucide-react'
+import { Menu, LogIn, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { getCurrentUserAction, UserSession } from '../../actions/auth-actions'
 import { NotificationBell } from './NotificationBell'
 import { UserNavDropdown } from './UserNavDropdown'
 import { useHeaderContext } from './HeaderContext'
+import { useSidebarCollapse } from '../../lib/use-sidebar-collapse'
 
 export function DashboardHeader({
   role = 'admin'
@@ -14,6 +15,7 @@ export function DashboardHeader({
   role?: 'admin' | 'opd'
 }) {
   const { headerConfig } = useHeaderContext()
+  const { isCollapsed, toggleCollapse } = useSidebarCollapse()
   const [user, setUser] = useState<UserSession | null>(null)
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function DashboardHeader({
   }
 
   return (
-    <header className="h-14 bg-brand dark:bg-[#0B0C10] text-white dark:text-ink px-4 sm:px-6 flex items-center justify-between shrink-0 z-30 transition-colors">
+    <header className="h-14 bg-[#1433d6] dark:bg-[#0a0a0a] text-white dark:text-ink px-4 sm:px-6 flex items-center justify-between shrink-0 z-30 transition-colors">
       {/* Mobile: Hamburger & Active Page Title */}
       <div className="flex items-center gap-2.5 lg:hidden min-w-0">
         <button
@@ -42,9 +44,17 @@ export function DashboardHeader({
         </span>
       </div>
 
-      {/* Desktop: Active Page Title (Unbolded, Clean, No Icon) */}
-      <div className="hidden lg:flex items-center gap-2.5 min-w-0 flex-1 mr-4">
-        <h1 className="text-sm font-normal text-white/95 dark:text-ink tracking-normal truncate">
+      {/* Desktop: Sidebar Toggle + Active Page Title */}
+      <div className="hidden lg:flex items-center gap-3 min-w-0 flex-1 mr-4">
+        <button
+          type="button"
+          onClick={toggleCollapse}
+          title={isCollapsed ? 'Buka Sidebar (Ctrl+B)' : 'Tutup Sidebar (Ctrl+B)'}
+          aria-label={isCollapsed ? 'Buka Sidebar' : 'Tutup Sidebar'}
+          className="w-8 h-8 rounded-full bg-white/12 hover:bg-white/22 border border-white/15 text-white dark:bg-[#1c1c1c] dark:hover:bg-[#262626] dark:border-[#303030] dark:text-[#f5f5f5] flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0">
+          {isCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+        </button>
+        <h1 className="text-sm font-medium text-white/95 dark:text-[#f5f5f5] tracking-tight truncate">
           {headerConfig.title || (role === 'admin' ? 'Admin Dashboard' : 'Portal OPD')}
         </h1>
         {headerConfig.badge}
