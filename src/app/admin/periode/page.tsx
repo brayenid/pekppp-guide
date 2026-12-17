@@ -9,31 +9,54 @@ export const metadata: Metadata = {
   title: 'Tahun Penilaian PEKPPP - PEKPPP.ext'
 }
 
-export default async function PeriodePage() {
+const PAGE_SIZE = 6
+
+export default async function PeriodePage({
+  searchParams
+}: {
+  searchParams?: Promise<{ page?: string }>
+}) {
   await requireSuperAdmin()
 
-  const [periods, allEvals, allUnits] = await Promise.all([
-    db.evaluationPeriod.findMany({
-      orderBy: { year: 'desc' }
-    }),
-    db.evaluation.findMany({
-      select: { year: true, isFinished: true, finalIppScore: true }
-    }),
+  const resolvedParams = searchParams ? await searchParams : {}
+  const rawPage = Number(resolvedParams?.page) || 1
+
+  const [totalCount, allUnits] = await Promise.all([
+    db.evaluationPeriod.count(),
     db.unit.findMany({
       include: { category: true },
       orderBy: { name: 'asc' }
     })
   ])
 
-  // Kelompokkan evaluasi per tahun di memori (O(N) tanpa N+1 query)
-  const evalsByYear = new Map<number, typeof allEvals>()
-  for (const e of allEvals) {
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
+  const currentPage = Math.min(Math.max(1, rawPage), totalPages)
+
+  // DB-level pagination (skip & take)
+  const periods = await db.evaluationPeriod.findMany({
+    orderBy: { year: 'desc' },
+    skip: (currentPage - 1) * PAGE_SIZE,
+    take: PAGE_SIZE
+  })
+
+  const periodYears = periods.map((p) => p.year)
+
+  // Ambil evaluasi hanya untuk tahun yang tampil di halaman aktif
+  const pageEvals =
+    periodYears.length > 0
+      ? await db.evaluation.findMany({
+          where: { year: { in: periodYears } },
+          select: { year: true, isFinished: true, finalIppScore: true }
+        })
+      : []
+
+  const evalsByYear = new Map<number, typeof pageEvals>()
+  for (const e of pageEvals) {
     const list = evalsByYear.get(e.year) || []
     list.push(e)
     evalsByYear.set(e.year, list)
   }
 
-  // Ambil data statistik per tahun
   const yearStats: Record<
     number,
     { lokusCount: number; finishedCount: number; avgIpp: number }
@@ -61,6 +84,10 @@ export default async function PeriodePage() {
       initialPeriods={periods}
       yearStats={yearStats}
       allUnits={allUnits}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      totalCount={totalCount}
+      pageSize={PAGE_SIZE}
     />
   )
 }

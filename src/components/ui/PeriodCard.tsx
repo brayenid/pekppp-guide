@@ -64,30 +64,30 @@ export function PeriodCard({
   return (
     <Card
       variant={period.isOpen ? 'active' : 'default'}
-      padding="lg"
+      padding="md"
       hoverable
       className="flex flex-col justify-between"
     >
       {/* Card Header & Content */}
-      <div className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-2xl font-semibold tracking-tight text-ink tabular-nums leading-none">
               {period.year}
             </span>
-            <p className="text-xs text-ink-muted">
+            <p className="text-[11px] text-ink-muted truncate mt-1">
               {period.title || `Evaluasi Terpadu Tahun ${period.year}`}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+          <div className="flex items-center gap-1 shrink-0">
             <Badge
               variant={period.isOpen ? 'success' : 'neutral'}
               dot
               pulseDot={period.isOpen}
               size="sm"
             >
-              {period.isOpen ? 'Tahun Aktif' : 'Ditutup'}
+              {period.isOpen ? 'Aktif' : 'Tutup'}
             </Badge>
             <Badge
               variant={period.isPublished ? 'info' : 'neutral'}
@@ -98,49 +98,49 @@ export function PeriodCard({
           </div>
         </div>
 
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-3 gap-2.5 pt-1">
-          <div className="bg-surface-subtle/50 p-3 rounded-lg border border-stroke/50">
-            <div className="text-[11px] text-ink-muted font-normal flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+        {/* Compact Metrics Grid */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-slate-50/90 dark:bg-slate-950/60 px-2.5 py-2 rounded-lg border border-slate-200/70 dark:border-slate-800/80">
+            <div className="text-[10px] text-ink-muted flex items-center gap-1">
+              <Building2 className="w-3 h-3 shrink-0" />
               <span>Lokus</span>
             </div>
-            <div className="text-xl font-semibold text-ink mt-1.5">
+            <div className="text-base font-semibold text-ink tabular-nums mt-0.5 leading-tight">
               {stats.lokusCount}
             </div>
           </div>
 
-          <div className="bg-surface-subtle/50 p-3 rounded-lg border border-stroke/50">
-            <div className="text-[11px] text-ink-muted font-normal flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-pastel-green-text shrink-0" />
+          <div className="bg-slate-50/90 dark:bg-slate-950/60 px-2.5 py-2 rounded-lg border border-slate-200/70 dark:border-slate-800/80">
+            <div className="text-[10px] text-ink-muted flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Selesai</span>
             </div>
-            <div className="text-xl font-semibold text-ink mt-1.5">
+            <div className="text-base font-semibold text-ink tabular-nums mt-0.5 leading-tight">
               {stats.finishedCount}
             </div>
           </div>
 
-          <div className="bg-surface-subtle/50 p-3 rounded-lg border border-stroke/50">
-            <div className="text-[11px] text-ink-muted font-normal flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-brand shrink-0" />
+          <div className="bg-slate-50/90 dark:bg-slate-950/60 px-2.5 py-2 rounded-lg border border-slate-200/70 dark:border-slate-800/80">
+            <div className="text-[10px] text-ink-muted flex items-center gap-1">
+              <Award className="w-3 h-3 text-brand shrink-0" />
               <span>Rata IPP</span>
             </div>
-            <div className="text-xl font-semibold text-ink mt-1.5">
+            <div className="text-base font-semibold text-ink tabular-nums mt-0.5 leading-tight">
               {stats.avgIpp > 0 ? stats.avgIpp.toFixed(2) : '-'}
             </div>
           </div>
         </div>
 
-        {/* Progress bar info */}
+        {/* Slim Progress bar */}
         {stats.lokusCount > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between text-[11px] text-ink-muted">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[10px] text-ink-muted">
               <span>Progres Evaluasi</span>
-              <span className="font-medium text-ink">{completionPercent}%</span>
+              <span className="font-semibold text-ink tabular-nums">{completionPercent}%</span>
             </div>
-            <div className="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden border border-stroke/30">
+            <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-brand rounded-full transition-all duration-300"
+                className="h-full bg-[#0d9488] dark:bg-[#2dd4bf] rounded-full transition-all duration-300"
                 style={{ width: `${completionPercent}%` }}
               />
             </div>
@@ -148,15 +148,15 @@ export function PeriodCard({
         )}
       </div>
 
-      {/* Card Footer Actions */}
-      <div className="mt-5 pt-4 border-t border-stroke/40 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
+      {/* Compact Footer Actions */}
+      <div className="mt-3.5 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
           {onToggleOpen && (
             <button
               type="button"
               onClick={() => onToggleOpen(period)}
               title={period.isOpen ? 'Tutup Pengisian Tahun Ini' : 'Buka & Aktifkan Tahun Ini'}
-              className="w-8 h-8 rounded-lg border border-stroke/60 bg-surface flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors shadow-2xs cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               {period.isOpen ? (
                 <Unlock className="w-3.5 h-3.5 text-brand" />
@@ -175,10 +175,10 @@ export function PeriodCard({
                   ? 'Tarik Publikasi (Sembunyikan dari Publik)'
                   : 'Publikasikan Hasil Penilaian ke Publik'
               }
-              className={`w-8 h-8 rounded-lg border border-stroke/60 bg-surface flex items-center justify-center transition-colors shadow-2xs cursor-pointer ${
+              className={`w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center transition-colors cursor-pointer ${
                 period.isPublished
-                  ? 'text-brand hover:text-brand-hover hover:bg-brand-light'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                  ? 'text-brand hover:bg-brand-light'
+                  : 'text-ink-muted hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {period.isPublished ? (
@@ -194,7 +194,7 @@ export function PeriodCard({
               type="button"
               onClick={() => onEdit(period)}
               title="Edit Tahun Penilaian"
-              className="w-8 h-8 rounded-lg border border-stroke/60 bg-surface flex items-center justify-center text-ink-muted hover:text-brand hover:bg-brand-light transition-colors shadow-2xs cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-ink-muted hover:text-brand hover:bg-brand-light transition-colors cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
@@ -205,7 +205,7 @@ export function PeriodCard({
               type="button"
               onClick={() => onDelete(period)}
               title="Hapus Tahun Penilaian"
-              className="w-8 h-8 rounded-lg border border-stroke/60 bg-surface flex items-center justify-center text-ink-muted hover:text-pastel-rose-text hover:bg-pastel-rose/30 transition-colors shadow-2xs cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-ink-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -215,10 +215,10 @@ export function PeriodCard({
         {/* Open Year Dashboard Link */}
         <Link
           href={targetHref}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-all shadow-hz-button cursor-pointer w-full sm:w-auto min-h-[36px]"
+          className="inline-flex items-center justify-center gap-1 h-7 px-3 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white text-[11px] font-medium transition-colors cursor-pointer shrink-0"
         >
-          <span>Buka Evaluasi</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <span>Buka</span>
+          <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
     </Card>

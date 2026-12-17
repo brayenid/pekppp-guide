@@ -30,67 +30,67 @@ export default function AlurProsesPage() {
   const workflowSteps = [
     {
       num: '01',
-      actorRole: 'Unit Lokus Layanan & Responden',
+      actorRole: 'Unit Lokus & Responden',
       actorType: 'Lokus Lapangan',
-      title: 'Evaluasi Mandiri (F-01) & Survei Kepuasan (F-03)',
-      desc: 'Unit pelayanan melakukan pengisian mandiri 31 indikator kinerja standar pelayanan dan mengunggah berkas bukti dukung digital (F-01). Bersamaan dengan proses tersebut, unit lokus mendistribusikan kuesioner survei F-03 kepada masyarakat penerima layanan hingga memenuhi kuota target responden.',
-      deliverable: 'Formulir F-01, berkas PDF eviden terunggah, serta tabulasi kuesioner survei F-03 terhimpun.',
+      title: 'Evaluasi Mandiri (F-01) & Survei (F-03)',
+      desc: 'Unit layanan mengisi 31 indikator F-01 beserta bukti dukung digital, sekaligus menghimpun survei kepuasan F-03 hingga kuota terpenuhi.',
+      deliverable: 'F-01 terisi, eviden PDF terunggah, dan tabulasi survei F-03.',
       tag: 'Input Mandiri'
     },
     {
       num: '02',
-      actorRole: 'Sistem & Administrator Daerah',
+      actorRole: 'Sistem & Admin Daerah',
       actorType: 'Asistensi Teknis',
-      title: 'Pra-Uji Kelayakan & Uji Petik Awal',
-      desc: 'Sistem melakukan validasi kelengkapan berkas F-01 dan pemenuhan survei F-03, mendeteksi indikator yang belum memiliki dokumen pendukung, dan memberikan asistensi penelaahan awal agar lokus dapat memperbaiki berkas sebelum evaluasi lapangan.',
-      deliverable: 'Laporan kelengkapan dokumen dan rekomendasi pemenuhan awal.',
+      title: 'Pra-Uji Kelayakan & Asistensi Awal',
+      desc: 'Sistem mendeteksi indikator yang belum lengkap dan memberi asistensi perbaikan sebelum masuk tahap evaluasi lapangan.',
+      deliverable: 'Laporan kelengkapan dokumen & rekomendasi pemenuhan.',
       tag: 'Quality Gate'
     },
     {
       num: '03',
-      actorRole: 'Tim Evaluator Bagian Organisasi Setdakab',
+      actorRole: 'Tim Evaluator Setdakab',
       actorType: 'Evaluator Kabupaten',
-      title: 'Verifikasi Dokumen & Penilaian Sementara Daerah (F-02)',
-      desc: 'Tim evaluator kabupaten memeriksa keabsahan dokumen eviden, membuka dialog klarifikasi faktual dengan penanggung jawab lokus, melaksanakan uji petik lapangan, dan memberikan skor penilaian sementara tingkat kabupaten (belum menetapkan nilai akhir).',
-      deliverable: 'Skor sementara F-02 (75% bobot IPP) dan Berita Acara Hasil Evaluasi Kabupaten.',
+      title: 'Verifikasi & Penilaian Sementara (F-02)',
+      desc: 'Tim evaluator memeriksa keabsahan berkas, melakukan klarifikasi serta uji petik lapangan, lalu menetapkan skor sementara kabupaten.',
+      deliverable: 'Skor sementara F-02 (75% bobot IPP) & Berita Acara Daerah.',
       tag: 'Verifikasi Lapangan'
     },
     {
       num: '04',
-      actorRole: 'Biro Organisasi Setda Provinsi',
+      actorRole: 'Biro Organisasi Provinsi',
       actorType: 'Pemerintah Provinsi',
-      title: 'Penyampaian & Validasi Tingkat Provinsi',
-      desc: 'Hasil evaluasi dan penilaian sementara dari tingkat kabupaten disampaikan ke Biro Organisasi Pemerintah Provinsi untuk ditelaah, divalidasi keabsahannya, dan diselaraskan lintas wilayah kabupaten/kota.',
-      deliverable: 'Berita Acara/Rekomendasi Validasi Provinsi dan berkas evaluasi terharmonisasi.',
+      title: 'Validasi Tingkat Provinsi',
+      desc: 'Hasil penilaian sementara kabupaten ditelaah, divalidasi keabsahannya, dan diselaraskan lintas wilayah oleh Pemerintah Provinsi.',
+      deliverable: 'Rekomendasi validasi provinsi & berkas terharmonisasi.',
       tag: 'Sinkronisasi Wilayah'
     },
     {
       num: '05',
       actorRole: 'Kementerian PAN-RB',
       actorType: 'Otoritas Nasional',
-      title: 'Pengolahan Akhir & Penetapan Hasil Nasional',
-      desc: 'Kementerian PAN-RB mengolah seluruh data evaluasi terpadu (skor kompilasi 100%), menetapkan nilai akhir definitif dan predikat mutu pelayanan publik (kategori A, B, atau C), serta menerbitkan sertifikat dan lembar rekomendasi perbaikan resmi.',
-      deliverable: 'Nilai IPP Definitif 100%, Sertifikat Predikat Mutu, & Lembar Rekomendasi MenPAN-RB.',
+      title: 'Pengolahan Akhir & Penetapan IPP',
+      desc: 'Kementerian PAN-RB menetapkan nilai akhir IPP 100%, predikat mutu nasional (A/B/C), serta sertifikat dan rekomendasi perbaikan.',
+      deliverable: 'Nilai IPP definitif, Sertifikat Mutu, & Rekomendasi resmi.',
       tag: 'Ketetapan Hukum'
     }
   ]
 
   const workflowFaqs = [
     {
-      q: 'Bagaimana jika terdapat bukti dukung yang dinyatakan belum memenuhi syarat?',
-      a: 'Evaluator akan memberikan catatan telaah resmi pada instrumen penilaian. Unit lokus diberikan rentang waktu klarifikasi untuk memperbarui dokumen atau mengunggah bukti tambahan sebelum batas waktu (cut-off) penutupan periode evaluasi daerah.'
+      q: 'Bagaimana jika bukti dukung dinyatakan belum memenuhi syarat?',
+      a: 'Evaluator mencantumkan catatan telaah pada indikator terkait. Unit lokus dapat memperbarui berkas sebelum batas waktu (cut-off) evaluasi daerah.'
     },
     {
-      q: 'Apakah dokumen yang sudah diunggah tahun lalu harus diunggah ulang dari nol?',
-      a: 'Mekanisme Living Document berfungsi sebagai fallback (penopang cadangan) agar lokus tidak memulai dari nol jika dokumen permanen regulasinya belum berubah. Namun, untuk dokumen eviden yang sifatnya dinamis dan terus berkembang (seperti sarana prasarana/fasilitas, Standar Pelayanan, laporan Forum Konsultasi Publik, dan laporan pengaduan), sangat disarankan untuk dimutakhirkan agar hasil evaluasi mencerminkan kondisi eksisting terkini dan memperoleh penilaian maksimal.'
+      q: 'Apakah dokumen tahun lalu harus diunggah ulang dari nol?',
+      a: 'Tidak untuk regulasi permanen berkat fitur Living Document. Namun dokumen dinamis (sarpras, Standar Pelayanan, FKP, dan aduan) wajib dimutakhirkan sesuai kondisi terbaru.'
     },
     {
-      q: 'Apakah skor di portal ini langsung menjadi nilai akhir resmi MenPAN-RB?',
-      a: 'Portal PEKPPP.ext berfungsi sebagai platform pra-evaluasi dan verifikasi tingkat kabupaten untuk memastikan kualitas eviden telah memenuhi standar sebelum disinkronkan ke web resmi evaluasi.menpan.go.id. Nilai definitif 100% dan predikat resmi tetap ditetapkan oleh Kementerian PAN-RB.'
+      q: 'Apakah skor di portal ini langsung menjadi nilai akhir MenPAN-RB?',
+      a: 'Portal ini adalah ruang pra-evaluasi dan verifikasi daerah sebelum sinkronisasi ke evaluasi.menpan.go.id. Nilai definitif 100% tetap ditetapkan oleh Kementerian PAN-RB.'
     },
     {
-      q: 'Kapan cut-off pengunggahan berkas eviden diberlakukan?',
-      a: 'Jadwal cut-off ditetapkan melalui Surat Edaran Sekretaris Daerah yang mengacu pada kalender evaluasi Kementerian PAN-RB. Begitu batas waktu tercapai, portal akan mengunci mode penyuntingan lokus dan mengalihkan status ke masa verifikasi evaluator.'
+      q: 'Kapan cut-off pengunggahan berkas diberlakukan?',
+      a: 'Mengacu pada Surat Edaran Sekretaris Daerah sesuai kalender MenPAN-RB. Setelah cut-off, mode edit dikunci dan beralih ke verifikasi evaluator.'
     }
   ]
 

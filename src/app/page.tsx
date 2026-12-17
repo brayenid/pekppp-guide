@@ -46,14 +46,6 @@ export default async function HomePage() {
   })
   const activeYear = activePeriod?.year || new Date().getFullYear()
 
-  // Real database counts
-  const unitsCount = await db.unit.count({ where: { isActive: true } })
-  const evaluationsCount = await db.evaluation.count({ where: { year: activeYear } })
-  const indicatorsCount = await db.indicator.count()
-
-  const activeUnitsDisplay = evaluationsCount > 0 ? evaluationsCount : unitsCount
-  const activeIndicatorsDisplay = indicatorsCount > 0 ? indicatorsCount : 31
-
   // Ambil 3 artikel publikasi terbaru untuk etalase landing page
   const latestArticlesRes = await getPublishedArticlesAction({ page: 1, limit: 3 })
   const latestArticles = latestArticlesRes.success && latestArticlesRes.items ? latestArticlesRes.items : []
@@ -77,8 +69,8 @@ export default async function HomePage() {
       name: 'Kebijakan Pelayanan',
       weight: '24%',
       weightValue: 24,
-      badgeColor: 'bg-[#e8ebfd] text-[#1433d6] dark:bg-[#1b2244] dark:text-[#93a8ff]',
-      barColor: 'bg-[#1433d6] dark:bg-[#4d6bff]',
+      badgeColor: 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#0f2926] dark:text-[#5eead4]',
+      barColor: 'bg-[#0d9488] dark:bg-[#14b8a6]',
       chips: ['Standar Pelayanan', 'Maklumat', 'SPM', 'SKM']
     },
     {
@@ -128,93 +120,90 @@ export default async function HomePage() {
     }
   ]
 
-  // Workflow Stages: Clean 4-step sequence
+  // Workflow Stages: Concise 4-step sequence
   const workflowSteps = [
     {
       stepNum: '1',
-      formCode: 'Formulir F-01 & F-03',
-      title: 'Evaluasi Mandiri & Survei Responden',
-      actor: 'Unit Lokus Layanan & Responden',
-      desc: 'Unit penyelenggara pelayanan publik melaksanakan pengisian mandiri atas 31 indikator kinerja standar pelayanan (Formulir F-01) serta mengunggah dokumen bukti dukung digital. Bersamaan dengan proses tersebut, kuesioner survei Formulir F-03 didistribusikan kepada masyarakat penerima layanan.'
+      formCode: 'F-01 & F-03',
+      title: 'Evaluasi Mandiri & Survei',
+      actor: 'Unit Lokus & Masyarakat',
+      desc: 'Unit layanan mengisi 31 indikator F-01 beserta bukti dukung digital, sekaligus menghimpun survei kepuasan F-03 dari responden.'
     },
     {
       stepNum: '2',
-      formCode: 'Formulir F-02 (Penilaian Sementara)',
-      title: 'Verifikasi & Penilaian Sementara Daerah',
+      formCode: 'F-02 Sementara',
+      title: 'Verifikasi & Penilaian Daerah',
       actor: 'Bagian Organisasi Setdakab',
-      desc: 'Tim Evaluator Bagian Organisasi Setdakab memeriksa keabsahan dokumen bukti dukung, menyelenggarakan klarifikasi faktual dan uji petik lapangan, kemudian menetapkan skor penilaian sementara tingkat kabupaten.'
+      desc: 'Tim evaluator memeriksa keabsahan berkas, melakukan klarifikasi lapangan, dan menetapkan skor penilaian sementara kabupaten.'
     },
     {
       stepNum: '3',
       formCode: 'Validasi Provinsi',
-      title: 'Validasi Hasil Evaluasi Kabupaten',
+      title: 'Telaah & Validasi Berjenjang',
       actor: 'Biro Organisasi Setda Provinsi',
-      desc: 'Hasil evaluasi dan penilaian sementara dari tingkat kabupaten disampaikan kepada Biro Organisasi Setda Provinsi untuk ditelaah, diverifikasi, dan divalidasi kelayakannya.'
+      desc: 'Hasil penilaian sementara kabupaten ditelaah dan divalidasi kelayakannya di tingkat provinsi sebelum masuk tahap nasional.'
     },
     {
       stepNum: '4',
-      formCode: 'Indeks Pelayanan Publik (IPP)',
-      title: 'Pengolahan & Penetapan Nilai Akhir',
+      formCode: 'Penetapan IPP',
+      title: 'Pengolahan & Nilai Akhir',
       actor: 'Kementerian PAN-RB',
-      desc: 'Seluruh hasil evaluasi yang telah divalidasi diolah secara nasional oleh Kementerian PAN-RB guna penetapan nilai akhir definitif (skor kompilasi 100%), predikat mutu pelayanan, serta penerbitan rekomendasi perbaikan resmi.'
+      desc: 'Kementerian PAN-RB mengolah hasil tervalidasi untuk menetapkan skor akhir IPP, predikat mutu, dan rekomendasi perbaikan.'
     }
   ]
 
   return (
     <div className="sumopod-landing w-full">
-      {/* ── 1. Hero Section (SumoPod Centered Editorial Style) ── */}
-      <section className="w-full pt-28 sm:pt-32 lg:pt-36 pb-20 lg:pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0">
-          <div className="max-w-[820px] mx-auto text-center flex flex-col items-center">
-            {/* Trust / Period Pill (Static, non-clickable) */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-[#1c1c1c] border border-black/10 dark:border-white/15 shadow-[0_2px_8px_rgba(0,0,0,0.06)] text-[13px] font-medium text-[#050505] dark:text-[#f5f5f5] mb-7 select-none">
-              <span className="w-2 h-2 rounded-full bg-[#1433d6] dark:bg-[#5b76ff]" />
+      {/* ── 1. Hero Section (Compact Editorial) ── */}
+      <section className="w-full pt-24 sm:pt-28 pb-14 lg:pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="max-w-[700px] mx-auto text-center flex flex-col items-center">
+            {/* Static Period Pill */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white dark:bg-[#1c1c1c] border border-black/10 dark:border-white/15 shadow-[0_2px_6px_rgba(0,0,0,0.04)] text-xs font-medium text-[#050505] dark:text-[#f5f5f5] mb-5 select-none">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0d9488] dark:bg-[#14b8a6]" />
               <span>Agenda Penilaian PEKPPP {activeYear}</span>
             </div>
 
             {/* Display H1 */}
-            <h1 className="font-display text-[clamp(2.35rem,5.5vw,3.5rem)] font-light leading-[1.18] tracking-[-0.045em] text-[#050505] dark:text-[#f5f5f5] text-balance">
-              Sistem Evaluasi Mandiri PEKPPP Kabupaten Kutai Barat
+            <h1 className="font-display text-[clamp(2rem,4.4vw,2.9rem)] font-medium leading-[1.14] tracking-[-0.035em] text-[#050505] dark:text-[#f5f5f5] text-balance">
+              Evaluasi Mandiri PEKPPP Kabupaten Kutai Barat
             </h1>
 
-            {/* Subcopy */}
-            <p className="mt-5 text-base sm:text-lg text-[#505050] dark:text-[#c4c4c4] leading-relaxed max-w-[60ch]">
-              Pusat kendali evaluasi mandiri perangkat daerah, verifikasi berkas bukti dukung standar pelayanan, dan penetapan Indeks Pelayanan Publik (IPP) terpadu.
+            {/* Concise Subcopy */}
+            <p className="mt-3.5 text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4] leading-relaxed max-w-[54ch]">
+              Kelola pengisian F-01, verifikasi bukti dukung standar pelayanan, dan pantau Indeks Pelayanan Publik (IPP) dalam satu portal.
             </p>
 
-            {/* Primary Pill CTAs */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {/* Compact-Medium Pill CTAs */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <Link
                 href={dashboardLink}
-                className="sp-pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white text-[15px] font-medium tracking-[-0.01em]"
-              >
-                <span>{currentUser ? 'Buka Dasbor Saya' : 'Masuk Portal Evaluasi'}</span>
+                className="sp-pressable inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#0d9488] hover:bg-[#0f766e] text-white text-[13.5px] font-medium">
+                <span>{currentUser ? 'Buka Dasbor' : 'Masuk Portal'}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
 
               <Link
                 href="/hasil"
-                className="sp-pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#e8ebfd] hover:bg-[#dce1fb] text-[#1433d6] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-[15px] font-medium tracking-[-0.01em]"
-              >
-                <TrendingUp className="w-4 h-4" />
-                <span>Rekapitulasi Nilai IPP</span>
+                className="sp-pressable inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#e6f7f5] hover:bg-[#ccfbf1] text-[#0d9488] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-[13.5px] font-medium">
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>Rekapitulasi IPP</span>
               </Link>
 
               <Link
                 href="/alur-proses"
-                className="sp-pressable inline-flex items-center gap-1.5 px-5 py-3 rounded-full text-[#505050] hover:text-[#050505] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] text-[15px] font-medium"
-              >
-                <BookOpen className="w-4 h-4" />
+                className="sp-pressable inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[#505050] hover:text-[#050505] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] text-[13.5px] font-medium">
+                <BookOpen className="w-3.5 h-3.5" />
                 <span>Alur Kerja</span>
               </Link>
             </div>
           </div>
 
           {/* Hero Visual Showcase Frame */}
-          <div className="mt-14 sm:mt-16">
-            <div className="relative max-w-[960px] mx-auto rounded-[20px] border border-[#e4e4e4] dark:border-[#303030] bg-[#fafaf9] dark:bg-[#141414] p-2.5 sm:p-3.5 shadow-[0_20px_50px_rgba(17,24,39,0.06)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
+          <div className="mt-10 sm:mt-12">
+            <div className="relative max-w-[900px] mx-auto rounded-[18px] border border-[#e4e4e4] dark:border-[#303030] bg-[#fafaf9] dark:bg-[#141414] p-2 sm:p-2.5 shadow-[0_16px_40px_rgba(17,24,39,0.05)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.4)]">
               {heroImageSrc ? (
-                <div className="relative w-full aspect-[16/9] sm:aspect-[21/10] rounded-[14px] overflow-hidden group">
+                <div className="relative w-full aspect-[16/9] sm:aspect-[21/10] rounded-[12px] overflow-hidden group">
                   <Image
                     src={heroImageSrc}
                     alt="Penyelenggaraan Pelayanan Publik Kutai Barat"
@@ -222,138 +211,90 @@ export default async function HomePage() {
                     priority
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                  <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-white text-xs sm:text-sm">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                  <div className="absolute bottom-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-white text-xs">
                     <span className="font-medium tracking-tight">
                       Sempekat Bersama Kita Pasti Bisa
                     </span>
-                    <span className="font-mono text-[11px] bg-black/45 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                    <span className="font-mono text-[11px] bg-black/45 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/20">
                       PEKPPP {activeYear}
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="relative w-full aspect-[16/9] sm:aspect-[21/10] rounded-[14px] border border-[#e4e4e4] dark:border-[#2a2a2a] bg-white dark:bg-[#1c1c1c] flex flex-col justify-between p-6">
+                <div className="relative w-full aspect-[16/9] sm:aspect-[21/10] rounded-[12px] border border-[#e4e4e4] dark:border-[#2a2a2a] bg-white dark:bg-[#1c1c1c] flex flex-col justify-between p-5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#e4e4e4] dark:bg-[#3a3a3a]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#e4e4e4] dark:bg-[#3a3a3a]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#e4e4e4] dark:bg-[#3a3a3a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#e4e4e4] dark:bg-[#3a3a3a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#e4e4e4] dark:bg-[#3a3a3a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#e4e4e4] dark:bg-[#3a3a3a]" />
                     </div>
-                    <span className="text-[11px] font-mono text-[#646464] dark:text-[#a3a3a3] bg-[#fafaf9] dark:bg-[#141414] px-3 py-1 rounded-full border border-[#e4e4e4] dark:border-[#303030]">
-                      Preview Ilustrasi Layanan
+                    <span className="text-[11px] font-mono text-[#646464] dark:text-[#a3a3a3] bg-[#fafaf9] dark:bg-[#141414] px-2.5 py-0.5 rounded-full border border-[#e4e4e4] dark:border-[#303030]">
+                      PEKPPP {activeYear}
                     </span>
                   </div>
-                  <div className="my-auto text-center flex flex-col items-center gap-3">
-                    <div className="w-14 h-14 rounded-2xl bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] flex items-center justify-center">
-                      <ImageIcon className="w-7 h-7" />
+                  <div className="my-auto text-center flex flex-col items-center gap-2.5">
+                    <div className="w-12 h-12 rounded-xl bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] flex items-center justify-center">
+                      <ImageIcon className="w-6 h-6" />
                     </div>
-                    <p className="text-sm font-medium text-[#050505] dark:text-[#f5f5f5]">
+                    <p className="text-xs font-medium text-[#050505] dark:text-[#f5f5f5]">
                       Sentra Pelayanan Publik Terpadu &amp; Maklumat Standar Pelayanan
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-[#e4e4e4] dark:border-[#303030] text-xs text-[#646464] dark:text-[#a3a3a3]">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#e4e4e4] dark:border-[#303030] text-[11px] text-[#646464] dark:text-[#a3a3a3]">
                     <span>Kabupaten Kutai Barat</span>
                     <span className="font-mono">PEKPPP {activeYear}</span>
                   </div>
                 </div>
               )}
             </div>
-
-            {/* Integrated 4-Metric Telemetry Strip */}
-            <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-              <div className="rounded-[15px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-5">
-                <div className="font-display text-2xl sm:text-3xl font-normal text-[#050505] dark:text-[#f5f5f5] tracking-tight tabular-nums">
-                  6 Aspek
-                </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#646464] dark:text-[#a3a3a3]">
-                  Dimensi Standar Pelayanan
-                </p>
-              </div>
-
-              <div className="rounded-[15px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-5">
-                <div className="font-display text-2xl sm:text-3xl font-normal text-[#050505] dark:text-[#f5f5f5] tracking-tight tabular-nums">
-                  {activeIndicatorsDisplay} Butir
-                </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#646464] dark:text-[#a3a3a3]">
-                  Indikator Terbobot Baku
-                </p>
-              </div>
-
-              <div className="rounded-[15px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-5">
-                <div className="font-display text-2xl sm:text-3xl font-normal text-[#050505] dark:text-[#f5f5f5] tracking-tight tabular-nums">
-                  {activeUnitsDisplay} Unit
-                </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#646464] dark:text-[#a3a3a3]">
-                  Lokus Layanan Terdaftar
-                </p>
-              </div>
-
-              <div className="rounded-[15px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-5">
-                <div className="font-display text-2xl sm:text-3xl font-normal text-[#050505] dark:text-[#f5f5f5] tracking-tight tabular-nums">
-                  75% : 25%
-                </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#646464] dark:text-[#a3a3a3]">
-                  Bobot F-02 &amp; F-03 (IPP)
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2A. Mengenal PEKPPP (SumoPod Asymmetric Split + Cobalt Frame) ── */}
-      <section className="w-full pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] text-[13px] font-semibold uppercase tracking-[-0.01em]">
+      {/* ── 2A. Mengenal PEKPPP ── */}
+      <section className="w-full pb-14 sm:pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-3.5">
+              <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] text-[11px] font-mono font-semibold uppercase tracking-wide">
                 01 &bull; Kerangka Evaluasi
               </span>
 
-              <h2 className="font-display text-[32px] sm:text-[40px] font-light leading-[1.2] tracking-[-0.03em] text-[#050505] dark:text-[#f5f5f5]">
+              <h2 className="font-display text-[26px] sm:text-[32px] font-normal leading-[1.2] tracking-[-0.025em] text-[#050505] dark:text-[#f5f5f5]">
                 Apa itu PEKPPP?
               </h2>
 
-              <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                Pemantauan dan Evaluasi Kinerja Penyelenggaraan Pelayanan Publik berdasarkan{' '}
-                <strong className="font-semibold text-[#050505] dark:text-[#f5f5f5]">
-                  PermenPAN-RB No. 29 Tahun 2022
-                </strong>
-                .
+              <p className="text-sm text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
+                Instrumen resmi Kementerian PAN-RB (<strong className="font-semibold text-[#050505] dark:text-[#f5f5f5]">PermenPAN-RB No. 29/2022</strong>) untuk mengukur kepatuhan, tata kelola, dan mutu unit penyelenggara pelayanan publik secara berkala.
               </p>
 
-              <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                PEKPPP adalah instrumen resmi Kementerian PAN-RB untuk mengukur kepatuhan, kualitas tata kelola, dan efektivitas unit penyelenggara pelayanan publik secara berkala.
-              </p>
-
-              <ul className="space-y-2.5 pt-1">
+              <ul className="space-y-2 pt-0.5">
                 {[
-                  'Memotret standar pelayanan & kompetensi SDM secara objektif',
-                  'Menilai sarana prasarana ramah kelompok rentan & keterbukaan SIPP',
-                  'Mengukur responsivitas pengaduan serta inovasi pelayanan publik'
+                  'Standar pelayanan & profesionalisme SDM yang terukur',
+                  'Sarana ramah kelompok rentan & keterbukaan informasi SIPP',
+                  'Responsivitas pengaduan serta inovasi pelayanan publik'
                 ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-[#050505] dark:text-[#e5e5e5]">
-                    <CheckCircle2 className="w-4 h-4 text-[#1433d6] dark:text-[#6e87ff] shrink-0 mt-0.5" />
+                  <li key={item} className="flex items-start gap-2 text-[13px] text-[#050505] dark:text-[#e5e5e5]">
+                    <CheckCircle2 className="w-4 h-4 text-[#0d9488] dark:text-[#2dd4bf] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <Link
                   href="/panduan"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1433d6] dark:text-[#8ea2ff] hover:underline"
-                >
-                  <span>Pelajari panduan lengkap &amp; bobot penilaian</span>
-                  <ArrowRight className="w-4 h-4" />
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0d9488] dark:text-[#2dd4bf] hover:underline">
+                  <span>Panduan &amp; bobot penilaian</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-[20px] bg-[#1433d6] dark:bg-[#1a2240] p-4 sm:p-6 overflow-hidden group">
-                <div className="relative w-full aspect-[16/10] rounded-[12px] overflow-hidden bg-white dark:bg-[#141414]">
+              <div className="rounded-[18px] bg-[#0d9488] dark:bg-[#11302d] p-3.5 sm:p-5 overflow-hidden group">
+                <div className="relative w-full aspect-[16/10] rounded-[10px] overflow-hidden bg-white dark:bg-[#141414]">
                   <Image
                     src="/images/landing/tentang-pekppp.png"
                     alt="Ilustrasi Standar Evaluasi PEKPPP"
@@ -367,45 +308,54 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── 2B. Peran & Kedudukan Portal (SumoPod Contained ZDR-Style Card) ── */}
-      <section className="w-full pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0">
-          <div className="rounded-[15px] border border-[#e4e4e4] dark:border-[#303030] bg-white dark:bg-[#1c1c1c] p-7 sm:p-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-5">
-                <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold uppercase tracking-[-0.01em]">
+      {/* ── 2B. Peran & Kedudukan Portal ── */}
+      <section className="w-full pb-14 sm:pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="rounded-[16px] border border-[#e4e4e4] dark:border-[#303030] bg-white dark:bg-[#1c1c1c] p-6 sm:p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 space-y-3.5">
+                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-semibold uppercase tracking-wide">
                   02 &bull; Kedudukan Sistem
                 </span>
 
-                <h2 className="font-display text-[32px] sm:text-[40px] font-light leading-[1.2] tracking-[-0.03em] text-[#050505] dark:text-[#f5f5f5]">
-                  Apa Peran Website Ini?
+                <h2 className="font-display text-[26px] sm:text-[32px] font-normal leading-[1.2] tracking-[-0.025em] text-[#050505] dark:text-[#f5f5f5]">
+                  Satu Ruang Pra-Evaluasi Daerah
                 </h2>
 
-                <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                  Website ini hadir sebagai solusi atas{' '}
-                  <strong className="font-semibold text-[#050505] dark:text-[#f5f5f5]">
-                    terfragmentasinya proses
-                  </strong>{' '}
-                  pada tahun-tahun sebelumnya—menyatukan ruang pengisian evaluasi mandiri, informasi pemenuhan bukti dukung, dan repositori berkas ke dalam satu ekosistem terpadu.
+                <p className="text-sm text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
+                  Menyatukan pengisian mandiri F-01, repositori bukti dukung, dan asistensi Bagian Organisasi sebelum sinkronisasi ke portal <em className="text-[#050505] dark:text-[#e5e5e5] not-italic font-medium">evaluasi.menpan.go.id</em>.
                 </p>
 
-                <p className="text-sm sm:text-base text-[#646464] dark:text-[#a3a3a3] leading-relaxed">
-                  Berfungsi sebagai ruang pra-evaluasi internal daerah (bukan pengganti portal{' '}
-                  <em>evaluasi.menpan.go.id</em>) agar bukti dukung matang sebelum batas sinkronisasi kementerian.
-                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  {[
+                    { title: 'Terpadu', desc: 'F-01 & bukti dalam satu alur' },
+                    { title: 'Living Document', desc: 'Arsip berkelanjutan tiap tahun' },
+                    { title: 'Asistensi Dini', desc: 'Telaah awal sebelum batas akhir' }
+                  ].map((pill) => (
+                    <div
+                      key={pill.title}
+                      className="rounded-[10px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-3">
+                      <div className="text-xs font-semibold text-[#050505] dark:text-[#f5f5f5]">
+                        {pill.title}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#646464] dark:text-[#a3a3a3] leading-snug">
+                        {pill.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
 
                 <div className="pt-1">
                   <Link
                     href="/alur-proses"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1433d6] dark:text-[#8ea2ff] hover:underline"
-                  >
-                    <span>Lihat alur proses dan tahapan asistensi</span>
-                    <ArrowRight className="w-4 h-4" />
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0d9488] dark:text-[#2dd4bf] hover:underline">
+                    <span>Lihat tahapan asistensi</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
+              <div className="lg:col-span-6">
                 <div className="relative w-full aspect-[16/9] rounded-[12px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-4 flex items-center justify-center overflow-hidden">
                   <Image
                     src="/images/landing/peran-website.svg"
@@ -414,26 +364,6 @@ export default async function HomePage() {
                     className="object-contain p-4"
                   />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {[
-                    { title: 'Satu Ekosistem', desc: 'F-01, bukti dukung & asistensi terpadu' },
-                    { title: 'Living Document', desc: 'Dokumen berkelanjutan tiap periode' },
-                    { title: 'Asistensi Dini', desc: 'Verifikasi awal Bagian Organisasi' }
-                  ].map((pill) => (
-                    <div
-                      key={pill.title}
-                      className="rounded-[12px] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] p-3.5"
-                    >
-                      <div className="text-xs font-semibold text-[#050505] dark:text-[#f5f5f5]">
-                        {pill.title}
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#646464] dark:text-[#a3a3a3] leading-snug">
-                        {pill.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </div>
@@ -441,47 +371,45 @@ export default async function HomePage() {
       </section>
 
       {/* ── 3. Apa yang Dinilai? (6 Aspek Grid) ── */}
-      <section className="w-full pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-3">
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] text-[13px] font-semibold uppercase tracking-[-0.01em]">
+      <section className="w-full pb-14 sm:pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] text-[11px] font-mono font-semibold uppercase tracking-wide">
                 03 &bull; Dimensi Penilaian
               </span>
-              <h2 className="font-display text-[32px] sm:text-[40px] font-light leading-[1.2] tracking-[-0.03em] text-[#050505] dark:text-[#f5f5f5]">
-                Apa yang Dinilai?
+              <h2 className="font-display text-[26px] sm:text-[32px] font-normal leading-[1.2] tracking-[-0.025em] text-[#050505] dark:text-[#f5f5f5]">
+                6 Aspek Penilaian
               </h2>
-              <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4] max-w-[58ch]">
-                6 Aspek standar Kementerian PAN-RB yang menjadi tolok ukur kualitas penyelenggaraan pelayanan publik.
+              <p className="text-sm text-[#505050] dark:text-[#c4c4c4]">
+                Tolok ukur standar Kementerian PAN-RB dengan total bobot 100%.
               </p>
             </div>
 
             <Link
               href="/wiki"
-              className="sp-pressable inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#e8ebfd] hover:bg-[#dce1fb] text-[#1433d6] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-sm font-medium shrink-0 self-start sm:self-auto"
-            >
-              <span>Rincian 6 Aspek &amp; 31 Pertanyaan</span>
-              <ArrowUpRight className="w-4 h-4" />
+              className="sp-pressable inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#e6f7f5] hover:bg-[#ccfbf1] text-[#0d9488] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-xs font-medium shrink-0 self-start sm:self-auto">
+              <span>Rincian 31 Indikator</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
             {aspects.map((aspect) => (
               <div
                 key={aspect.code}
-                className="sp-card rounded-[15px] p-6 flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-4">
+                className="sp-card rounded-[14px] p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-full ${aspect.badgeColor}`}>
+                    <span className={`font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${aspect.badgeColor}`}>
                       {aspect.code}
                     </span>
-                    <span className="font-display text-2xl font-normal text-[#050505] dark:text-[#f5f5f5] tabular-nums">
+                    <span className="font-display text-xl font-medium text-[#050505] dark:text-[#f5f5f5] tabular-nums">
                       {aspect.weight}
                     </span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-medium text-[#050505] dark:text-[#f5f5f5] leading-snug">
+                  <h3 className="text-[15px] font-medium text-[#050505] dark:text-[#f5f5f5] leading-snug">
                     {aspect.name}
                   </h3>
 
@@ -489,15 +417,14 @@ export default async function HomePage() {
                     {aspect.chips.map((chip) => (
                       <span
                         key={chip}
-                        className="text-xs text-[#505050] dark:text-[#c4c4c4] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] px-2.5 py-1 rounded-full"
-                      >
+                        className="text-[11px] text-[#505050] dark:text-[#c4c4c4] bg-[#fafaf9] dark:bg-[#141414] border border-[#e4e4e4] dark:border-[#303030] px-2 py-0.5 rounded-full">
                         {chip}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <div className="h-1.5 w-full rounded-full bg-[#f0f0ef] dark:bg-[#262626] overflow-hidden">
+                <div className="h-1 w-full rounded-full bg-[#f0f0ef] dark:bg-[#262626] overflow-hidden">
                   <div
                     style={{ width: `${aspect.weightValue * 2.5}%` }}
                     className={`h-full rounded-full ${aspect.barColor}`}
@@ -510,59 +437,55 @@ export default async function HomePage() {
       </section>
 
       {/* ── 4. Tahapan Penyelenggaraan Evaluasi ── */}
-      <section className="w-full pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-3">
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] text-[13px] font-semibold uppercase tracking-[-0.01em]">
+      <section className="w-full pb-14 sm:pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] text-[11px] font-mono font-semibold uppercase tracking-wide">
                 04 &bull; Alur Siklus
               </span>
-              <h2 className="font-display text-[32px] sm:text-[40px] font-light leading-[1.2] tracking-[-0.03em] text-[#050505] dark:text-[#f5f5f5]">
-                Tahapan Penyelenggaraan Evaluasi
+              <h2 className="font-display text-[26px] sm:text-[32px] font-normal leading-[1.2] tracking-[-0.025em] text-[#050505] dark:text-[#f5f5f5]">
+                Tahapan Evaluasi
               </h2>
-              <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4] max-w-[58ch]">
-                Alur kerja berjenjang dari unit pelayanan hingga penetapan formal kementerian.
+              <p className="text-sm text-[#505050] dark:text-[#c4c4c4]">
+                Alur berjenjang dari unit lokus hingga penetapan nilai akhir kementerian.
               </p>
             </div>
 
             <Link
               href="/alur-proses"
-              className="sp-pressable inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#e8ebfd] hover:bg-[#dce1fb] text-[#1433d6] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-sm font-medium shrink-0 self-start sm:self-auto"
-            >
-              <span>Buka Diagram Alur Resmi</span>
-              <ArrowUpRight className="w-4 h-4" />
+              className="sp-pressable inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#e6f7f5] hover:bg-[#ccfbf1] text-[#0d9488] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-xs font-medium shrink-0 self-start sm:self-auto">
+              <span>Diagram Alur Resmi</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {workflowSteps.map((wf) => (
               <div
                 key={wf.stepNum}
-                className="sp-card rounded-[15px] p-6 sm:p-7 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-full bg-[#1433d6] text-white font-mono text-xs font-semibold flex items-center justify-center">
-                        0{wf.stepNum}
-                      </span>
-                      <span className="font-mono text-xs font-medium text-[#1433d6] dark:text-[#8ea2ff] bg-[#f6f7fe] dark:bg-[#1b1d26] px-2.5 py-1 rounded-full">
-                        {wf.formCode}
-                      </span>
-                    </div>
-                    <span className="text-xs text-[#646464] dark:text-[#a3a3a3]">
-                      {wf.actor}
+                className="sp-card rounded-[14px] p-5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#0d9488] text-white font-mono text-[11px] font-semibold flex items-center justify-center">
+                      0{wf.stepNum}
+                    </span>
+                    <span className="font-mono text-[11px] font-medium text-[#0d9488] dark:text-[#2dd4bf] bg-[#f0fdfa] dark:bg-[#0f2422] px-2 py-0.5 rounded-full">
+                      {wf.formCode}
                     </span>
                   </div>
-
-                  <h3 className="font-display text-xl sm:text-2xl font-normal text-[#050505] dark:text-[#f5f5f5] tracking-[-0.02em]">
-                    {wf.title}
-                  </h3>
-
-                  <p className="text-sm text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                    {wf.desc}
-                  </p>
+                  <span className="text-[11px] text-[#646464] dark:text-[#a3a3a3]">
+                    {wf.actor}
+                  </span>
                 </div>
+
+                <h3 className="font-display text-lg font-medium text-[#050505] dark:text-[#f5f5f5] tracking-[-0.015em]">
+                  {wf.title}
+                </h3>
+
+                <p className="text-[13px] text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
+                  {wf.desc}
+                </p>
               </div>
             ))}
           </div>
@@ -570,85 +493,76 @@ export default async function HomePage() {
       </section>
 
       {/* ── 5. Pusat Akses & Portal Kerja ── */}
-      <section className="w-full pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0 space-y-10">
-          <div className="space-y-3">
-            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] text-[13px] font-semibold uppercase tracking-[-0.01em]">
+      <section className="w-full pb-14 sm:pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-6">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] text-[11px] font-mono font-semibold uppercase tracking-wide">
               05 &bull; Navigasi Cepat
             </span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-light leading-[1.2] tracking-[-0.03em] text-[#050505] dark:text-[#f5f5f5]">
+            <h2 className="font-display text-[26px] sm:text-[32px] font-normal leading-[1.2] tracking-[-0.025em] text-[#050505] dark:text-[#f5f5f5]">
               Pusat Akses &amp; Portal Kerja
             </h2>
-            <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4]">
-              Pilih tautan langsung sesuai peran dan kebutuhan informasi Anda.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-            {/* Featured Portal (6 Cols) */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
             <Link
               href={dashboardLink}
-              className="sp-card md:col-span-6 rounded-[15px] p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-            >
+              className="sp-card md:col-span-6 rounded-[14px] p-5 flex flex-col justify-between gap-4 group">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-full bg-[#e8ebfd] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] flex items-center justify-center">
-                  <Building2 className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-full bg-[#e6f7f5] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] flex items-center justify-center">
+                  <Building2 className="w-4 h-4" />
                 </div>
-                <ArrowUpRight className="w-5 h-5 text-[#646464] group-hover:text-[#1433d6] dark:group-hover:text-[#8ea2ff] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#646464] group-hover:text-[#0d9488] dark:group-hover:text-[#2dd4bf] transition-colors" />
               </div>
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2.5">
-                  <h3 className="font-display text-xl font-normal text-[#050505] dark:text-[#f5f5f5]">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-2">
+                  <h3 className="font-display text-lg font-medium text-[#050505] dark:text-[#f5f5f5]">
                     Dasbor Kerja Evaluasi
                   </h3>
-                  <span className="text-[11px] font-semibold text-[#1433d6] dark:text-[#8ea2ff] bg-[#f6f7fe] dark:bg-[#1b1d26] px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-semibold text-[#0d9488] dark:text-[#2dd4bf] bg-[#f0fdfa] dark:bg-[#0f2422] px-2 py-0.5 rounded-full">
                     Pintu Utama
                   </span>
                 </div>
-                <p className="text-sm text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                  Pengisian instrumen mandiri F-01 untuk lokus perangkat daerah serta telaah verifikasi F-02 bagi Tim Penilai Bagian Organisasi.
+                <p className="text-[13px] text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
+                  Pengisian mandiri F-01 perangkat daerah dan verifikasi F-02 Tim Penilai.
                 </p>
               </div>
             </Link>
 
-            {/* Secondary Portal 1 (3 Cols) */}
             <Link
               href="/hasil"
-              className="sp-card md:col-span-3 rounded-[15px] p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-            >
+              className="sp-card md:col-span-3 rounded-[14px] p-5 flex flex-col justify-between gap-4 group">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <ArrowUpRight className="w-5 h-5 text-[#646464] group-hover:text-[#1433d6] dark:group-hover:text-[#8ea2ff] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#646464] group-hover:text-[#0d9488] dark:group-hover:text-[#2dd4bf] transition-colors" />
               </div>
-              <div className="space-y-2">
-                <h3 className="font-display text-xl font-normal text-[#050505] dark:text-[#f5f5f5]">
+              <div className="space-y-1">
+                <h3 className="font-display text-lg font-medium text-[#050505] dark:text-[#f5f5f5]">
                   Rekapitulasi IPP
                 </h3>
-                <p className="text-sm text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                  Publikasi transparan peringkat skor indeks dan predikat mutu seluruh lokus.
+                <p className="text-[13px] text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
+                  Peringkat skor indeks dan predikat mutu seluruh lokus.
                 </p>
               </div>
             </Link>
 
-            {/* Secondary Portal 2 (3 Cols) */}
             <Link
               href="/wiki"
-              className="sp-card md:col-span-3 rounded-[15px] p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-            >
+              className="sp-card md:col-span-3 rounded-[14px] p-5 flex flex-col justify-between gap-4 group">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-full bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] flex items-center justify-center">
-                  <BookOpen className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-full bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] flex items-center justify-center">
+                  <BookOpen className="w-4 h-4" />
                 </div>
-                <ArrowUpRight className="w-5 h-5 text-[#646464] group-hover:text-[#1433d6] dark:group-hover:text-[#8ea2ff] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#646464] group-hover:text-[#0d9488] dark:group-hover:text-[#2dd4bf] transition-colors" />
               </div>
-              <div className="space-y-2">
-                <h3 className="font-display text-xl font-normal text-[#050505] dark:text-[#f5f5f5]">
+              <div className="space-y-1">
+                <h3 className="font-display text-lg font-medium text-[#050505] dark:text-[#f5f5f5]">
                   Wiki Indikator
                 </h3>
-                <p className="text-sm text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
-                  Panduan 6 aspek evaluasi, bobot instrumen, dan kriteria berkas bukti dukung.
+                <p className="text-[13px] text-[#505050] dark:text-[#c4c4c4] leading-relaxed">
+                  Panduan 6 aspek, bobot instrumen, dan syarat bukti dukung.
                 </p>
               </div>
             </Link>
@@ -658,31 +572,27 @@ export default async function HomePage() {
 
       {/* ── 6. Kabar & Publikasi Terbaru ── */}
       {latestArticles.length > 0 && (
-        <section className="w-full pb-24">
-          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-3">
-                <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#f6f7fe] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] text-[13px] font-semibold uppercase tracking-[-0.01em]">
+        <section className="w-full pb-14 sm:pb-16">
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#f0fdfa] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] text-[11px] font-mono font-semibold uppercase tracking-wide">
                   06 &bull; Warta &amp; Sosialisasi
                 </span>
-                <h2 className="font-display text-[32px] sm:text-[40px] font-light leading-[1.2] tracking-[-0.03em] text-[#050505] dark:text-[#f5f5f5]">
-                  Kabar Terkini PEKPPP Kutai Barat
+                <h2 className="font-display text-[26px] sm:text-[32px] font-normal leading-[1.2] tracking-[-0.025em] text-[#050505] dark:text-[#f5f5f5]">
+                  Kabar Terkini
                 </h2>
-                <p className="text-sm sm:text-base text-[#505050] dark:text-[#c4c4c4]">
-                  Ikuti perkembangan evaluasi, sosialisasi bimtek, serta inovasi pelayanan perangkat daerah.
-                </p>
               </div>
 
               <Link
                 href="/kabar"
-                className="sp-pressable inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#e8ebfd] hover:bg-[#dce1fb] text-[#1433d6] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-sm font-medium shrink-0 self-start sm:self-auto"
-              >
-                <span>Lihat Semua Artikel</span>
-                <ArrowUpRight className="w-4 h-4" />
+                className="sp-pressable inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#e6f7f5] hover:bg-[#ccfbf1] text-[#0d9488] dark:bg-[#262626] dark:hover:bg-[#323232] dark:text-[#f5f5f5] text-xs font-medium shrink-0 self-start sm:self-auto">
+                <span>Semua Artikel</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {latestArticles.map((article) => {
                 const coverUrl = article.coverImageAsset?.fileUrl
                   ? article.coverImageAsset.fileUrl.startsWith('http') ||
@@ -694,13 +604,11 @@ export default async function HomePage() {
                 return (
                   <article
                     key={article.id}
-                    className="sp-card rounded-[15px] overflow-hidden flex flex-col group"
-                  >
-                    <div className="p-2.5 pb-0">
+                    className="sp-card rounded-[14px] overflow-hidden flex flex-col group">
+                    <div className="p-2 pb-0">
                       <Link
                         href={`/kabar/${article.slug}`}
-                        className="relative aspect-video w-full rounded-[10px] bg-[#fafaf9] dark:bg-[#141414] overflow-hidden block"
-                      >
+                        className="relative aspect-video w-full rounded-[9px] bg-[#fafaf9] dark:bg-[#141414] overflow-hidden block">
                         {coverUrl ? (
                           <img
                             src={coverUrl}
@@ -709,14 +617,14 @@ export default async function HomePage() {
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#646464]">
-                            <Newspaper className="w-10 h-10 stroke-[1.2] opacity-30 text-[#1433d6]" />
+                            <Newspaper className="w-9 h-9 stroke-[1.2] opacity-30 text-[#0d9488]" />
                           </div>
                         )}
 
                         {article.isFeatured && (
-                          <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide bg-amber-500 text-white">
-                              <Star className="w-3 h-3 fill-white stroke-white" />
+                          <div className="absolute top-2 right-2 z-10 pointer-events-none">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
+                              <Star className="w-2.5 h-2.5 fill-white stroke-white" />
                               <span>Sorotan</span>
                             </span>
                           </div>
@@ -724,49 +632,48 @@ export default async function HomePage() {
                       </Link>
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-2.5">
-                        <div className="flex items-center gap-2 text-xs text-[#646464] dark:text-[#a3a3a3]">
-                          <Calendar className="w-3.5 h-3.5" />
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#646464] dark:text-[#a3a3a3]">
+                          <Calendar className="w-3 h-3" />
                           <span>
                             {new Intl.DateTimeFormat('id-ID', {
                               day: 'numeric',
-                              month: 'long',
+                              month: 'short',
                               year: 'numeric'
                             }).format(new Date(article.publishedAt || article.createdAt))}
                           </span>
                           <span>&bull;</span>
-                          <Clock className="w-3.5 h-3.5" />
-                          <span>{article.readingTime || 2} min baca</span>
+                          <Clock className="w-3 h-3" />
+                          <span>{article.readingTime || 2} min</span>
                         </div>
 
-                        <h3 className="text-base font-medium text-[#050505] dark:text-[#f5f5f5] line-clamp-2 leading-snug group-hover:text-[#1433d6] dark:group-hover:text-[#8ea2ff] transition-colors">
+                        <h3 className="text-[15px] font-medium text-[#050505] dark:text-[#f5f5f5] line-clamp-2 leading-snug group-hover:text-[#0d9488] dark:group-hover:text-[#2dd4bf] transition-colors">
                           <Link href={`/kabar/${article.slug}`}>{article.title}</Link>
                         </h3>
 
                         {article.excerpt && (
-                          <p className="text-sm text-[#505050] dark:text-[#c4c4c4] line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-[#505050] dark:text-[#c4c4c4] line-clamp-2 leading-relaxed">
                             {article.excerpt}
                           </p>
                         )}
                       </div>
 
-                      <div className="pt-3.5 border-t border-[#e4e4e4] dark:border-[#303030] flex items-center justify-between text-xs">
+                      <div className="pt-3 border-t border-[#e4e4e4] dark:border-[#303030] flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 rounded-full bg-[#e8ebfd] dark:bg-[#1b1d26] text-[#1433d6] dark:text-[#8ea2ff] flex items-center justify-center text-[10px] font-bold shrink-0">
+                          <div className="w-5 h-5 rounded-full bg-[#e6f7f5] dark:bg-[#0f2422] text-[#0d9488] dark:text-[#2dd4bf] flex items-center justify-center text-[10px] font-bold shrink-0">
                             {article.authorName.charAt(0)}
                           </div>
-                          <span className="text-[#505050] dark:text-[#c4c4c4] truncate">
+                          <span className="text-[#505050] dark:text-[#c4c4c4] text-[11px] truncate">
                             {article.authorName}
                           </span>
                         </div>
 
                         <Link
                           href={`/kabar/${article.slug}`}
-                          className="inline-flex items-center gap-1 text-[#1433d6] dark:text-[#8ea2ff] font-medium hover:underline shrink-0"
-                        >
+                          className="inline-flex items-center gap-1 text-[#0d9488] dark:text-[#2dd4bf] font-medium hover:underline shrink-0">
                           <span>Baca</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3 h-3" />
                         </Link>
                       </div>
                     </div>
@@ -778,35 +685,33 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ── 7. Pre-Footer CTA Banner (SumoPod Signature rounded-[25px] Banner) ── */}
-      <section className="w-full pb-24">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 2xl:px-0">
-          <div className="rounded-[25px] bg-[#0b25ae] dark:bg-[#242424] text-white p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="space-y-4 max-w-[56ch]">
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/15 text-white text-xs font-semibold uppercase tracking-wide">
+      {/* ── 7. Pre-Footer CTA Banner (Compact) ── */}
+      <section className="w-full pb-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="rounded-[20px] bg-[#0f766e] dark:bg-[#1f2928] text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2.5 max-w-[52ch]">
+              <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-mono font-semibold uppercase tracking-wide">
                 PEKPPP {activeYear}
               </span>
-              <h2 className="font-display text-[30px] sm:text-[38px] font-light leading-[1.18] tracking-[-0.03em] text-white">
-                Tingkatkan Kualitas Pelayanan Publik Perangkat Daerah Anda
+              <h2 className="font-display text-[24px] sm:text-[30px] font-medium leading-[1.2] tracking-[-0.025em] text-white">
+                Siap Melengkapi Evaluasi Perangkat Daerah Anda?
               </h2>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                Akses portal evaluasi mandiri F-01, pantau kelengkapan bukti dukung, dan persiapkan verifikasi Indeks Pelayanan Publik secara terpadu.
+              <p className="text-sm text-white/80 leading-relaxed">
+                Masuk ke portal untuk mengisi F-01, mengunggah bukti dukung, dan memantau progres verifikasi.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <Link
                 href={dashboardLink}
-                className="sp-pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#f6f7fe] text-[#0b25ae] text-[15px] font-medium"
-              >
-                <span>{currentUser ? 'Buka Dasbor Saya' : 'Masuk Portal Evaluasi'}</span>
+                className="sp-pressable inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#0f766e] text-[13.5px] font-medium">
+                <span>{currentUser ? 'Buka Dasbor' : 'Masuk Portal'}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/panduan"
-                className="sp-pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white text-[15px] font-medium"
-              >
-                <span>Pelajari Panduan</span>
+                className="sp-pressable inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white text-[13.5px] font-medium">
+                <span>Panduan</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>

@@ -68,22 +68,22 @@ export function Footer() {
             </div>
             <ul className="space-y-2 text-sm text-[#505050] dark:text-[#a3a3a3]">
               <li>
-                <Link href="/alur-proses" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/alur-proses" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Alur Proses
                 </Link>
               </li>
               <li>
-                <Link href="/hasil" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/hasil" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Hasil Evaluasi (IPP)
                 </Link>
               </li>
               <li>
-                <Link href="/kabar" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/kabar" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Kabar &amp; Artikel
                 </Link>
               </li>
               <li>
-                <Link href="/lapor" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/lapor" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Lapor &amp; Bantuan
                 </Link>
               </li>
@@ -97,22 +97,22 @@ export function Footer() {
             </div>
             <ul className="space-y-2 text-sm text-[#505050] dark:text-[#a3a3a3]">
               <li>
-                <Link href="/wiki" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/wiki" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Wiki 6 Aspek &amp; 31 Indikator
                 </Link>
               </li>
               <li>
-                <Link href="/contoh-berkas" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/contoh-berkas" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Contoh Berkas Bukti Dukung
                 </Link>
               </li>
               <li>
-                <Link href="/panduan" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/panduan" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Panduan Penilaian
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-[#1433d6] dark:hover:text-[#f5f5f5] transition-colors">
+                <Link href="/login" className="hover:text-[#0d9488] dark:hover:text-[#f5f5f5] transition-colors">
                   Masuk Portal Evaluasi
                 </Link>
               </li>
@@ -120,10 +120,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright + 3-Way Pill Theme Switcher */}
+        {/* Bottom Bar: Copyright + 3-Way Icon-Only Pill Theme Switcher */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="text-xs text-[#646464] dark:text-[#a3a3a3]">
-            © {new Date().getFullYear()} PEKPPP.ext — Bagian Organisasi Setdakab Kutai Barat.
+            &copy; {new Date().getFullYear()} PEKPPP.ext &mdash; Bagian Organisasi Setdakab Kutai Barat.
           </div>
 
           <div
@@ -133,35 +133,38 @@ export function Footer() {
             <button
               type="button"
               onClick={() => applyTheme('system')}
-              className={`px-3 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              title="Tema Sistem"
+              aria-label="Tema Sistem"
+              className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition-all cursor-pointer ${
                 themeMode === 'system'
                   ? 'bg-white dark:bg-[#2a2a2a] text-[#050505] dark:text-[#f5f5f5] shadow-xs'
                   : 'text-[#646464] dark:text-[#a3a3a3] hover:text-[#050505] dark:hover:text-[#f5f5f5]'
               }`}>
               <Monitor className="w-3.5 h-3.5" />
-              <span>Sistem</span>
             </button>
             <button
               type="button"
               onClick={() => applyTheme('light')}
-              className={`px-3 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              title="Tema Terang"
+              aria-label="Tema Terang"
+              className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition-all cursor-pointer ${
                 themeMode === 'light'
                   ? 'bg-white dark:bg-[#2a2a2a] text-[#050505] dark:text-[#f5f5f5] shadow-xs'
                   : 'text-[#646464] dark:text-[#a3a3a3] hover:text-[#050505] dark:hover:text-[#f5f5f5]'
               }`}>
               <Sun className="w-3.5 h-3.5 text-amber-500" />
-              <span>Terang</span>
             </button>
             <button
               type="button"
               onClick={() => applyTheme('dark')}
-              className={`px-3 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              title="Tema Gelap"
+              aria-label="Tema Gelap"
+              className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition-all cursor-pointer ${
                 themeMode === 'dark'
                   ? 'bg-white dark:bg-[#2a2a2a] text-[#050505] dark:text-[#f5f5f5] shadow-xs'
                   : 'text-[#646464] dark:text-[#a3a3a3] hover:text-[#050505] dark:hover:text-[#f5f5f5]'
               }`}>
-              <Moon className="w-3.5 h-3.5 text-blue-400" />
-              <span>Gelap</span>
+              <Moon className="w-3.5 h-3.5 text-[#0d9488] dark:text-[#2dd4bf]" />
             </button>
           </div>
         </div>

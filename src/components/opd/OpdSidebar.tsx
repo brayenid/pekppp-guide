@@ -235,11 +235,11 @@ export function OpdSidebar({
 
       <aside
         onClick={(e) => e.stopPropagation()}
-        className={`absolute top-0 left-0 bottom-0 w-[80vw] max-w-[280px] bg-brand dark:bg-[#0B0C10] text-white dark:text-ink shadow-2xl flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-out pointer-events-auto ${
+        className={`absolute top-0 left-0 bottom-0 w-[80vw] max-w-[280px] bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-out pointer-events-auto ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
         {/* Drawer Header (Stay Pinned) */}
-        <div className="h-14 px-4 flex items-center justify-between gap-3 shrink-0">
+        <div className="h-14 px-4 flex items-center justify-between gap-3 shrink-0 border-b border-slate-200/80 dark:border-slate-800">
           <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
             <div className="w-7 h-7 flex items-center justify-center shrink-0">
               <Image
@@ -251,10 +251,10 @@ export function OpdSidebar({
               />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-semibold text-sm tracking-tight text-white dark:text-ink">
-                PEKPPP<span className="text-sky-200 dark:text-brand font-medium">.ext</span>
+              <span className="font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-100">
+                PEKPPP<span className="text-[#0d9488] dark:text-[#2dd4bf] font-medium">.ext</span>
               </span>
-              <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
+              <span className="text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
                 Kutai Barat
               </span>
             </div>
@@ -263,7 +263,7 @@ export function OpdSidebar({
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Tutup menu OPD"
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white dark:bg-surface-elevated dark:hover:bg-surface-subtle dark:text-ink dark:border-stroke flex items-center justify-center transition-colors cursor-pointer border border-white/20 shrink-0">
+            className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800 flex items-center justify-center transition-colors cursor-pointer border border-slate-200 shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -275,11 +275,11 @@ export function OpdSidebar({
           <div className="space-y-3">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                   Lokus Pelayanan
                 </span>
                 {isPending && (
-                  <Loader2 className="w-2.5 h-2.5 animate-spin text-sky-300 dark:text-brand" />
+                  <Loader2 className="w-2.5 h-2.5 animate-spin text-[#0d9488] dark:text-[#2dd4bf]" />
                 )}
               </div>
               {allBoundUnits.length > 1 ? (
@@ -288,31 +288,31 @@ export function OpdSidebar({
                     value={selectedUnitId}
                     onChange={(e) => handleSelectUnit(e.target.value)}
                     disabled={isPending}
-                    className="w-full px-3 py-2 pr-8 rounded-xl bg-white/10 dark:bg-surface-elevated text-white dark:text-ink border border-white/20 dark:border-stroke text-xs font-semibold appearance-none focus:outline-none focus:ring-2 focus:ring-sky-400/30 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                    className="w-full px-3 py-2 pr-8 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 text-xs font-semibold appearance-none focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
                     {allBoundUnits.map((u) => (
                       <option key={u.id} value={u.id} className="text-ink bg-surface">
                         {u.name}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-white/70 dark:text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               ) : activeUnit ? (
-                <div className="px-3 py-2 rounded-xl bg-white/10 dark:bg-surface-elevated border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink truncate">
+                <div className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                   {activeUnit.name}
                 </div>
               ) : null}
             </div>
 
             <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Tahun Evaluasi
               </span>
               <OpdYearSelect
                 years={availableYears}
                 selectedYear={selectedYear}
                 defaultYear={defaultYear}
-                className="!bg-white/10 dark:!bg-surface-elevated !text-white dark:!text-ink !border-white/20 dark:!border-stroke"
+                className="!bg-white dark:!bg-slate-900 !text-slate-800 dark:!text-slate-100 !border-slate-200 dark:!border-slate-800"
                 onChangeYear={handleSelectYear}
               />
             </div>
@@ -320,7 +320,7 @@ export function OpdSidebar({
 
           {/* Navigasi Utama */}
           <div className="pt-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block mb-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
               Menu
             </span>
             <nav className="space-y-1.5">
@@ -331,12 +331,12 @@ export function OpdSidebar({
                   onClick={() => setMobileOpen(false)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-white text-[#1D5BB9] font-bold shadow-md dark:bg-brand dark:text-white dark:shadow-none'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
+                      ? 'bg-white text-[#0d9488] shadow-xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                      : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100 border border-transparent'
                   }`}>
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#1D5BB9] dark:text-white' : 'text-white/70 dark:text-ink-muted'}`}
+                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#0d9488] dark:text-[#2dd4bf]' : 'text-slate-500 dark:text-slate-400'}`}
                     />
                     <span className="truncate">{label}</span>
                   </div>
@@ -348,11 +348,11 @@ export function OpdSidebar({
         </div>
 
         {/* Back to Site */}
-        <div className="p-3 shrink-0">
+        <div className="p-3 shrink-0 border-t border-slate-200/80 dark:border-slate-800">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs text-white/90 hover:text-white hover:bg-white/15 dark:bg-surface-elevated dark:border-stroke dark:text-ink dark:hover:bg-surface-subtle font-medium transition-colors">
+            className="flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors shadow-2xs">
             <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-ink" />
             <span>Kembali ke Situs</span>
           </Link>
@@ -363,12 +363,12 @@ export function OpdSidebar({
 
   return (
     <>
-      {/* ── Mobile OPD Drawer Overlay & Aside (< lg) rendered via Portal ── */}
+      {/* â”€â”€ Mobile OPD Drawer Overlay & Aside (< lg) rendered via Portal â”€â”€ */}
       {mounted && typeof document !== 'undefined'
         ? createPortal(mobileDrawerContent, document.body)
         : mobileDrawerContent}
 
-      {/* ── Floating Tooltip Portal for Collapsed Sidebar ── */}
+      {/* â”€â”€ Floating Tooltip Portal for Collapsed Sidebar â”€â”€ */}
       {mounted &&
         isCollapsed &&
         hoveredTip &&
@@ -382,9 +382,9 @@ export function OpdSidebar({
           document.body
         )}
 
-      {/* ── Desktop Persistent Sidebar (≥ lg) ───────────────────────── */}
+      {/* â”€â”€ Desktop Persistent Sidebar (â‰¥ lg) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <aside
-        className={`hidden lg:flex h-screen shrink-0 bg-[#1433d6] dark:bg-[#0a0a0a] text-white dark:text-ink flex-col overflow-hidden z-20 transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`hidden lg:flex h-screen shrink-0 bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex-col overflow-hidden z-20 transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isCollapsed ? 'w-[72px]' : 'w-64'
         }`}>
         {/* Top 56px Header: Website Title & Logo (Stay Pinned) */}
@@ -394,7 +394,7 @@ export function OpdSidebar({
           }`}>
           <Link
             href="/"
-            onMouseEnter={(e) => showTip(e, 'PEKPPP.ext — Portal OPD')}
+            onMouseEnter={(e) => showTip(e, 'PEKPPP.ext - Portal OPD')}
             onMouseLeave={hideTip}
             className="flex items-center gap-2.5 group">
             <div className="w-7 h-7 flex items-center justify-center shrink-0">
@@ -408,10 +408,10 @@ export function OpdSidebar({
             </div>
             {!isCollapsed && (
               <div className="flex flex-col leading-tight">
-                <span className="font-bold text-sm tracking-tight text-white dark:text-ink">
-                  PEKPPP<span className="text-sky-200 dark:text-[#6e87ff] font-medium">.ext</span>
+                <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100">
+                  PEKPPP<span className="text-[#0d9488] dark:text-[#2dd4bf] font-medium">.ext</span>
                 </span>
-                <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
+                <span className="text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
                   Kutai Barat
                 </span>
               </div>
@@ -426,11 +426,11 @@ export function OpdSidebar({
             <div className="space-y-2.5">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     Lokus Pelayanan
                   </span>
                   {isPending && (
-                    <Loader2 className="w-2.5 h-2.5 animate-spin text-sky-300 dark:text-brand" />
+                    <Loader2 className="w-2.5 h-2.5 animate-spin text-[#0d9488] dark:text-[#2dd4bf]" />
                   )}
                 </div>
                 {allBoundUnits.length > 1 ? (
@@ -440,31 +440,31 @@ export function OpdSidebar({
                       onChange={(e) => handleSelectUnit(e.target.value)}
                       disabled={isPending}
                       aria-label="Pilih Lokus Pelayanan"
-                      className="w-full px-2.5 py-1.5 pr-7 rounded-lg bg-white/10 hover:bg-white/15 dark:bg-surface-elevated dark:hover:bg-surface-subtle border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink appearance-none focus:outline-none focus:ring-2 focus:ring-sky-400/30 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait">
+                      className="w-full px-2.5 py-1.5 pr-7 rounded-lg bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait">
                       {allBoundUnits.map((u) => (
                         <option key={u.id} value={u.id} className="text-ink bg-surface">
                           {u.name}
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-white/70 dark:text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 ) : activeUnit ? (
-                  <div className="px-2.5 py-1.5 rounded-lg bg-white/10 dark:bg-surface-elevated border border-white/20 dark:border-stroke text-xs font-semibold text-white dark:text-ink truncate">
+                  <div className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                     {activeUnit.name}
                   </div>
                 ) : null}
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                   Tahun Evaluasi
                 </span>
                 <OpdYearSelect
                   years={availableYears}
                   selectedYear={selectedYear}
                   defaultYear={defaultYear}
-                  className="!bg-white/10 hover:!bg-white/15 dark:!bg-surface-elevated dark:hover:!bg-surface-subtle !border-white/20 dark:!border-stroke !text-white dark:!text-ink"
+                  className="!bg-white hover:!bg-slate-50 dark:!bg-slate-900 dark:hover:!bg-slate-800 !border-slate-200 dark:!border-slate-800 !text-slate-800 dark:!text-slate-100"
                   onChangeYear={handleSelectYear}
                 />
               </div>
@@ -474,7 +474,7 @@ export function OpdSidebar({
           {/* Nav Items */}
           <div className={isCollapsed ? 'pt-0' : 'pt-1.5'}>
             {!isCollapsed && (
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/70 dark:text-ink-muted block mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
                 Menu
               </span>
             )}
@@ -489,8 +489,8 @@ export function OpdSidebar({
                     aria-label={label}
                     className={`mx-auto w-11 h-11 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-white text-[#1433d6] shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
-                        : 'text-white/80 hover:bg-white/12 hover:text-white dark:text-[#a3a3a3] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5]'
+                        ? 'bg-white text-[#0d9488] shadow-xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                        : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100'
                     }`}>
                     <Icon className="w-4 h-4 shrink-0" />
                   </Link>
@@ -500,12 +500,12 @@ export function OpdSidebar({
                     href={getHrefWithParams(href)}
                     className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-white text-[#1433d6] font-bold shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
-                        : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
+                        ? 'bg-white text-[#0d9488] shadow-xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                        : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100 border border-transparent'
                     }`}>
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
-                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#1433d6] dark:text-white' : 'text-white/70 dark:text-ink-muted'}`}
+                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#0d9488] dark:text-[#2dd4bf]' : 'text-slate-500 dark:text-slate-400'}`}
                       />
                       <span className="truncate">{label}</span>
                     </div>
@@ -524,10 +524,10 @@ export function OpdSidebar({
             onMouseEnter={(e) => showTip(e, 'Kembali ke Situs Publik')}
             onMouseLeave={hideTip}
             aria-label="Kembali ke Situs"
-            className={`flex items-center justify-center gap-2 rounded-full bg-white/12 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-[#1c1c1c] dark:border-[#303030] dark:text-[#f5f5f5] dark:hover:bg-[#262626] font-semibold transition-all shadow-2xs ${
+            className={`flex items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-xs text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-all shadow-2xs ${
               isCollapsed ? 'w-10 h-10 mx-auto p-0' : 'px-3 py-2'
             }`}>
-            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-[#f5f5f5] shrink-0" />
+            <ArrowLeft className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
             {!isCollapsed && <span>Kembali ke Situs</span>}
           </Link>
         </div>

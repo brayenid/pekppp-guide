@@ -41,11 +41,11 @@ export default async function WikiPage() {
   const groups = Object.values(groupedMap)
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10 pb-16 font-sans">
+    <div className="max-w-6xl mx-auto space-y-6 pb-12 font-sans">
       {/* ── Page Header ── */}
       <PageHeader
-        title="Katalog 6 Indikator Standar Pelayanan (PEKPPP)"
-        description="Referensi lengkap instrumen evaluasi kinerja penyelenggaraan pelayanan publik berdasarkan PermenPAN-RB No. 29 Tahun 2022, mencakup 6 aspek indikator utama dengan 31 butir pertanyaan penilaian, bobot terstandar, dan persyaratan bukti dukung wajib."
+        title="Kamus 6 Aspek & 31 Indikator PEKPPP"
+        description="Referensi instrumen PermenPAN-RB No. 29/2022 mencakup 6 aspek utama, 31 pertanyaan berbobot, dan syarat bukti dukung wajib."
       />
 
       {/* ── Aspect Accordion Sections ── */}

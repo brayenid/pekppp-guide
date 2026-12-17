@@ -41,7 +41,7 @@ export const metadata = {
 }
 
 export const viewport = {
-  themeColor: '#1433d6',
+  themeColor: '#0d9488',
   width: 'device-width',
   initialScale: 1
 }
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png" />
-        <meta name="theme-color" content="#1433d6" />
+        <meta name="theme-color" content="#0d9488" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

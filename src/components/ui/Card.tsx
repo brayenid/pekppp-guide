@@ -12,18 +12,18 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const variantClasses: Record<CardVariant, string> = {
-  default: 'bg-surface border border-stroke shadow-soft-card',
-  elevated: 'bg-surface-elevated border border-stroke/70 shadow-soft-card',
-  subtle: 'bg-surface-subtle border border-stroke/50',
-  outline: 'bg-transparent border border-stroke/70',
-  active: 'bg-surface border border-brand/50 ring-1 ring-brand/20 shadow-soft-card',
+  default: 'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.04)]',
+  elevated: 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_16px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]',
+  subtle: 'bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80',
+  outline: 'bg-transparent border border-slate-200 dark:border-slate-800',
+  active: 'bg-white dark:bg-slate-900 border border-[#0d9488]/45 dark:border-[#2dd4bf]/40 ring-1 ring-[#0d9488]/15 shadow-[0_2px_10px_rgba(13,148,136,0.08)]',
 }
 
 const paddingClasses: Record<CardPadding, string> = {
   none: 'p-0 overflow-hidden',
-  sm: 'p-4',
-  md: 'p-5',
-  lg: 'p-6',
+  sm: 'p-3.5',
+  md: 'p-4',
+  lg: 'p-5',
 }
 
 export function Card({
@@ -36,8 +36,10 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-bento transition-all duration-200 ${variantClasses[variant]} ${paddingClasses[padding]} ${
-        hoverable ? 'hover:border-stroke hover:shadow-subtle' : ''
+      className={`rounded-xl transition-all duration-200 ${variantClasses[variant]} ${paddingClasses[padding]} ${
+        hoverable
+          ? 'hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-[0_6px_16px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_6px_16px_rgba(0,0,0,0.3)]'
+          : ''
       } ${className}`}
       {...props}
     >

@@ -183,8 +183,8 @@ export function ContohBerkasClient({
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
       {/* ── Page Header ── */}
       <PageHeader
-        title="Format &amp; Contoh Berkas PEKPPP"
-        description="Kumpulan format dokumen baku, template isian, regulasi resmi, dan panduan bukti dukung yang telah dikurasi oleh Bagian Organisasi untuk seluruh unit lokus pelayanan."
+        title="Format &amp; Contoh Berkas"
+        description="Template dokumen baku, regulasi resmi, dan contoh bukti dukung terkurasi Bagian Organisasi."
         actions={
           isAdmin ? (
             <Link

@@ -273,8 +273,8 @@ export function AdminSidebar({
                   aria-label={item.label}
                   className={`mx-auto w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 ${
                     isActive
-                      ? 'bg-white text-[#1433d6] shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
-                      : 'text-white/80 hover:bg-white/12 hover:text-white dark:text-[#a3a3a3] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5]'
+                      ? 'bg-white text-[#0d9488] shadow-xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                      : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100'
                   }`}>
                   <Icon className="w-4 h-4" />
                 </Link>
@@ -288,14 +288,14 @@ export function AdminSidebar({
                 onClick={() => isMobile && setMobileOpen(false)}
                 className={`flex items-start gap-2.5 px-3 py-2 rounded-xl transition-all duration-200 group ${
                   isActive
-                    ? 'bg-white text-[#1433d6] font-bold shadow-md dark:bg-[#1433d6] dark:text-white dark:shadow-none'
-                    : 'text-white/85 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
+                    ? 'bg-white text-[#0d9488] font-semibold shadow-xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                    : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100 border border-transparent'
                 }`}>
                 <div
                   className={`p-1.5 rounded-lg transition-colors shrink-0 mt-0.5 ${
                     isActive
-                      ? 'bg-[#e8ebfd] text-[#1433d6] dark:bg-white/20 dark:text-white'
-                      : 'bg-white/10 text-white/75 group-hover:text-white group-hover:bg-white/15 dark:bg-white/[0.06] dark:text-ink-muted dark:group-hover:text-ink dark:group-hover:bg-white/10'
+                      ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#0f2422] dark:text-[#2dd4bf]'
+                      : 'bg-slate-200/70 text-slate-600 group-hover:text-slate-900 group-hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:group-hover:text-slate-100'
                   }`}>
                   <Icon className="w-4 h-4" />
                 </div>
@@ -303,8 +303,8 @@ export function AdminSidebar({
                   <div
                     className={`text-xs leading-tight ${
                       isActive
-                        ? 'font-bold text-[#1433d6] dark:text-white'
-                        : 'font-medium text-white group-hover:text-white dark:text-ink-secondary dark:group-hover:text-ink'
+                        ? 'font-semibold text-[#0d9488] dark:text-[#2dd4bf]'
+                        : 'font-medium text-slate-800 group-hover:text-slate-950 dark:text-slate-200 dark:group-hover:text-white'
                     }`}>
                     {item.label}
                   </div>
@@ -312,8 +312,8 @@ export function AdminSidebar({
                     <div
                       className={`text-[10px] leading-tight mt-0.5 line-clamp-1 ${
                         isActive
-                          ? 'text-[#1433d6]/80 font-medium dark:text-sky-100'
-                          : 'text-white/60 group-hover:text-white/80 dark:text-ink-muted dark:group-hover:text-ink-secondary'
+                          ? 'text-slate-500 dark:text-slate-400'
+                          : 'text-slate-500 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-400'
                       }`}>
                       {item.description}
                     </div>
@@ -345,8 +345,8 @@ export function AdminSidebar({
                 aria-label={item.label}
                 className={`mx-auto w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
                   isAnyChildActive
-                    ? 'bg-white/20 text-white dark:bg-[#1433d6]/30 dark:text-[#8ea2ff]'
-                    : 'text-white/80 hover:bg-white/12 hover:text-white dark:text-[#a3a3a3] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5]'
+                    ? 'bg-white text-[#0d9488] shadow-xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                    : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100'
                 }`}>
                 <Icon className="w-4 h-4" />
               </button>
@@ -361,32 +361,32 @@ export function AdminSidebar({
                 onClick={() => toggleGroup(item.id)}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all duration-200 text-left select-none cursor-pointer group ${
                   isAnyChildActive
-                    ? 'bg-white/15 text-white font-semibold'
-                    : 'text-white/85 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-white/[0.08] dark:hover:text-ink'
+                    ? 'bg-slate-200/80 text-slate-900 font-semibold dark:bg-slate-900 dark:text-slate-100'
+                    : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100'
                 }`}>
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
                     className={`p-1.5 rounded-lg transition-colors shrink-0 ${
                       isAnyChildActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-white/10 text-white/75 group-hover:text-white group-hover:bg-white/15 dark:bg-white/[0.06] dark:text-ink-muted'
+                        ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#0f2422] dark:text-[#2dd4bf]'
+                        : 'bg-slate-200/70 text-slate-600 group-hover:text-slate-900 dark:bg-slate-900 dark:text-slate-400'
                     }`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold leading-tight text-white dark:text-ink truncate">
+                    <div className="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-200 truncate">
                       {item.label}
                     </div>
                     {item.description && (
-                      <div className="text-[10px] text-white/60 dark:text-ink-muted line-clamp-1">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-500 line-clamp-1">
                         {item.description}
                       </div>
                     )}
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 text-white/70 ${
-                    isExpanded ? 'rotate-180 text-white' : ''
+                  className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 text-slate-500 ${
+                    isExpanded ? 'rotate-180 text-slate-800 dark:text-slate-200' : ''
                   }`}
                 />
               </button>
@@ -402,19 +402,16 @@ export function AdminSidebar({
 
                     return (
                       <div key={child.href} className="relative">
-                        {/* Garis vertikal & lengkungan cabang individual */}
                         {isLast ? (
-                          // Item terakhir: Garis vertikal dari atas (-top-1 untuk menyambung anak sebelumnya) sampai titik tengah lalu melengkung lembut ke kanan
                           <div
                             aria-hidden="true"
-                            className="absolute -left-3.5 -top-1 h-[calc(50%+4px)] w-3 rounded-bl-lg border-b border-l border-white/30 dark:border-white/20 pointer-events-none"
+                            className="absolute -left-3.5 -top-1 h-[calc(50%+4px)] w-3 rounded-bl-lg border-b border-l border-slate-300 dark:border-slate-700 pointer-events-none"
                           />
                         ) : (
-                          // Item selain terakhir: Garis vertikal tembus menghubungkan antar anak + cabang horizontal
                           <>
                             <div
                               aria-hidden="true"
-                              className={`absolute -left-3.5 bottom-0 w-px bg-white/25 dark:bg-white/15 pointer-events-none ${
+                              className={`absolute -left-3.5 bottom-0 w-px bg-slate-300 dark:bg-slate-700 pointer-events-none ${
                                 isFirst ? 'top-0' : '-top-1'
                               }`}
                             />
@@ -422,8 +419,8 @@ export function AdminSidebar({
                               aria-hidden="true"
                               className={`absolute -left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-px transition-colors ${
                                 isChildActive
-                                  ? 'bg-white dark:bg-white'
-                                  : 'bg-white/30 dark:bg-white/20 group-hover:bg-white/60'
+                                  ? 'bg-[#0d9488] dark:bg-[#2dd4bf]'
+                                  : 'bg-slate-300 dark:bg-slate-700'
                               }`}
                             />
                           </>
@@ -434,8 +431,8 @@ export function AdminSidebar({
                           onClick={() => isMobile && setMobileOpen(false)}
                           className={`relative flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 group ${
                             isChildActive
-                              ? 'bg-white text-brand font-bold shadow-xs dark:bg-brand dark:text-white'
-                              : 'text-white/80 hover:text-white hover:bg-white/10 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-white/[0.06]'
+                              ? 'bg-white text-[#0d9488] font-semibold shadow-2xs border border-slate-200/80 dark:bg-slate-900 dark:text-[#2dd4bf] dark:border-slate-800'
+                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-900'
                           }`}>
                           <span className="truncate leading-snug">{child.label}</span>
                         </Link>
@@ -466,11 +463,11 @@ export function AdminSidebar({
       {/* Drawer Panel from Left */}
       <aside
         onClick={(e) => e.stopPropagation()}
-        className={`absolute top-0 left-0 bottom-0 w-[80vw] max-w-[280px] bg-brand dark:bg-[#0B0C10] text-white dark:text-ink shadow-2xl flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-out pointer-events-auto ${
+        className={`absolute top-0 left-0 bottom-0 w-[80vw] max-w-[280px] bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-out pointer-events-auto ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
         {/* Drawer Header (Stay Pinned) */}
-        <div className="h-14 px-4 flex items-center justify-between gap-3 shrink-0">
+        <div className="h-14 px-4 flex items-center justify-between gap-3 shrink-0 border-b border-slate-200/80 dark:border-slate-800">
           <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
             <div className="w-7 h-7 flex items-center justify-center shrink-0">
               <Image
@@ -482,10 +479,10 @@ export function AdminSidebar({
               />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-semibold text-sm tracking-tight text-white dark:text-ink">
-                PEKPPP<span className="text-sky-200 dark:text-brand font-medium">.ext</span>
+              <span className="font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-100">
+                PEKPPP<span className="text-[#0d9488] dark:text-[#2dd4bf] font-medium">.ext</span>
               </span>
-              <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
+              <span className="text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
                 Kutai Barat
               </span>
             </div>
@@ -494,7 +491,7 @@ export function AdminSidebar({
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Tutup menu admin"
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white dark:bg-surface-elevated dark:hover:bg-surface-subtle dark:text-ink dark:border-stroke flex items-center justify-center transition-colors cursor-pointer border border-white/20">
+            className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800 flex items-center justify-center transition-colors cursor-pointer border border-slate-200">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -507,12 +504,12 @@ export function AdminSidebar({
         </nav>
 
         {/* Back to Site (Stay Pinned) */}
-        <div className="p-3 shrink-0">
+        <div className="p-3 shrink-0 border-t border-slate-200/80 dark:border-slate-800">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-surface-elevated dark:border-stroke dark:text-ink dark:hover:bg-surface-subtle font-semibold transition-all min-h-[40px]">
-            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-ink" />
+            className="flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-all min-h-[40px] shadow-2xs">
+            <ArrowLeft className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
             <span>Kembali ke Situs Publik</span>
           </Link>
         </div>
@@ -522,12 +519,12 @@ export function AdminSidebar({
 
   return (
     <>
-      {/* ── Mobile Drawer (≤ md) rendered via Portal to prevent stacking context leaks ── */}
+      {/* â”€â”€ Mobile Drawer (â‰¤ md) rendered via Portal to prevent stacking context leaks â”€â”€ */}
       {mounted && typeof document !== 'undefined'
         ? createPortal(mobileDrawerContent, document.body)
         : mobileDrawerContent}
 
-      {/* ── Floating Tooltip Portal for Collapsed Sidebar ── */}
+      {/* â”€â”€ Floating Tooltip Portal for Collapsed Sidebar â”€â”€ */}
       {mounted &&
         isCollapsed &&
         hoveredTip &&
@@ -541,9 +538,9 @@ export function AdminSidebar({
           document.body
         )}
 
-      {/* ── Desktop Persistent Sidebar (≥ lg) ───────────────────────── */}
+      {/* â”€â”€ Desktop Persistent Sidebar (â‰¥ lg) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <aside
-        className={`hidden lg:flex h-screen shrink-0 bg-[#1433d6] dark:bg-[#0a0a0a] flex-col overflow-hidden z-20 transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`hidden lg:flex h-screen shrink-0 bg-slate-100 dark:bg-slate-950 flex-col overflow-hidden z-20 transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isCollapsed ? 'w-[72px]' : 'w-64'
         }`}>
         {/* Top 56px Header: Website Title & Logo (Stay Pinned) */}
@@ -553,7 +550,7 @@ export function AdminSidebar({
           }`}>
           <Link
             href="/"
-            onMouseEnter={(e) => showTip(e, 'PEKPPP.ext — Kutai Barat')}
+            onMouseEnter={(e) => showTip(e, 'PEKPPP.ext - Kutai Barat')}
             onMouseLeave={hideTip}
             className="flex items-center gap-2.5 group">
             <div className="w-7 h-7 flex items-center justify-center shrink-0">
@@ -567,10 +564,10 @@ export function AdminSidebar({
             </div>
             {!isCollapsed && (
               <div className="flex flex-col leading-tight">
-                <span className="font-bold text-sm tracking-tight text-white dark:text-ink">
-                  PEKPPP<span className="text-sky-200 dark:text-[#6e87ff] font-medium">.ext</span>
+                <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100">
+                  PEKPPP<span className="text-[#0d9488] dark:text-[#2dd4bf] font-medium">.ext</span>
                 </span>
-                <span className="text-[10px] font-medium tracking-wider text-sky-100 dark:text-ink-muted">
+                <span className="text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
                   Kutai Barat
                 </span>
               </div>
@@ -590,10 +587,10 @@ export function AdminSidebar({
             onMouseEnter={(e) => showTip(e, 'Kembali ke Situs Publik')}
             onMouseLeave={hideTip}
             aria-label="Kembali ke Situs"
-            className={`flex items-center justify-center gap-2 rounded-full bg-white/12 border border-white/20 text-xs text-white hover:text-white hover:bg-white/20 dark:bg-[#1c1c1c] dark:border-[#303030] dark:text-[#f5f5f5] dark:hover:bg-[#262626] transition-all font-semibold shadow-2xs ${
+            className={`flex items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-xs text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 transition-all font-medium shadow-2xs ${
               isCollapsed ? 'w-10 h-10 mx-auto p-0' : 'px-3 py-2'
             }`}>
-            <ArrowLeft className="w-3.5 h-3.5 text-white dark:text-[#f5f5f5] shrink-0" />
+            <ArrowLeft className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
             {!isCollapsed && <span>Kembali ke Situs</span>}
           </Link>
         </div>

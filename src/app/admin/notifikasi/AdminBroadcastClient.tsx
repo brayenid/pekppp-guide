@@ -34,6 +34,7 @@ import {
   BroadcastNotificationInput
 } from '../../../actions/push-actions'
 import { PageHeader } from '../../../components/ui/PageHeader'
+import { StatCard } from '../../../components/ui/StatCard'
 import { Button } from '../../../components/ui/Button'
 import { UnderlineTabs } from '../../../components/ui/Tabs'
 
@@ -388,63 +389,36 @@ export function AdminBroadcastClient({
         }
       />
 
-      {/* Grid Status Langganan Perangkat (High Density Ledger Style) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-surface border border-stroke/60 rounded-xl p-3.5 sm:p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-ink-muted mb-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Total Perangkat Aktif</span>
-            <Smartphone className="w-4 h-4 text-brand" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums">
-              {stats.total}
-            </span>
-            <span className="text-[11px] text-ink-muted">endpoint</span>
-          </div>
-          <p className="text-[11px] text-ink-muted mt-1">Browser terdaftar Web Push</p>
-        </div>
-
-        <div className="bg-surface border border-stroke/60 rounded-xl p-3.5 sm:p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-ink-muted mb-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Super Admin</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums">
-              {stats.adminCount}
-            </span>
-            <span className="text-[11px] text-ink-muted">perangkat</span>
-          </div>
-          <p className="text-[11px] text-ink-muted mt-1">Evaluator & Tim Pembina</p>
-        </div>
-
-        <div className="bg-surface border border-stroke/60 rounded-xl p-3.5 sm:p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-ink-muted mb-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Operator OPD</span>
-            <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums">
-              {stats.opdCount}
-            </span>
-            <span className="text-[11px] text-ink-muted">perangkat</span>
-          </div>
-          <p className="text-[11px] text-ink-muted mt-1">Unit Lokus Pelayanan</p>
-        </div>
-
-        <div className="bg-surface border border-stroke/60 rounded-xl p-3.5 sm:p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-ink-muted mb-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Tamu / Publik</span>
-            <Laptop className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums">
-              {stats.guestCount}
-            </span>
-            <span className="text-[11px] text-ink-muted">perangkat</span>
-          </div>
-          <p className="text-[11px] text-ink-muted mt-1">Perangkat umum terdaftar</p>
-        </div>
+      {/* Grid Status Langganan Perangkat (Reusable StatCard) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <StatCard
+          label="Total Perangkat Aktif"
+          value={stats.total}
+          suffix="endpoint"
+          sublabel="Browser terdaftar Web Push"
+          icon={<Smartphone className="w-3.5 h-3.5 text-brand" />}
+        />
+        <StatCard
+          label="Super Admin"
+          value={stats.adminCount}
+          suffix="perangkat"
+          sublabel="Evaluator & Tim Pembina"
+          icon={<ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+        />
+        <StatCard
+          label="Operator OPD"
+          value={stats.opdCount}
+          suffix="perangkat"
+          sublabel="Unit Lokus Pelayanan"
+          icon={<Users className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+        />
+        <StatCard
+          label="Tamu / Publik"
+          value={stats.guestCount}
+          suffix="perangkat"
+          sublabel="Perangkat umum terdaftar"
+          icon={<Laptop className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}
+        />
       </div>
 
       {/* Navigasi Tab Internal: Buat Broadcast vs Riwayat Transmisi */}

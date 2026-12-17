@@ -396,9 +396,9 @@ export function MediaManagerClient({
               size="sm"
               onClick={handleSync}
               disabled={isSyncing}
-              className="!bg-white/15 hover:!bg-white/25 !text-white !border-white/25 shadow-none"
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 !text-white ${isSyncing ? 'animate-spin' : ''}`} />}>
-              <span className="!text-white">{isSyncing ? 'Memetakan Berkas...' : 'Sinkronisasi Berkas Lama'}</span>
+              className="!bg-white hover:!bg-slate-50 !text-slate-700 !border-slate-200 dark:!bg-slate-900 dark:hover:!bg-slate-800 dark:!text-slate-200 dark:!border-slate-800 shadow-none"
+              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />}>
+              <span>{isSyncing ? 'Memetakan Berkas...' : 'Sinkronisasi Berkas Lama'}</span>
             </Button>
             <Button
               variant="brand"

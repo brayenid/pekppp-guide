@@ -88,11 +88,11 @@ export default async function HasilPage({
     : '-'
 
   return (
-    <div className="space-y-8 sm:space-y-10 max-w-6xl mx-auto pb-16 font-sans">
+    <div className="space-y-6 max-w-6xl mx-auto pb-12 font-sans">
       {/* ── Page Header ── */}
       <PageHeader
         title="Rekapitulasi Indeks Pelayanan Publik (IPP)"
-        description={`Peringkat dan capaian indeks pelayanan publik Kabupaten Kutai Barat Tahun ${activeYear} berdasarkan komposisi terpadu evaluasi daerah (75%) dan survei kepuasan masyarakat (25%).`}
+        description={`Capaian IPP Kabupaten Kutai Barat Tahun ${activeYear} — gabungan evaluasi daerah (75%) dan survei kepuasan masyarakat (25%).`}
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
             {allPeriods.length > 0 && (

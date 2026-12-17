@@ -44,13 +44,12 @@ export function AdminTabs<T extends string = string>({
     return (
       <div
         className={cn(
-          'w-full min-w-0 flex items-center justify-between gap-3',
-          bordered && 'border-b border-stroke/60',
+          'w-full min-w-0 flex flex-wrap items-center justify-between gap-2.5',
           className
         )}>
         <div
           role="tablist"
-          className="w-full min-w-0 flex items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar">
+          className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 max-w-full overflow-x-auto overflow-y-hidden no-scrollbar">
           {items.map((item) => {
             const isActive = activeId === item.id
             const iconNode = item.icon || (item.badge && typeof item.badge !== 'string' ? item.badge : null)
@@ -64,19 +63,19 @@ export function AdminTabs<T extends string = string>({
                 disabled={item.disabled}
                 onClick={() => !item.disabled && onChange(item.id)}
                 className={cn(
-                  'font-semibold transition-all cursor-pointer flex items-center gap-2 select-none shrink-0 border-b-2 -mb-px',
-                  size === 'sm' ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-xs sm:text-sm',
+                  'font-medium transition-all cursor-pointer flex items-center gap-1.5 select-none shrink-0 rounded-full',
+                  size === 'sm' ? 'h-7 px-2.5 text-[11px]' : 'h-7 px-3 text-xs',
                   isActive
-                    ? 'border-brand text-brand'
-                    : 'border-transparent text-ink-secondary hover:text-ink hover:border-stroke',
+                    ? 'bg-white dark:bg-slate-800 text-[#0d9488] dark:text-[#2dd4bf] font-semibold shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100',
                   item.disabled && 'opacity-40 cursor-not-allowed pointer-events-none'
                 )}>
-                {iconNode && <span className="shrink-0">{iconNode}</span>}
+                {iconNode && <span className="shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5">{iconNode}</span>}
                 {item.badge && !iconNode && (
                   <span
                     className={cn(
-                      'w-5 h-5 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 overflow-hidden leading-none',
-                      isActive ? 'bg-brand/10 text-brand' : 'bg-surface-subtle text-ink'
+                      'w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 overflow-hidden leading-none',
+                      isActive ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#0f2422] dark:text-[#2dd4bf]' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                     )}>
                     {item.badge}
                   </span>
@@ -90,8 +89,8 @@ export function AdminTabs<T extends string = string>({
                       className={cn(
                         'px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none shrink-0 transition-colors',
                         isActive
-                          ? 'bg-brand/10 text-brand font-semibold'
-                          : 'bg-surface-subtle text-ink-muted'
+                          ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#0f2422] dark:text-[#2dd4bf] font-semibold'
+                          : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                       )}>
                       {item.count}
                     </span>
@@ -102,7 +101,7 @@ export function AdminTabs<T extends string = string>({
           })}
         </div>
 
-        {rightContent && <div className="shrink-0 pl-2">{rightContent}</div>}
+        {rightContent && <div className="shrink-0">{rightContent}</div>}
       </div>
     )
   }

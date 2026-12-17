@@ -125,7 +125,7 @@ export function UserNavDropdown({ user, variant = 'default' }: { user: UserSessi
         <div
           className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
             isPublic
-              ? 'bg-[#1433d6] text-white'
+              ? 'bg-[#0d9488] text-white'
               : 'bg-white text-brand border border-white/30 shadow-2xs'
           }`}>
           {user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U'}
@@ -147,19 +147,18 @@ export function UserNavDropdown({ user, variant = 'default' }: { user: UserSessi
         />
       </button>
 
-      {/* Refined Dropdown Menu Drawer */}
+      {/* Refined Compact Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-1.5 w-64 bg-surface border border-stroke/50 rounded-2xl shadow-soft-float z-50 overflow-hidden animate-fade-in-content">
+        <div className="absolute right-0 mt-1.5 w-56 bg-surface border border-stroke/60 rounded-xl shadow-soft-float z-50 overflow-hidden animate-fade-in-content">
           {/* User Header Info inside dropdown */}
-          <div className="px-4 py-3 border-b border-stroke/40 bg-surface-subtle/40">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">Akun Terhubung</span>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-brand-light text-brand border border-brand/20">
+          <div className="px-3 py-2.5 border-b border-stroke/40 bg-surface-subtle/40">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-semibold text-xs text-ink truncate">{user.fullName}</p>
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-brand-light text-brand shrink-0">
                 {user.role === 'SUPER_ADMIN' ? 'Evaluator' : 'OPD'}
               </span>
             </div>
-            <p className="font-medium text-xs text-ink truncate">{user.fullName}</p>
-            <p className="text-[11px] text-ink-muted truncate">{user.email}</p>
+            <p className="text-[11px] text-ink-muted truncate mt-0.5">{user.email}</p>
           </div>
 
           {/* Menu Items */}
@@ -167,16 +166,16 @@ export function UserNavDropdown({ user, variant = 'default' }: { user: UserSessi
             <Link
               href={dashboardHref}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink hover:bg-surface-subtle transition-colors">
-              <LayoutDashboard className="w-4 h-4 text-ink-muted" />
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink hover:bg-surface-subtle transition-colors">
+              <LayoutDashboard className="w-3.5 h-3.5 text-ink-muted" />
               <span>{dashboardLabel}</span>
             </Link>
 
             <Link
               href="/notifikasi"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors">
-              <Bell className="w-4 h-4 text-ink-muted" />
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors">
+              <Bell className="w-3.5 h-3.5 text-ink-muted" />
               <span>Pusat Notifikasi</span>
             </Link>
 
@@ -186,62 +185,57 @@ export function UserNavDropdown({ user, variant = 'default' }: { user: UserSessi
                 setIsOpen(false)
                 setIsPasswordModalOpen(true)
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors text-left cursor-pointer">
-              <Key className="w-4 h-4 text-ink-muted" />
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors text-left cursor-pointer">
+              <Key className="w-3.5 h-3.5 text-ink-muted" />
               <span>Ubah Password</span>
             </button>
 
-            {/* 3-way Theme Switcher (System, Dark, Light) */}
-            <div className="px-3 py-2 space-y-1.5 border-t border-stroke/40 my-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-ink-muted">Tema Tampilan</span>
-                <span className="text-[10px] text-brand font-medium">
-                  {themeMode === 'system' ? 'Sistem' : themeMode === 'dark' ? 'Gelap' : 'Terang'}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-1 bg-surface-subtle/80 p-0.5 rounded-xl border border-stroke/50">
+            {/* Compact Inline 3-way Theme Switcher */}
+            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 border-t border-stroke/40 mt-0.5 pt-1.5">
+              <span className="text-[11px] font-medium text-ink-muted">Tema</span>
+              <div className="inline-flex items-center gap-0.5 bg-surface-subtle/80 p-0.5 rounded-full border border-stroke/50">
                 <button
                   type="button"
                   onClick={() => applyTheme('light')}
-                  className={`flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     themeMode === 'light'
-                      ? 'bg-card text-ink shadow-2xs font-semibold'
+                      ? 'bg-card text-ink shadow-2xs'
                       : 'text-ink-muted hover:text-ink'
                   }`}
-                  title="Mode Terang">
-                  <Sun className={`w-3.5 h-3.5 ${themeMode === 'light' ? 'text-amber-500' : 'text-ink-muted'}`} />
-                  <span className="text-[11px]">Terang</span>
+                  title="Mode Terang"
+                  aria-label="Mode Terang">
+                  <Sun className={`w-3 h-3 ${themeMode === 'light' ? 'text-amber-500' : 'text-ink-muted'}`} />
                 </button>
                 <button
                   type="button"
                   onClick={() => applyTheme('dark')}
-                  className={`flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     themeMode === 'dark'
-                      ? 'bg-card text-ink shadow-2xs font-semibold'
+                      ? 'bg-card text-ink shadow-2xs'
                       : 'text-ink-muted hover:text-ink'
                   }`}
-                  title="Mode Gelap">
-                  <Moon className={`w-3.5 h-3.5 ${themeMode === 'dark' ? 'text-brand' : 'text-ink-muted'}`} />
-                  <span className="text-[11px]">Gelap</span>
+                  title="Mode Gelap"
+                  aria-label="Mode Gelap">
+                  <Moon className={`w-3 h-3 ${themeMode === 'dark' ? 'text-brand' : 'text-ink-muted'}`} />
                 </button>
                 <button
                   type="button"
                   onClick={() => applyTheme('system')}
-                  className={`flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     themeMode === 'system'
-                      ? 'bg-card text-ink shadow-2xs font-semibold'
+                      ? 'bg-card text-ink shadow-2xs'
                       : 'text-ink-muted hover:text-ink'
                   }`}
-                  title="Ikuti Sistem">
-                  <Monitor className={`w-3.5 h-3.5 ${themeMode === 'system' ? 'text-brand' : 'text-ink-muted'}`} />
-                  <span className="text-[11px]">Sistem</span>
+                  title="Ikuti Sistem"
+                  aria-label="Ikuti Sistem">
+                  <Monitor className={`w-3 h-3 ${themeMode === 'system' ? 'text-brand' : 'text-ink-muted'}`} />
                 </button>
               </div>
             </div>
           </div>
 
           {/* Divider & Logout */}
-          <div className="p-1 border-t border-stroke/40 mt-0.5">
+          <div className="p-1 border-t border-stroke/40">
             <button
               type="button"
               onClick={() => {
@@ -250,7 +244,7 @@ export function UserNavDropdown({ user, variant = 'default' }: { user: UserSessi
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-pastel-rose transition-colors text-left cursor-pointer">
               <LogOut className="w-4 h-4 text-rose-500" />
-              <span>Keluar (Logout)</span>
+              <span>Keluar</span>
             </button>
           </div>
         </div>

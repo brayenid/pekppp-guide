@@ -23,20 +23,77 @@ import {
   Monitor,
   FolderOpen,
   Newspaper,
-  MessageSquare
+  MessageSquare,
+  ChevronDown
 } from 'lucide-react'
 import { NotificationBell } from './NotificationBell'
 import { UserNavDropdown } from './UserNavDropdown'
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Beranda', icon: Home },
-  { href: '/alur-proses', label: 'Alur Proses', icon: Workflow },
-  { href: '/hasil', label: 'Hasil Evaluasi', icon: BarChart3 },
-  { href: '/kabar', label: 'Kabar & Artikel', icon: Newspaper },
-  { href: '/wiki', label: 'Wiki Indikator', icon: BookOpen },
-  { href: '/contoh-berkas', label: 'Contoh Berkas', icon: FolderOpen },
-  { href: '/panduan', label: 'Panduan', icon: FileText },
-  { href: '/lapor', label: 'Lapor & Bantuan', icon: MessageSquare }
+interface MegaNavItem {
+  href: string
+  label: string
+  description: string
+  icon: React.ComponentType<{ className?: string }>
+}
+
+const EVALUASI_ITEMS: MegaNavItem[] = [
+  {
+    href: '/hasil',
+    label: 'Hasil Evaluasi (IPP)',
+    description: 'Peringkat skor indeks & predikat mutu seluruh lokus.',
+    icon: BarChart3
+  },
+  {
+    href: '/alur-proses',
+    label: 'Alur Proses',
+    description: '5 tahapan dari F-01 hingga penetapan akhir MenPAN-RB.',
+    icon: Workflow
+  }
+]
+
+const PUSTAKA_ITEMS: MegaNavItem[] = [
+  {
+    href: '/wiki',
+    label: 'Wiki Indikator',
+    description: 'Kamus 6 aspek & 31 pertanyaan berbobot.',
+    icon: BookOpen
+  },
+  {
+    href: '/contoh-berkas',
+    label: 'Contoh Berkas',
+    description: 'Template dokumen baku, SK, & regulasi.',
+    icon: FolderOpen
+  },
+  {
+    href: '/panduan',
+    label: 'Panduan Teknis',
+    description: 'Standar bukti dukung & Living Document.',
+    icon: FileText
+  },
+  {
+    href: '/kabar',
+    label: 'Kabar & Artikel',
+    description: 'Warta evaluasi & inovasi perangkat daerah.',
+    icon: Newspaper
+  }
+]
+
+const MOBILE_NAV_SECTIONS = [
+  {
+    label: 'Utama',
+    items: [
+      { href: '/', label: 'Beranda', icon: Home },
+      { href: '/lapor', label: 'Lapor & Bantuan', icon: MessageSquare }
+    ]
+  },
+  {
+    label: 'Evaluasi',
+    items: EVALUASI_ITEMS
+  },
+  {
+    label: 'Pustaka',
+    items: PUSTAKA_ITEMS
+  }
 ]
 
 export function Navbar() {
@@ -44,6 +101,29 @@ export function Navbar() {
   const [user, setUser] = useState<UserSession | null>(null)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [themeMode, setThemeMode] = useState<'system' | 'dark' | 'light'>('system')
+  const [openMenu, setOpenMenu] = useState<'evaluasi' | 'pustaka' | null>(null)
+  const megaMenuRef = useRef<HTMLDivElement>(null)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleMenuEnter = (menu: 'evaluasi' | 'pustaka') => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
+    setOpenMenu(menu)
+  }
+
+  const handleMenuLeave = () => {
+    closeTimerRef.current = setTimeout(() => setOpenMenu(null), 130)
+  }
+
+  // Close mega menu on click outside
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (megaMenuRef.current && !megaMenuRef.current.contains(e.target as Node)) {
+        setOpenMenu(null)
+      }
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [])
 
   const isLoginPage = pathname === '/login'
   useEffect(() => {
@@ -52,9 +132,10 @@ export function Navbar() {
     }
   }, [isLoginPage])
 
-  // Close mobile drawer on route change
+  // Close mobile drawer & mega menu on route change
   useEffect(() => {
     setMobileDrawerOpen(false)
+    setOpenMenu(null)
   }, [pathname])
 
   // Sync theme mode for mobile drawer
@@ -77,10 +158,13 @@ export function Navbar() {
     }
   }, [mobileDrawerOpen])
 
-  // Close drawer on Escape
+  // Close drawer & mega menu on Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileDrawerOpen(false)
+      if (e.key === 'Escape') {
+        setMobileDrawerOpen(false)
+        setOpenMenu(null)
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
@@ -139,13 +223,13 @@ export function Navbar() {
     ? `fixed top-0 left-0 right-0 z-50 w-full pointer-events-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isScrolled ? 'pt-2.5 px-3 sm:px-6 delay-0' : 'pt-0 px-0 delay-[220ms]'
       }`
-    : 'fixed top-0 left-0 right-0 z-50 w-full bg-[#154E9E] dark:bg-[#0B0C10]/95 backdrop-blur-md border-b border-white/10 shadow-sm text-white transition-all duration-300'
+    : 'fixed top-0 left-0 right-0 z-50 w-full bg-[#0d9488] dark:bg-slate-950/95 backdrop-blur-md border-b border-white/15 dark:border-slate-800 shadow-sm text-white transition-all duration-300'
 
   const navShellClasses = isHome
     ? `mx-auto w-full pointer-events-auto backdrop-blur-md text-[#050505] dark:text-[#f5f5f5] ${
         isScrolled
           ? 'max-w-[1160px] rounded-full bg-white/95 dark:bg-[#111111]/95 border border-[#e4e4e4] dark:border-[#303030] shadow-[0_10px_30px_rgba(17,24,39,0.08)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)]'
-          : 'max-w-[1920px] rounded-none bg-white/90 dark:bg-[#0a0a0a]/90 border-b border-x-0 border-t-0 border-[#e8ebfd] dark:border-[#242424] shadow-none'
+          : 'max-w-[1920px] rounded-none bg-white/90 dark:bg-[#0a0a0a]/90 border-b border-x-0 border-t-0 border-[#e6f7f5] dark:border-[#242424] shadow-none'
       }`
     : 'w-full'
 
@@ -195,33 +279,146 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Center Section: Public Nav Pills */}
+          {/* Center Section: Compact 4-Item Nav + Mega Menu */}
           {!isEvaluation && (
             <div
-              className={
-                isHome
-                  ? 'hidden lg:flex items-center gap-0.5'
-                  : 'hidden lg:flex items-center gap-1 p-1 bg-black/15 backdrop-blur-sm border border-white/15 rounded-full shadow-inner dark:bg-white/[0.06] dark:border-white/10'
-              }>
-              {NAV_ITEMS.map((item) => {
-                const isActive = pathname === item.href
-                const linkClass = isHome
-                  ? isActive
-                    ? 'bg-[#e8ebfd] text-[#1433d6] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+              ref={megaMenuRef}
+              className="hidden lg:flex items-center gap-1 relative">
+              {/* 1. Beranda */}
+              <Link
+                href="/"
+                className={`px-3.5 py-1.5 rounded-full text-xs transition-all whitespace-nowrap ${
+                  pathname === '/'
+                    ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
                     : 'text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c] font-normal'
-                  : isActive
-                    ? 'bg-white text-brand dark:bg-brand dark:text-white font-semibold shadow-sm'
-                    : 'text-white/85 hover:text-white hover:bg-white/10 dark:text-ink-secondary dark:hover:text-white dark:hover:bg-white/[0.08] font-normal'
+                }`}>
+                Beranda
+              </Link>
 
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`px-3.5 py-1.5 rounded-full text-xs transition-all whitespace-nowrap ${linkClass}`}>
-                    {item.label}
-                  </Link>
-                )
-              })}
+              {/* 2. Evaluasi Mega Menu */}
+              <div
+                className="relative"
+                onMouseEnter={() => handleMenuEnter('evaluasi')}
+                onMouseLeave={handleMenuLeave}>
+                <button
+                  type="button"
+                  onClick={() => setOpenMenu((prev) => (prev === 'evaluasi' ? null : 'evaluasi'))}
+                  aria-expanded={openMenu === 'evaluasi'}
+                  className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
+                    EVALUASI_ITEMS.some((i) => pathname === i.href || pathname.startsWith(i.href + '/')) || openMenu === 'evaluasi'
+                      ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+                      : 'text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c] font-normal'
+                  }`}>
+                  <span>Evaluasi</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openMenu === 'evaluasi' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {openMenu === 'evaluasi' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50">
+                    <div className="w-[330px] rounded-2xl bg-white dark:bg-[#161616] border border-[#e4e4e4] dark:border-[#303030] shadow-[0_16px_40px_rgba(17,24,39,0.1)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.5)] p-2 space-y-1">
+                      {EVALUASI_ITEMS.map((item) => {
+                        const Icon = item.icon
+                        const active = pathname === item.href || pathname.startsWith(item.href + '/')
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setOpenMenu(null)}
+                            className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group ${
+                              active
+                                ? 'bg-[#f0fdfa] dark:bg-[#0f2422]'
+                                : 'hover:bg-[#fafaf9] dark:hover:bg-[#1f1f1f]'
+                            }`}>
+                            <div className="w-8 h-8 rounded-lg bg-[#e6f7f5] dark:bg-[#0f2926] text-[#0d9488] dark:text-[#2dd4bf] flex items-center justify-center shrink-0 mt-0.5">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#050505] dark:text-[#f5f5f5] group-hover:text-[#0d9488] dark:group-hover:text-[#2dd4bf] transition-colors">
+                                {item.label}
+                              </div>
+                              <p className="text-[11px] text-[#646464] dark:text-[#a3a3a3] leading-snug mt-0.5">
+                                {item.description}
+                              </p>
+                            </div>
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Pustaka Mega Menu */}
+              <div
+                className="relative"
+                onMouseEnter={() => handleMenuEnter('pustaka')}
+                onMouseLeave={handleMenuLeave}>
+                <button
+                  type="button"
+                  onClick={() => setOpenMenu((prev) => (prev === 'pustaka' ? null : 'pustaka'))}
+                  aria-expanded={openMenu === 'pustaka'}
+                  className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
+                    PUSTAKA_ITEMS.some((i) => pathname === i.href || pathname.startsWith(i.href + '/')) || openMenu === 'pustaka'
+                      ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+                      : 'text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c] font-normal'
+                  }`}>
+                  <span>Pustaka</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openMenu === 'pustaka' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {openMenu === 'pustaka' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50">
+                    <div className="w-[480px] rounded-2xl bg-white dark:bg-[#161616] border border-[#e4e4e4] dark:border-[#303030] shadow-[0_16px_40px_rgba(17,24,39,0.1)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.5)] p-2.5 grid grid-cols-2 gap-1.5">
+                      {PUSTAKA_ITEMS.map((item) => {
+                        const Icon = item.icon
+                        const active = pathname === item.href || pathname.startsWith(item.href + '/')
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setOpenMenu(null)}
+                            className={`flex items-start gap-2.5 p-2.5 rounded-xl transition-colors group ${
+                              active
+                                ? 'bg-[#f0fdfa] dark:bg-[#0f2422]'
+                                : 'hover:bg-[#fafaf9] dark:hover:bg-[#1f1f1f]'
+                            }`}>
+                            <div className="w-8 h-8 rounded-lg bg-[#e6f7f5] dark:bg-[#0f2926] text-[#0d9488] dark:text-[#2dd4bf] flex items-center justify-center shrink-0 mt-0.5">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#050505] dark:text-[#f5f5f5] group-hover:text-[#0d9488] dark:group-hover:text-[#2dd4bf] transition-colors">
+                                {item.label}
+                              </div>
+                              <p className="text-[11px] text-[#646464] dark:text-[#a3a3a3] leading-snug mt-0.5">
+                                {item.description}
+                              </p>
+                            </div>
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 4. Lapor & Bantuan */}
+              <Link
+                href="/lapor"
+                className={`px-3.5 py-1.5 rounded-full text-xs transition-all whitespace-nowrap ${
+                  pathname === '/lapor' || pathname.startsWith('/lapor/')
+                    ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+                    : 'text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c] font-normal'
+                }`}>
+                Lapor &amp; Bantuan
+              </Link>
             </div>
           )}
 
@@ -239,7 +436,7 @@ export function Navbar() {
                   href="/login"
                   className={
                     isHome
-                      ? 'inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white text-xs font-medium transition-all active:scale-95 cursor-pointer'
+                      ? 'inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-medium transition-all active:scale-95 cursor-pointer'
                       : 'inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-white/90 text-brand dark:bg-brand dark:hover:bg-brand-hover dark:text-white text-xs font-semibold transition-all shadow-sm cursor-pointer'
                   }>
                   <LogIn className="w-3.5 h-3.5" />
@@ -350,7 +547,7 @@ export function Navbar() {
                   <span
                     className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${
                       isHome
-                        ? 'bg-[#e8ebfd] text-[#1433d6] dark:bg-[#1b1d26] dark:text-[#8ea2ff]'
+                        ? 'bg-[#e6f7f5] text-[#0d9488] dark:bg-[#0f2422] dark:text-[#2dd4bf]'
                         : 'bg-brand-light text-brand border border-brand/20'
                     }`}>
                     {user.role === 'SUPER_ADMIN' ? 'Admin' : 'OPD'}
@@ -362,46 +559,50 @@ export function Navbar() {
               </div>
             )}
 
-            {/* Navigation Links */}
-            <div className="space-y-1">
-              <div
-                className={`text-[10px] font-semibold uppercase tracking-wider px-3 pb-1.5 ${
-                  isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-ink-muted font-bold'
-                }`}>
-                Navigasi Halaman
-              </div>
-              <nav className="space-y-1">
-                {NAV_ITEMS.map((item) => {
-                  const isActive = pathname === item.href
-                  const Icon = item.icon
-                  const itemClasses = isHome
-                    ? isActive
-                      ? 'rounded-full bg-[#e8ebfd] text-[#1433d6] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
-                      : 'rounded-full text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c]'
-                    : isActive
-                      ? 'rounded-xl bg-brand text-white font-semibold shadow-2xs'
-                      : 'rounded-xl text-ink-secondary hover:text-ink hover:bg-surface border border-transparent'
+            {/* Grouped Navigation Links */}
+            <div className="space-y-4">
+              {MOBILE_NAV_SECTIONS.map((section) => (
+                <div key={section.label} className="space-y-1">
+                  <div
+                    className={`text-[10px] font-semibold uppercase tracking-wider px-3 pb-1 ${
+                      isHome ? 'text-[#646464] dark:text-[#a3a3a3]' : 'text-ink-muted font-bold'
+                    }`}>
+                    {section.label}
+                  </div>
+                  <nav className="space-y-0.5">
+                    {section.items.map((item) => {
+                      const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href + '/'))
+                      const Icon = item.icon
+                      const itemClasses = isHome
+                        ? isActive
+                          ? 'rounded-full bg-[#e6f7f5] text-[#0d9488] dark:bg-[#262626] dark:text-[#f5f5f5] font-medium'
+                          : 'rounded-full text-[#505050] hover:text-[#050505] hover:bg-[#fafaf9] dark:text-[#c4c4c4] dark:hover:text-[#f5f5f5] dark:hover:bg-[#1c1c1c]'
+                        : isActive
+                          ? 'rounded-xl bg-brand text-white font-semibold shadow-2xs'
+                          : 'rounded-xl text-ink-secondary hover:text-ink hover:bg-surface border border-transparent'
 
-                  const iconClasses = isHome
-                    ? isActive
-                      ? 'text-[#1433d6] dark:text-[#f5f5f5]'
-                      : 'text-[#646464] dark:text-[#a3a3a3]'
-                    : isActive
-                      ? 'text-white'
-                      : 'text-ink-muted'
+                      const iconClasses = isHome
+                        ? isActive
+                          ? 'text-[#0d9488] dark:text-[#f5f5f5]'
+                          : 'text-[#646464] dark:text-[#a3a3a3]'
+                        : isActive
+                          ? 'text-white'
+                          : 'text-ink-muted'
 
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileDrawerOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 text-[13px] transition-colors min-h-[44px] ${itemClasses}`}>
-                      <Icon className={`w-4 h-4 shrink-0 ${iconClasses}`} />
-                      <span className="flex-1">{item.label}</span>
-                    </Link>
-                  )
-                })}
-              </nav>
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileDrawerOpen(false)}
+                          className={`flex items-center gap-3 px-3.5 py-2 text-[13px] transition-colors min-h-[40px] ${itemClasses}`}>
+                          <Icon className={`w-4 h-4 shrink-0 ${iconClasses}`} />
+                          <span className="flex-1">{item.label}</span>
+                        </Link>
+                      )
+                    })}
+                  </nav>
+                </div>
+              ))}
             </div>
 
             {/* Theme Mode Segmented Switcher (System, Dark, Light) */}
@@ -490,7 +691,7 @@ export function Navbar() {
                   onClick={() => setMobileDrawerOpen(false)}
                   className={`w-full min-h-[44px] py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     isHome
-                      ? 'rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white active:scale-[0.98]'
+                      ? 'rounded-full bg-[#0d9488] hover:bg-[#0f766e] text-white active:scale-[0.98]'
                       : 'rounded-xl bg-brand hover:bg-brand-hover text-white shadow-2xs'
                   }`}>
                   <LayoutDashboard className="w-4 h-4" />
@@ -513,7 +714,7 @@ export function Navbar() {
                 onClick={() => setMobileDrawerOpen(false)}
                 className={`w-full min-h-[44px] py-2.5 px-4 text-xs font-medium flex items-center justify-center gap-2 transition-all ${
                   isHome
-                    ? 'rounded-full bg-[#1433d6] hover:bg-[#0b25ae] text-white active:scale-[0.98]'
+                    ? 'rounded-full bg-[#0d9488] hover:bg-[#0f766e] text-white active:scale-[0.98]'
                     : 'rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold shadow-hz-button'
                 }`}>
                 <LogIn className="w-4 h-4" />

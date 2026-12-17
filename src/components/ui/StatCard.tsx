@@ -35,35 +35,35 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <Card
-      padding={compact ? 'sm' : 'md'}
+      padding={compact ? 'sm' : 'sm'}
       hoverable
       className={`flex flex-col justify-between ${className}`}
     >
-      <div className="flex items-center justify-between gap-2.5 mb-2">
-        <span className="text-xs font-medium text-ink-muted">{label}</span>
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{label}</span>
         {icon && (
-          <div className="w-8 h-8 rounded-xl bg-surface-subtle flex items-center justify-center text-ink-secondary shrink-0 border border-stroke/50 shadow-2xs">
+          <div className="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-950/60 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0 border border-slate-200/70 dark:border-slate-800">
             {icon}
           </div>
         )}
       </div>
 
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         <div className="flex items-baseline gap-1.5 flex-wrap">
           <span
             className={`${
-              compact ? 'text-2xl font-semibold' : 'text-2xl sm:text-3xl font-semibold'
-            } text-ink tracking-tight tabular-nums ${valueClassName}`}
+              compact ? 'text-xl font-semibold' : 'text-xl sm:text-2xl font-semibold'
+            } text-ink tracking-tight tabular-nums leading-tight ${valueClassName}`}
           >
             {value}
           </span>
           {suffix && (
-            <span className="text-xs font-normal text-ink-muted">{suffix}</span>
+            <span className="text-[11px] font-normal text-ink-muted">{suffix}</span>
           )}
           {trend && (
             <span
-              className={`text-xs font-medium ${
-                trend.isPositive ? 'text-pastel-green-text' : 'text-pastel-rose-text'
+              className={`text-[11px] font-medium ${
+                trend.isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
               }`}
             >
               {trend.value}
@@ -73,7 +73,7 @@ export function StatCard({
 
         {sublabel && (
           <div
-            className={`text-[11px] text-ink-muted truncate ${sublabelClassName}`}
+            className={`text-[11px] text-slate-500 dark:text-slate-400 truncate ${sublabelClassName}`}
             title={typeof sublabel === 'string' ? sublabel : undefined}
           >
             {sublabel}
@@ -81,7 +81,7 @@ export function StatCard({
         )}
       </div>
 
-      {badge && <div className="mt-3 pt-2.5 border-t border-stroke/40">{badge}</div>}
+      {badge && <div className="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800">{badge}</div>}
     </Card>
   )
 }

@@ -22,6 +22,7 @@ import {
   ChevronDown
 } from 'lucide-react'
 import { PageHeader } from '../../../components/ui/PageHeader'
+import { StatCard } from '../../../components/ui/StatCard'
 import { getAdminTicketsAction } from '../../../actions/ticket-actions'
 import { toast } from 'sonner'
 
@@ -274,66 +275,47 @@ export function AdminTicketListClient({
           <Link
             href="/lapor"
             target="_blank"
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 transition-all cursor-pointer shrink-0">
-            <ExternalLink className="w-3.5 h-3.5 text-white shrink-0" />
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shrink-0">
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             <span>Lihat Portal Lapor Publik</span>
           </Link>
         }
       />
 
       <div className="space-y-5">
-        {/* ── Metric Bento Cards ── */}
+        {/* ── Metric Summary Cards (Reusable StatCard) ── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
-            Total Laporan
-          </span>
-          <div className="text-2xl font-bold font-mono text-ink">
-            {stats.total}
-          </div>
-          <div className="text-[11px] text-ink-muted">Seluruh tiket masuk</div>
+          <StatCard
+            label="Total Laporan"
+            value={stats.total}
+            sublabel="Seluruh tiket masuk"
+          />
+          <StatCard
+            label="Menunggu Telaah"
+            value={stats.open}
+            valueClassName="text-amber-600 dark:text-amber-400"
+            sublabel="Memerlukan telaah awal"
+          />
+          <StatCard
+            label="Sedang Ditelaah"
+            value={stats.inProgress}
+            valueClassName="text-blue-600 dark:text-blue-400"
+            sublabel="Dalam proses verifikasi"
+          />
+          <StatCard
+            label="Didisposisikan"
+            value={stats.dispatched}
+            valueClassName="text-indigo-600 dark:text-indigo-400"
+            sublabel="Diteruskan ke lokus OPD"
+          />
+          <StatCard
+            label="Selesai Ditangani"
+            value={stats.resolved}
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            sublabel="Berita acara tuntas"
+            className="col-span-2 sm:col-span-1"
+          />
         </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">
-            Menunggu Telaah
-          </span>
-          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
-            {stats.open}
-          </div>
-          <div className="text-[11px] text-ink-muted">Memerlukan telaah awal</div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">
-            Sedang Ditelaah
-          </span>
-          <div className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">
-            {stats.inProgress}
-          </div>
-          <div className="text-[11px] text-ink-muted">Dalam proses verifikasi</div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">
-            Didisposisikan
-          </span>
-          <div className="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
-            {stats.dispatched}
-          </div>
-          <div className="text-[11px] text-ink-muted">Diteruskan ke lokus OPD</div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1 col-span-2 sm:col-span-1">
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
-            Selesai Ditangani
-          </span>
-          <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            {stats.resolved}
-          </div>
-          <div className="text-[11px] text-ink-muted">Berita acara tuntas</div>
-        </div>
-      </div>
 
       {/* ── Search & Filter Controls ── */}
       <div className="space-y-3.5 p-5 rounded-2xl bg-surface border border-line shadow-subtle">

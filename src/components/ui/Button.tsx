@@ -38,9 +38,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       brand:
-        'bg-brand text-white hover:bg-brand-hover border border-transparent shadow-hz-button',
+        'bg-brand text-white hover:bg-brand-hover border border-transparent',
       primary:
-        'bg-brand text-white hover:bg-brand-hover border border-transparent shadow-hz-button',
+        'bg-brand text-white hover:bg-brand-hover border border-transparent',
       secondary:
         'bg-surface-elevated text-ink hover:bg-surface-subtle border border-stroke/60 shadow-2xs',
       outline:

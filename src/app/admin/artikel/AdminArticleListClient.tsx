@@ -21,6 +21,11 @@ import {
 import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { Button } from '../../../components/ui/Button'
+import { StatCard } from '../../../components/ui/StatCard'
+import { UnderlineTabs } from '../../../components/ui/Tabs'
+import { FilterToolbar, SearchInput, FilterSelectGroup } from '../../../components/ui/FilterToolbar'
+import { TableShell } from '../../../components/ui/TableShell'
+import { Pagination } from '../../../components/ui/Pagination'
 import {
   ArticleItem,
   getAdminArticlesAction,
@@ -125,56 +130,34 @@ export function AdminArticleListClient({
     }
   }, [debouncedSearch, selectedCategory, selectedStatus])
 
-  // Load more next page (Infinite auto loadmore)
-  const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || isFiltering) return
-    setIsLoadingMore(true)
-
-    try {
-      const nextPage = page + 1
-      const res = await getAdminArticlesAction({
-        page: nextPage,
-        limit: PAGE_SIZE,
-        search: debouncedSearch,
-        category: selectedCategory,
-        status: selectedStatus
-      })
-
-      if (res.success && res.items && res.items.length > 0) {
-        setArticles((prev) => [...prev, ...res.items])
-        setPage(nextPage)
-        setTotal(res.total || 0)
-        setHasMore(Boolean(res.hasMore))
-        if (res.metrics) setMetrics(res.metrics)
-      } else {
-        setHasMore(false)
-      }
-    } catch (err) {
-      console.error('Error loading more articles:', err)
-      setHasMore(false)
-    } finally {
-      setIsLoadingMore(false)
-    }
-  }, [isLoadingMore, hasMore, isFiltering, page, debouncedSearch, selectedCategory, selectedStatus])
-
-  // IntersectionObserver for auto scroll detection
-  useEffect(() => {
-    if (!hasMore || isLoadingMore || isFiltering) return
-    const el = loadMoreRef.current
-    if (!el) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !isLoadingMore && hasMore) {
-          loadMore()
+  // Page-based server fetch for reusable Pagination component
+  const handlePageChange = useCallback(
+    async (nextPage: number) => {
+      if (isLoadingMore || isFiltering || nextPage === page) return
+      setIsLoadingMore(true)
+      try {
+        const res = await getAdminArticlesAction({
+          page: nextPage,
+          limit: PAGE_SIZE,
+          search: debouncedSearch,
+          category: selectedCategory,
+          status: selectedStatus
+        })
+        if (res.success) {
+          setArticles(res.items || [])
+          setPage(nextPage)
+          setTotal(res.total || 0)
+          setHasMore(Boolean(res.hasMore))
+          if (res.metrics) setMetrics(res.metrics)
         }
-      },
-      { root: null, rootMargin: '250px', threshold: 0.1 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [hasMore, isLoadingMore, isFiltering, loadMore])
+      } catch (err) {
+        console.error('Error loading articles page:', err)
+      } finally {
+        setIsLoadingMore(false)
+      }
+    },
+    [isLoadingMore, isFiltering, page, debouncedSearch, selectedCategory, selectedStatus]
+  )
 
   // Toggle publish
   const handleTogglePublish = async (id: string, currentStatus: boolean) => {
@@ -253,8 +236,8 @@ export function AdminArticleListClient({
             <Link
               href="/kabar"
               target="_blank"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 transition-all cursor-pointer box-border shrink-0">
-              <ExternalLink className="w-3.5 h-3.5 text-white shrink-0" />
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-800 transition-all cursor-pointer box-border shrink-0">
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
               <span>Lihat Halaman Publik</span>
             </Link>
 
@@ -270,148 +253,131 @@ export function AdminArticleListClient({
         }
       />
 
-      {/* ── Metric Bento Cards ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
-            Total Artikel
-          </span>
-          <div className="text-2xl font-bold font-mono text-ink">
-            {Math.max(0, metrics.totalArticles)}
-          </div>
-          <div className="text-[11px] text-ink-muted">Artikel terdaftar</div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
-            Diterbitkan (Live)
-          </span>
-          <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            {Math.max(0, metrics.totalPublished)}
-          </div>
-          <div className="text-[11px] text-ink-muted">Tampil di portal publik</div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
-            Draf / Tersimpan
-          </span>
-          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
-            {Math.max(0, metrics.totalDraft)}
-          </div>
-          <div className="text-[11px] text-ink-muted">Belum dipublikasikan</div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
-            Total Pembaca
-          </span>
-          <div className="text-2xl font-bold font-mono text-brand flex items-center gap-1.5">
-            <TrendingUp className="w-5 h-5 text-brand" />
-            <span>{metrics.totalViews}</span>
-          </div>
-          <div className="text-[11px] text-ink-muted">Kunjungan pembaca publik</div>
-        </div>
+      {/* ── Metric Summary Cards (Reusable StatCard) ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <StatCard
+          label="Total Artikel"
+          value={Math.max(0, metrics.totalArticles)}
+          sublabel="Artikel terdaftar"
+          icon={<FileText className="w-3.5 h-3.5" />}
+        />
+        <StatCard
+          label="Diterbitkan (Live)"
+          value={Math.max(0, metrics.totalPublished)}
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+          sublabel="Tampil di portal publik"
+          icon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+        />
+        <StatCard
+          label="Draf / Tersimpan"
+          value={Math.max(0, metrics.totalDraft)}
+          valueClassName="text-amber-600 dark:text-amber-400"
+          sublabel="Belum dipublikasikan"
+          icon={<Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}
+        />
+        <StatCard
+          label="Total Pembaca"
+          value={metrics.totalViews}
+          valueClassName="text-brand"
+          sublabel="Kunjungan pembaca publik"
+          icon={<TrendingUp className="w-3.5 h-3.5 text-brand" />}
+        />
       </div>
 
-      {/* ── Search & Filter Controls ── */}
-      <div className="space-y-4 p-5 rounded-2xl bg-surface border border-line shadow-subtle">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
+      {/* ── Compact Pill Tabs + Search & Filter Toolbar ── */}
+      <UnderlineTabs<'ALL' | 'PUBLISHED' | 'DRAFT'>
+        items={[
+          { id: 'ALL', label: 'Semua', count: metrics.totalArticles },
+          { id: 'PUBLISHED', label: 'Live', count: metrics.totalPublished },
+          { id: 'DRAFT', label: 'Draf', count: metrics.totalDraft }
+        ]}
+        activeId={selectedStatus}
+        onChange={(val) => setSelectedStatus(val)}
+        rightContent={
+          <FilterToolbar>
+            <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari berdasarkan judul, ringkasan, slug, atau tag..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl border border-line bg-surface-subtle/40 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand transition-colors"
+              onChange={setSearch}
+              placeholder="Cari artikel..."
             />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink p-1">
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+            <FilterSelectGroup
+              filters={[
+                {
+                  id: 'category',
+                  ariaLabel: 'Filter Kategori',
+                  value: selectedCategory,
+                  onChange: setSelectedCategory,
+                  options: [
+                    { value: 'ALL', label: 'Semua Kategori' },
+                    ...categories.map((cat) => ({ value: cat, label: cat }))
+                  ]
+                }
+              ]}
+            />
+          </FilterToolbar>
+        }
+      />
 
-          <div className="flex items-center gap-2">
-            {/* Status Filter */}
-            <div className="flex items-center p-1 rounded-xl bg-surface-subtle border border-line text-xs">
-              <button
-                type="button"
-                onClick={() => setSelectedStatus('ALL')}
-                className={`px-3 py-1 rounded-lg font-medium transition-colors ${
-                  selectedStatus === 'ALL'
-                    ? 'bg-surface text-ink font-semibold shadow-2xs'
-                    : 'text-ink-muted hover:text-ink'
-                }`}>
-                Semua
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedStatus('PUBLISHED')}
-                className={`px-3 py-1 rounded-lg font-medium transition-colors ${
-                  selectedStatus === 'PUBLISHED'
-                    ? 'bg-surface text-emerald-600 font-semibold shadow-2xs'
-                    : 'text-ink-muted hover:text-ink'
-                }`}>
-                Live
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedStatus('DRAFT')}
-                className={`px-3 py-1 rounded-lg font-medium transition-colors ${
-                  selectedStatus === 'DRAFT'
-                    ? 'bg-surface text-amber-600 font-semibold shadow-2xs'
-                    : 'text-ink-muted hover:text-ink'
-                }`}>
-                Draf
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Categories Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('ALL')}
-            className={`px-3 py-1 rounded-full whitespace-nowrap transition-colors ${
-              selectedCategory === 'ALL'
-                ? 'bg-brand text-white font-medium shadow-xs'
-                : 'bg-surface-subtle hover:bg-surface text-ink-muted border border-line'
-            }`}>
-            Semua Kategori
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-full whitespace-nowrap transition-colors ${
-                selectedCategory === cat
-                  ? 'bg-brand text-white font-medium shadow-xs'
-                  : 'bg-surface-subtle hover:bg-surface text-ink-muted border border-line'
-              }`}>
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Table of Articles ── */}
-      <div className="rounded-2xl bg-surface border border-line shadow-2xs overflow-hidden relative">
-        {isFiltering && (
-          <div className="absolute inset-0 bg-surface/60 backdrop-blur-xs flex items-center justify-center z-10">
-            <Loader2 className="w-6 h-6 animate-spin text-brand" />
-          </div>
-        )}
-
-        {articles.length === 0 && !isFiltering ? (
-          <div className="p-12 text-center space-y-3">
-            <FileText className="w-10 h-10 text-ink-muted mx-auto stroke-[1.5]" />
+      {/* ── Table of Articles (Skeleton Loading, No Blur) ── */}
+      <TableShell
+        footer={
+          total > 0 ? (
+            <Pagination
+              currentPage={page}
+              totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
+              totalItems={total}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              className="!pt-0 !border-t-0"
+            />
+          ) : undefined
+        }>
+        {isFiltering || isLoadingMore ? (
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider text-[11px]">
+              <tr>
+                <th className="py-3 px-4">Artikel &amp; Ringkasan</th>
+                <th className="py-3 px-4">Kategori</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Statistik</th>
+                <th className="py-3 px-4">Diperbarui</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <tr key={idx} className="animate-pulse">
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-14 h-10 rounded-lg bg-slate-200/80 dark:bg-slate-800 shrink-0" />
+                      <div className="space-y-1.5 flex-1">
+                        <div className="h-3.5 w-3/4 rounded bg-slate-200/80 dark:bg-slate-800" />
+                        <div className="h-2.5 w-1/2 rounded bg-slate-100 dark:bg-slate-800/60" />
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="h-5 w-20 rounded-full bg-slate-200/70 dark:bg-slate-800" />
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="h-5 w-16 rounded-full bg-slate-200/70 dark:bg-slate-800" />
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="h-3.5 w-14 rounded bg-slate-200/70 dark:bg-slate-800" />
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="h-3.5 w-20 rounded bg-slate-200/70 dark:bg-slate-800" />
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="h-6 w-16 rounded-lg bg-slate-200/70 dark:bg-slate-800 ml-auto" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : articles.length === 0 ? (
+          <div className="p-10 text-center space-y-2.5">
+            <FileText className="w-9 h-9 text-slate-400 mx-auto stroke-[1.5]" />
             <h3 className="text-sm font-semibold text-ink">Tidak ada artikel ditemukan</h3>
             <p className="text-xs text-ink-muted max-w-md mx-auto">
               {debouncedSearch
@@ -427,12 +393,11 @@ export function AdminArticleListClient({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-surface-subtle/70 border-b border-line text-ink-muted font-medium uppercase tracking-wider text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Artikel &amp; Ringkasan</th>
-                  <th className="py-3 px-4">Kategori</th>
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider text-[11px]">
+              <tr>
+                <th className="py-3 px-4">Artikel &amp; Ringkasan</th>
+                <th className="py-3 px-4">Kategori</th>
                   <th className="py-3 px-4">Status &amp; Publikasi</th>
                   <th className="py-3 px-4 text-center">Pembaca</th>
                   <th className="py-3 px-4 text-right">Aksi</th>
@@ -565,30 +530,8 @@ export function AdminArticleListClient({
                 ))}
               </tbody>
             </table>
-          </div>
         )}
-
-        {/* ── Auto LoadMore Intersection Anchor & Status Bar ── */}
-        <div ref={loadMoreRef} className="p-4 border-t border-line text-center bg-surface-subtle/30">
-          {isLoadingMore ? (
-            <div className="flex items-center justify-center gap-2 text-xs text-ink-muted py-1 font-medium">
-              <Loader2 className="w-4 h-4 animate-spin text-brand" />
-              <span>Memuat artikel berikutnya...</span>
-            </div>
-          ) : hasMore ? (
-            <button
-              type="button"
-              onClick={loadMore}
-              className="text-xs text-brand hover:underline font-semibold py-1">
-              Gulir ke bawah atau klik di sini untuk memuat lebih banyak artikel
-            </button>
-          ) : (
-            <span className="text-xs text-ink-muted">
-              Menampilkan {articles.length} dari {total} artikel
-            </span>
-          )}
-        </div>
-      </div>
+      </TableShell>
     </div>
   )
 }

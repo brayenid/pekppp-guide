@@ -164,8 +164,8 @@ export function KabarClient({
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
       {/* ── Page Header ── */}
       <PageHeader
-        title="Kabar &amp; Artikel PEKPPP"
-        description="Pusat publikasi resmi seputar pemantauan evaluasi pelayanan publik, kiat pemenuhan bukti dukung, inovasi unit lokus, dan informasi terkini di Kabupaten Kutai Barat."
+        title="Kabar &amp; Artikel"
+        description="Berita evaluasi, kiat pemenuhan bukti dukung, dan inovasi layanan publik Kabupaten Kutai Barat."
       />
 
       {/* ── Full-Width Search Bar Tepat di Bawah Judul Halaman ── */}

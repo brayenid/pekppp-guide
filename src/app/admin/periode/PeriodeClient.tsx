@@ -33,6 +33,7 @@ import { PageHeader } from '../../../components/ui/PageHeader'
 import { Button } from '../../../components/ui/Button'
 import { Badge } from '../../../components/ui/Badge'
 import { PeriodCard } from '../../../components/ui/PeriodCard'
+import { Pagination } from '../../../components/ui/Pagination'
 
 export interface UnitItem {
   id: string
@@ -55,7 +56,11 @@ export interface PeriodItem {
 export default function PeriodeClient({
   initialPeriods,
   yearStats = {},
-  allUnits = []
+  allUnits = [],
+  currentPage = 1,
+  totalPages = 1,
+  totalCount = 0,
+  pageSize = 6
 }: {
   initialPeriods: PeriodItem[]
   yearStats?: Record<
@@ -63,6 +68,10 @@ export default function PeriodeClient({
     { lokusCount: number; finishedCount: number; avgIpp: number }
   >
   allUnits?: UnitItem[]
+  currentPage?: number
+  totalPages?: number
+  totalCount?: number
+  pageSize?: number
 }) {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [year, setYear] = useState<number | ''>('')
@@ -284,7 +293,7 @@ export default function PeriodeClient({
       />
 
       {/* Grid of Year Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {initialPeriods.map((period) => {
           const stats = yearStats[period.year] || {
             lokusCount: 0,
@@ -305,6 +314,14 @@ export default function PeriodeClient({
           )
         })}
       </div>
+
+      {/* Reusable Compact Numbered Pagination (URL Query State) */}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalCount}
+        pageSize={pageSize}
+      />
 
       {/* Modal Tambah Tahun Penilaian Baru */}
       <FormModal

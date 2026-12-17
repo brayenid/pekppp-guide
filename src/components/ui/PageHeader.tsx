@@ -61,21 +61,21 @@ export function PageHeader({
 
       {/* ── Main Component Header (Hidden on dashboard pages; shown on public pages) ── */}
       <div
-        className={`${shouldHideMobileTitle ? 'hidden' : isDashboard ? 'lg:hidden flex' : 'flex'} flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-stroke ${className}`}
+        className={`${shouldHideMobileTitle ? 'hidden' : isDashboard ? 'lg:hidden flex' : 'flex'} flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-stroke ${className}`}
       >
-        <div className="space-y-2 max-w-3xl">
+        <div className="space-y-1 max-w-2xl">
           {tag && (
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-brand-light text-brand text-[11px] font-medium">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand-light text-brand text-[11px] font-mono font-semibold uppercase tracking-wide">
                 {tag}
               </span>
               {badge}
             </div>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {icon && <div className="shrink-0">{icon}</div>}
-            <h1 className={titleClassName || "text-2xl sm:text-3xl font-semibold text-ink tracking-tight"}>
+            <h1 className={titleClassName || "text-xl sm:text-2xl font-medium text-ink tracking-[-0.025em] leading-tight"}>
               {title}
             </h1>
             {!tag && badge && <div>{badge}</div>}

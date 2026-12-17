@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '../../../../components/ui/PageHeader'
+import { Card } from '../../../../components/ui/Card'
 import { Breadcrumb } from '../../../../components/ui/Breadcrumb'
 import {
   dispatchTicketAction,
@@ -275,49 +276,49 @@ export function AdminTicketDetailClient({
           <Link
             href={`/lapor/${ticket.ticketCode}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 transition-all cursor-pointer">
-            <ExternalLink className="w-3.5 h-3.5 text-white shrink-0" />
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-800 transition-all cursor-pointer">
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             <span>Lihat Halaman Publik</span>
           </Link>
         }
       />
 
-      {/* ── Top Summary Bento Strip ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
+      {/* ── Top Summary Strip (Reusable Compact Card) ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+        <Card padding="sm" className="space-y-1">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Status Tiket
           </span>
           <div className="pt-0.5">{getStatusBadge(ticket.status)}</div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
+        <Card padding="sm" className="space-y-1">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Prioritas
           </span>
           <div className="text-sm pt-0.5">{getPriorityBadge(ticket.priority)}</div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
+        <Card padding="sm" className="space-y-1">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Kategori
           </span>
           <div className="text-xs font-semibold text-ink truncate pt-0.5" title={ticket.category}>
             {ticket.category}
           </div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
+        <Card padding="sm" className="space-y-1">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Lokus Penugasan
           </span>
           <div className="text-xs font-semibold text-brand truncate pt-0.5">
             {ticket.targetUnit?.name || 'Belum Didisposisikan'}
           </div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-surface border border-line shadow-2xs space-y-1 col-span-2 sm:col-span-1">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
+        <Card padding="sm" className="space-y-1 col-span-2 sm:col-span-1">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Tanggal Pengajuan
           </span>
           <div className="text-xs font-mono font-medium text-ink pt-0.5">
@@ -327,7 +328,7 @@ export function AdminTicketDetailClient({
               year: 'numeric'
             })}
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* ── Main Two-Column Layout (8 Cols / 4 Cols) ── */}
@@ -335,7 +336,7 @@ export function AdminTicketDetailClient({
         {/* ── LEFT COLUMN: Detail Uraian & Thread Percakapan (8 Cols) ── */}
         <div className="lg:col-span-8 space-y-6">
           {/* Card Uraian Laporan */}
-          <div className="p-6 rounded-2xl bg-surface border border-line shadow-subtle space-y-4">
+          <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <h2 className="text-sm font-bold text-ink flex items-center gap-2">
                 <FileText className="w-4 h-4 text-brand" />
@@ -384,7 +385,7 @@ export function AdminTicketDetailClient({
           </div>
 
           {/* Card Thread Diskusi & Catatan Internal */}
-          <div className="p-6 rounded-2xl bg-surface border border-line shadow-subtle space-y-5">
+          <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
               <div className="space-y-0.5">
                 <h2 className="text-sm font-bold text-ink flex items-center gap-2">
@@ -531,7 +532,7 @@ export function AdminTicketDetailClient({
         {/* ── RIGHT COLUMN: Disposisi & Status Controls (4 Cols) ── */}
         <div className="lg:col-span-4 space-y-6">
           {/* Card Aksi 1: Disposisi ke Lokus */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-line shadow-subtle space-y-4">
+          <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
               <Building2 className="w-4 h-4 text-brand" />
               <span>Disposisi ke Unit Lokus</span>
@@ -564,7 +565,7 @@ export function AdminTicketDetailClient({
           </div>
 
           {/* Card Aksi 2: Pembaruan Status & Berita Acara */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-line shadow-subtle space-y-4">
+          <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Pembaruan Status Penanganan</span>
@@ -612,7 +613,7 @@ export function AdminTicketDetailClient({
           </div>
 
           {/* Card Identitas Pelapor & Kontak Klarifikasi */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-line shadow-subtle space-y-3.5">
+          <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
               <User className="w-4 h-4 text-brand" />
               <span>Identitas Pelapor</span>

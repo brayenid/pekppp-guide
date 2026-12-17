@@ -54,6 +54,8 @@ import {
   togglePeriodPublishAction,
   updatePeriodAction
 } from '../../../../actions/evaluation-actions'
+import { FilterToolbar, SearchInput, FilterSelectGroup } from '../../../../components/ui/FilterToolbar'
+import { Pagination } from '../../../../components/ui/Pagination'
 
 export interface UnitItem {
   id: string
@@ -399,60 +401,40 @@ export default function PeriodDetailClient({
     }
   }, [searchTerm, categoryFilter, priorityFilter, updateFilter, period.year])
 
-  // Real refetch saat scrolling (auto loadmore)
-  const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore) return
-    setIsLoadingMore(true)
+  // Page-based server fetch for reusable Pagination component
+  const handlePageChange = useCallback(
+    async (nextPage: number) => {
+      if (isLoadingMore || nextPage === page) return
+      setIsLoadingMore(true)
 
-    try {
-      const nextPage = page + 1
-      const params = new URLSearchParams()
-      params.set('page', String(nextPage))
-      params.set('limit', '15')
-      if (searchTerm.trim()) {
-        params.set('searchTerm', searchTerm.trim())
-      }
-      params.set('categoryFilter', categoryFilter)
-      params.set('priorityFilter', priorityFilter)
-      params.set('updateFilter', updateFilter)
-
-      const res = await fetch(`/api/admin/periode/${period.year}/evaluations?${params.toString()}`)
-      if (!res.ok) throw new Error('Gagal memuat halaman berikutnya')
-      const data = await res.json()
-      if (data.success && Array.isArray(data.items) && data.items.length > 0) {
-        setItems((prev) => [...prev, ...data.items])
-        setPage(nextPage)
-        setTotal(data.total)
-        setHasMore(data.hasMore)
-      } else {
-        setHasMore(false)
-      }
-    } catch (err) {
-      console.error('Error loading more evaluations:', err)
-      setHasMore(false)
-    } finally {
-      setIsLoadingMore(false)
-    }
-  }, [isLoadingMore, hasMore, page, period.year, searchTerm, categoryFilter, priorityFilter, updateFilter])
-
-  // IntersectionObserver untuk auto refetch
-  useEffect(() => {
-    if (!hasMore || isLoadingMore) return
-    const el = sentinelRef.current
-    if (!el) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !isLoadingMore && hasMore) {
-          loadMore()
+      try {
+        const params = new URLSearchParams()
+        params.set('page', String(nextPage))
+        params.set('limit', '15')
+        if (searchTerm.trim()) {
+          params.set('searchTerm', searchTerm.trim())
         }
-      },
-      { root: null, rootMargin: '250px', threshold: 0.1 }
-    )
+        params.set('categoryFilter', categoryFilter)
+        params.set('priorityFilter', priorityFilter)
+        params.set('updateFilter', updateFilter)
 
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [hasMore, isLoadingMore, loadMore])
+        const res = await fetch(`/api/admin/periode/${period.year}/evaluations?${params.toString()}`)
+        if (!res.ok) throw new Error('Gagal memuat halaman')
+        const data = await res.json()
+        if (data.success && Array.isArray(data.items)) {
+          setItems(data.items)
+          setPage(nextPage)
+          setTotal(data.total)
+          setHasMore(data.hasMore)
+        }
+      } catch (err) {
+        console.error('Error fetching evaluations page:', err)
+      } finally {
+        setIsLoadingMore(false)
+      }
+    },
+    [isLoadingMore, page, period.year, searchTerm, categoryFilter, priorityFilter, updateFilter]
+  )
 
   // Filtered Units for Modal
   const [modalSearch, setModalSearch] = useState('')
@@ -843,67 +825,61 @@ export default function PeriodDetailClient({
         onChange={(val) => setActiveTab(val)}
         rightContent={
           activeTab === 'lokus' ? (
-            <div className="flex items-center gap-2 flex-nowrap overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 shrink-0">
-              {/* Search Input - Ringkas & Fleksibel */}
-              <div className="relative shrink-0 flex items-center">
-                <Search className="w-3 h-3 text-ink-muted absolute left-2.5 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Cari lokus..."
-                  className="h-8 w-28 sm:w-36 focus:w-44 transition-all pl-7 pr-2.5 text-xs rounded-full bg-surface-elevated border border-stroke/60 text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand shadow-2xs leading-none"
-                />
-              </div>
+            <FilterToolbar>
+              <SearchInput
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="Cari lokus..."
+              />
 
-              {/* Kapsul Filter Terpadu (3-in-1 Segmented Pill) */}
-              <div className="inline-flex items-center h-8 rounded-full border border-stroke/60 bg-surface-elevated shadow-2xs shrink-0 overflow-hidden">
-                {/* Filter Prioritas (Ujung Kiri Melengkung) */}
-                <select
-                  value={priorityFilter}
-                  onChange={(e) => setPriorityFilter(e.target.value as any)}
-                  className="h-full bg-transparent hover:bg-surface-subtle transition-colors pl-3 pr-2 text-xs text-ink font-normal cursor-pointer focus:outline-none focus:bg-surface-subtle border-y-0 border-l-0 border-r border-stroke/50 rounded-l-full">
-                  <option value="ALL" className="bg-surface-elevated text-ink">Semua Lokus</option>
-                  <option value="PRIORITY" className="bg-surface-elevated text-ink">⭐ Prioritas MenPAN ({priorityCount})</option>
-                  <option value="REGULAR" className="bg-surface-elevated text-ink">Non-Prioritas</option>
-                </select>
+              <FilterSelectGroup
+                filters={[
+                  {
+                    id: 'priority',
+                    ariaLabel: 'Filter Prioritas',
+                    value: priorityFilter,
+                    onChange: (v) => setPriorityFilter(v as any),
+                    options: [
+                      { value: 'ALL', label: 'Semua Lokus' },
+                      { value: 'PRIORITY', label: `Prioritas MenPAN (${priorityCount})` },
+                      { value: 'REGULAR', label: 'Non-Prioritas' }
+                    ]
+                  },
+                  {
+                    id: 'activity',
+                    ariaLabel: 'Filter Aktivitas',
+                    value: updateFilter,
+                    onChange: (v) => setUpdateFilter(v as any),
+                    options: [
+                      { value: 'ALL', label: 'Semua Aktivitas' },
+                      { value: 'UPDATED', label: 'Ada Update' },
+                      { value: 'REVISION', label: 'Revisi' }
+                    ]
+                  },
+                  {
+                    id: 'category',
+                    ariaLabel: 'Filter Kategori',
+                    value: categoryFilter,
+                    onChange: setCategoryFilter,
+                    options: [
+                      { value: 'ALL', label: 'Semua Kategori' },
+                      ...categories.map((c) => ({ value: c.id, label: c.name }))
+                    ]
+                  }
+                ]}
+              />
 
-                {/* Filter Aktivitas (Segmen Tengah) */}
-                <select
-                  value={updateFilter}
-                  onChange={(e) => setUpdateFilter(e.target.value as any)}
-                  className="h-full bg-transparent hover:bg-surface-subtle transition-colors px-2.5 text-xs text-ink font-normal cursor-pointer focus:outline-none focus:bg-surface-subtle border-y-0 border-l-0 border-r border-stroke/50 rounded-none">
-                  <option value="ALL" className="bg-surface-elevated text-ink">Semua Aktivitas</option>
-                  <option value="UPDATED" className="bg-surface-elevated text-ink">⚡ Ada Update</option>
-                  <option value="REVISION" className="bg-surface-elevated text-ink">⚠️ Revisi</option>
-                </select>
-
-                {/* Filter Kategori (Ujung Kanan Melengkung) */}
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="h-full bg-transparent hover:bg-surface-subtle transition-colors pl-2.5 pr-3 text-xs text-ink font-normal cursor-pointer focus:outline-none focus:bg-surface-subtle border-0 max-w-[130px] truncate rounded-r-full">
-                  <option value="ALL" className="bg-surface-elevated text-ink">Semua Kategori</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id} className="bg-surface-elevated text-ink">
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Tombol Rekonsiliasi MenPAN */}
               <Button
                 type="button"
                 variant="brand"
                 size="sm"
                 onClick={() => setIsReconciliationOpen(true)}
                 leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
-                className="h-8 text-xs shrink-0 rounded-full shadow-2xs whitespace-nowrap px-3.5 font-medium"
+                className="h-8 text-xs shrink-0 rounded-full whitespace-nowrap px-3.5 font-medium"
                 title="Buka Spreadsheet Rekonsiliasi & Binding Lokus dengan Portal MenPAN-RB">
                 Rekonsiliasi MenPAN
               </Button>
-            </div>
+            </FilterToolbar>
           ) : undefined
         }
       />
@@ -1232,36 +1208,17 @@ export default function PeriodDetailClient({
           </div>
         )}
 
-        {/* Sentinel & Auto Load More Indicator (Server-Side Refetch) */}
-        {hasMore && (
-          <div ref={sentinelRef} className="p-4 text-center border-t border-stroke/40 bg-surface-subtle/30">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
-              <div className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-brand" />
-                <span>
-                  {isLoadingMore
-                    ? 'Memuat lokus berikutnya dari server...'
-                    : `Menampilkan ${items.length} dari ${total} lokus peserta`}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                disabled={isLoadingMore}
-                onClick={() => loadMore()}
-                className="text-xs font-semibold text-brand hover:text-brand-hover hover:underline cursor-pointer disabled:opacity-50">
-                {isLoadingMore
-                  ? 'Memuat...'
-                  : `Muat lebih banyak (${Math.min(15, total - items.length)} tersisa)`}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Footer saat semua data sudah dimuat */}
-        {!hasMore && total > 15 && (
-          <div className="py-2.5 px-4 border-t border-stroke/40 bg-surface-subtle/20 text-center text-xs text-ink-muted font-normal">
-            Menampilkan seluruh {total} lokus peserta
+        {/* Reusable Compact Numbered Pagination */}
+        {total > 0 && (
+          <div className="px-4 py-2.5 bg-slate-50/50 dark:bg-slate-950/40">
+            <Pagination
+              currentPage={page}
+              totalPages={Math.max(1, Math.ceil(total / 15))}
+              totalItems={total}
+              pageSize={15}
+              onPageChange={handlePageChange}
+              className="!pt-0 !border-t-0"
+            />
           </div>
         )}
       </Card>

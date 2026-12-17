@@ -186,8 +186,8 @@ export function LaporClient({
     <div className="space-y-8 sm:space-y-10">
       {/* ── Page Header Standard (Sesuai Gaya /panduan & /contoh-berkas) ── */}
       <PageHeader
-        title="Pusat Laporan & Bantuan Layanan"
-        description="Saluran aspirasi, konsultasi teknis standar pelayanan, serta pelaporan kendala sistem PEKPPP di lingkungan Pemerintah Kabupaten Kutai Barat."
+        title="Lapor & Bantuan"
+        description="Saluran aspirasi, konsultasi standar pelayanan, dan pelaporan kendala sistem PEKPPP Kutai Barat."
         actions={
           <div className="inline-flex p-1 bg-surface-subtle border border-line rounded-xl gap-1">
             <button

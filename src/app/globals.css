@@ -27,10 +27,10 @@
   --line: #D9E7F4;
   --line-subtle: #DFEDF8;
   --line-border: #D9E7F4;
-  --brand: #1433d6;
-  --brand-hover: #0b25ae;
-  --brand-light: #e8ebfd;
-  --brand-muted: #d2d9fb;
+  --brand: #0d9488;
+  --brand-hover: #0f766e;
+  --brand-light: #e6f7f5;
+  --brand-muted: #99f6e4;
 
   --nav-visible-height: 64px;
   --navbar-translate-y: 0px;
@@ -113,10 +113,10 @@ html {
 
 /* Warm Minimalist Bento utilities */
 .bg-hz-brand {
-  background-color: #1433d6 !important;
+  background-color: #0d9488 !important;
 }
 .hover\:bg-hz-brand-hover:hover {
-  background-color: #0b25ae !important;
+  background-color: #0f766e !important;
 }
 .bg-hz-brand-light {
   background-color: #EEF4FD !important;
@@ -632,7 +632,7 @@ html {
   }
 }
 
-/* ── WYSIWYG & Article Rich Content Styling (Tiptap & Reader) ── */
+/* â”€â”€ WYSIWYG & Article Rich Content Styling (Tiptap & Reader) â”€â”€ */
 .tiptap,
 .article-content {
   font-family: inherit;
@@ -838,7 +838,7 @@ html {
   scrollbar-width: none;
 }
 
-/* ── Universal Document Print Styles (Berita Acara & Laporan A4) ── */
+/* â”€â”€ Universal Document Print Styles (Berita Acara & Laporan A4) â”€â”€ */
 @media print {
   body {
     background: #ffffff !important;
@@ -870,21 +870,21 @@ html {
   }
 }
 
-/* ── Scoped SumoPod-Inspired Public Pages Design System (Excludes /admin, /opd, /evaluasi) ── */
+/* â”€â”€ Scoped SumoPod-Inspired Public Pages Design System (Excludes /admin, /opd, /evaluasi) â”€â”€ */
 .sumopod-public,
 .sumopod-landing {
   --sp-bg: #ffffff;
   --sp-surface: #fafaf9;
   --sp-card: #ffffff;
   --sp-border: #e4e4e4;
-  --sp-line: #e8ebfd;
+  --sp-line: #e6f7f5;
   --sp-ink: #050505;
   --sp-copy: #505050;
   --sp-subtle: #646464;
-  --sp-brand: #1433d6;
-  --sp-brand-dark: #0b25ae;
-  --sp-brand-soft: #e8ebfd;
-  --sp-brand-pale: #f6f7fe;
+  --sp-brand: #0d9488;
+  --sp-brand-dark: #0f766e;
+  --sp-brand-soft: #e6f7f5;
+  --sp-brand-pale: #f0fdfa;
   --sp-ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Override semantic app tokens strictly within public pages */
@@ -893,7 +893,7 @@ html {
   --surface: #ffffff;
   --surface-elevated: #ffffff;
   --surface-subtle: #fafaf9;
-  --surface-muted: #f6f7fe;
+  --surface-muted: #f0fdfa;
   --stroke: #e4e4e4;
   --stroke-soft: #ececec;
   --line: #e4e4e4;
@@ -903,10 +903,10 @@ html {
   --ink-secondary: #505050;
   --ink-muted: #646464;
   --ink-faint: #8a8a8a;
-  --brand: #1433d6;
-  --brand-hover: #0b25ae;
-  --brand-light: #e8ebfd;
-  --brand-muted: #d2d9fb;
+  --brand: #0d9488;
+  --brand-hover: #0f766e;
+  --brand-light: #e6f7f5;
+  --brand-muted: #99f6e4;
 
   background-color: var(--sp-bg);
   color: var(--sp-ink);
@@ -922,10 +922,10 @@ html {
   --sp-ink: #f5f5f5;
   --sp-copy: #c4c4c4;
   --sp-subtle: #a3a3a3;
-  --sp-brand: #1433d6;
+  --sp-brand: #0d9488;
   --sp-brand-dark: #242424;
   --sp-brand-soft: #262626;
-  --sp-brand-pale: #1b1d26;
+  --sp-brand-pale: #0f2422;
 
   --canvas: #0a0a0a;
   --card: #1c1c1c;
@@ -942,10 +942,10 @@ html {
   --ink-secondary: #c4c4c4;
   --ink-muted: #a3a3a3;
   --ink-faint: #737373;
-  --brand: #4d6bff;
-  --brand-hover: #3b5bff;
-  --brand-light: #1b1d26;
-  --brand-muted: #242942;
+  --brand: #14b8a6;
+  --brand-hover: #0d9488;
+  --brand-light: #0f2422;
+  --brand-muted: #134e4a;
 }
 
 .sumopod-public h1,

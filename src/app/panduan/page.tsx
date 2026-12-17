@@ -16,80 +16,80 @@ export default function PanduanPage() {
       items: [
         {
           role: 'Unit Lokus Pelayanan (OPD)',
-          desc: 'Bertanggung jawab melaksanakan pengisian mandiri 31 indikator kinerja standar pelayanan (Formulir F-01) beserta berkas eviden. Secara berbarengan, unit lokus menyebarkan survei kepuasan masyarakat (Formulir F-03) kepada pengguna layanan hingga memenuhi kuota responden.'
+          desc: 'Mengisi mandiri 31 indikator F-01 beserta bukti dukung digital, sekaligus menghimpun survei kepuasan F-03 hingga kuota terpenuhi.'
         },
         {
-          role: 'Tim Evaluator Bagian Organisasi Setdakab',
-          desc: 'Bertindak sebagai penilai tingkat daerah: memvalidasi keabsahan dokumen pendukung, membuka sesi klarifikasi faktual, menyelenggarakan uji petik lapangan, dan memberikan nilai penilaian sementara tingkat kabupaten (belum menetapkan nilai akhir).'
+          role: 'Tim Evaluator Setdakab',
+          desc: 'Memvalidasi keabsahan dokumen, membuka klarifikasi faktual, melakukan uji petik lapangan, dan menetapkan skor sementara daerah.'
         },
         {
           role: 'Biro Organisasi Setda Provinsi',
-          desc: 'Menerima hasil evaluasi dan penilaian sementara dari tingkat kabupaten untuk dilakukan penelaahan, harmonisasi, dan validasi tingkat provinsi.'
+          desc: 'Menelaah, mengharmonisasi, dan memvalidasi hasil evaluasi sementara dari tingkat kabupaten.'
         },
         {
           role: 'Kementerian PAN-RB',
-          desc: 'Mengolah seluruh hasil evaluasi yang telah divalidasi dan menetapkan nilai akhir definitif Indeks Pelayanan Publik (IPP 100%), predikat mutu nasional (kategori A/B/C), serta menerbitkan lembar rekomendasi perbaikan resmi.'
+          desc: 'Mengolah hasil tervalidasi untuk menetapkan nilai akhir IPP 100%, predikat mutu (A/B/C), dan rekomendasi perbaikan resmi.'
         }
       ]
     },
     {
       num: '2',
-      title: 'Standar Penyiapan Berkas Bukti Dukung (Eviden)',
+      title: 'Standar Penyiapan Bukti Dukung',
       items: [
         {
-          role: 'Format Dokumen Resmi (PDF Searchable)',
-          desc: 'Seluruh produk hukum, SK penetapan standar pelayanan, maklumat pelayanan, dan laporan evaluasi diunggah dalam format PDF yang jelas dan terbaca. Hindari hasil foto scan buram atau miring.'
+          role: 'Dokumen Resmi (PDF Searchable)',
+          desc: 'Unggah SK, standar pelayanan, maklumat, dan laporan dalam format PDF yang jernih dan terbaca. Hindari hasil scan buram atau miring.'
         },
         {
-          role: 'Dokumentasi Fasilitas Fisik & Ruang Layanan',
-          desc: 'Eviden sarana dan prasarana (khususnya fasilitas ramah kelompok rentan, loket, toilet khusus, dan ruang tunggu) berupa foto aktual ruang layanan (JPG/PNG/WEBP) yang menampilkan kondisi fisik nyata dengan keterangan nama ruangan.'
+          role: 'Dokumentasi Fasilitas Fisik',
+          desc: 'Foto aktual ruang layanan (JPG/PNG/WEBP) yang menampilkan kondisi nyata loket, ruang tunggu, dan fasilitas ramah kelompok rentan.'
         },
         {
-          role: 'Penyimpanan Berkas Internal Terintegrasi (Bukan Cloud Eksternal)',
-          desc: 'Seluruh berkas bukti dukung diunggah langsung ke penyimpanan server internal aplikasi PEKPPP.ext (Local File Storage). Sistem tidak menggunakan tautan Google Drive/Cloud pihak ketiga, sehingga akses dokumen terjamin aman, cepat, bebas kendala pembatasan izin akses (permission denied), serta terkelola secara terpusat oleh Pemerintah Kabupaten Kutai Barat.'
+          role: 'Penyimpanan Internal Terintegrasi',
+          desc: 'Seluruh berkas diunggah langsung ke server internal PEKPPP.ext (bukan tautan cloud eksternal) agar cepat, aman, dan bebas kendala akses.'
         }
       ]
     },
     {
       num: '3',
-      title: 'Kebijakan Berkas Berkelanjutan (Living Document)',
+      title: 'Kebijakan Living Document',
       items: [
         {
-          role: 'Tersambung Otomatis sebagai Fallback',
-          desc: 'Sistem PEKPPP.ext menerapkan prinsip Living Document sebagai fallback cadangan agar lokus tidak memulai dari nol jika regulasi dokumen permanen belum berubah.'
+          role: 'Fallback Otomatis',
+          desc: 'Dokumen regulasi permanen dari periode sebelumnya tetap tersambung sebagai cadangan agar lokus tidak memulai dari nol.'
         },
         {
-          role: 'Prioritas Pemutakhiran Berkas Dinamis',
-          desc: 'Untuk dokumen eviden yang sifatnya dinamis dan terus berkembang (seperti sarana prasarana/fasilitas, Standar Pelayanan, laporan Forum Konsultasi Publik/FKP, dan tindak lanjut laporan pengaduan), sangat disarankan untuk dimutakhirkan agar penilaian mencerminkan kondisi eksisting terkini dan memperoleh capaian nilai maksimal.'
+          role: 'Pemutakhiran Berkas Dinamis',
+          desc: 'Dokumen yang terus berkembang (sarpras, Standar Pelayanan, laporan FKP, dan tindak lanjut aduan) wajib dimutakhirkan sesuai kondisi terbaru.'
         }
       ]
     },
     {
       num: '4',
-      title: 'Mekanisme Klarifikasi & Uji Petik Lapangan',
+      title: 'Klarifikasi & Uji Petik Lapangan',
       items: [
         {
           role: 'Catatan Telaah Evaluator',
-          desc: 'Selama masa verifikasi, evaluator dapat mencantumkan catatan telaah per indikator. Perangkat daerah wajib memantau dasbor secara berkala untuk menindaklanjuti permintaan kelengkapan eviden.'
+          desc: 'Pantau dasbor secara berkala untuk menindaklanjuti catatan telaah dan permintaan kelengkapan berkas per indikator.'
         },
         {
           role: 'Batas Waktu Perbaikan (Cut-Off)',
-          desc: 'Seluruh revisi berkas dan perbaikan eviden wajib diselesaikan sebelum jadwal penguncian instrumen penilaian daerah agar skor dapat diajukan ke tahap validasi provinsi.'
+          desc: 'Selesaikan seluruh revisi sebelum jadwal penguncian instrumen daerah agar skor dapat diajukan ke validasi provinsi.'
         }
       ]
     }
   ]
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12 pb-16">
+    <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 pb-12">
       {/* ── Page Header ── */}
       <PageHeader
-        title="Panduan Teknis Pelaksanaan PEKPPP"
-        description="Petunjuk teknis pelaksanaan evaluasi kinerja penyelenggaraan pelayanan publik bagi Tim Evaluator dan Unit Lokus di lingkungan Pemerintah Kabupaten Kutai Barat."
+        title="Panduan Teknis PEKPPP"
+        description="Petunjuk ringkas pelaksanaan evaluasi pelayanan publik bagi Tim Evaluator dan Unit Lokus Kabupaten Kutai Barat."
       />
 
       {/* ── Banner Pustaka Format & Contoh Berkas ── */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-blue-500/10 via-brand/5 to-transparent border border-brand/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-subtle">
+      <div className="p-4 sm:p-5 rounded-2xl bg-brand-light/60 dark:bg-brand-light border border-brand/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0 border border-brand/20 mt-0.5">
             <FolderOpen className="w-5 h-5" />
