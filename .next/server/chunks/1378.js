@@ -1,0 +1,1 @@
+"use strict";exports.id=1378,exports.ids=[1378],exports.modules={1378:(a,b,c)=>{c.d(b,{deletePeriodWindowAction:()=>e});var d=c(85708);let e=(0,d.createServerReference)("70acd94060459c76ac6c56042e6096528d52a20dc9",d.callServer,void 0,d.findSourceMapURL,"deletePeriodWindowAction")}};
