@@ -11,16 +11,35 @@ export const metadata = {
 
 export const revalidate = 0
 
-export default async function OpdTicketPage() {
+export default async function OpdTicketPage({
+  searchParams
+}: {
+  searchParams: Promise<{ unitId?: string }>
+}) {
   const user = await getCurrentUserAction()
   if (!user) {
     redirect('/login')
   }
 
+  const resolvedSearch = await searchParams
+  const requestedUnitId = resolvedSearch?.unitId?.trim() || undefined
+
+  const userUnits =
+    user.role === 'SUPER_ADMIN'
+      ? []
+      : await db.userUnit.findMany({
+          where: { userId: user.id },
+          select: { unitId: true }
+        })
+  const pairedUnitIds = userUnits.map((u) => u.unitId)
+
   const [ticketsRes, units] = await Promise.all([
-    getOpdTicketsAction({ page: 1, limit: 15 }),
+    getOpdTicketsAction({ page: 1, limit: 15, unitId: requestedUnitId }),
     db.unit.findMany({
-      where: { isActive: true },
+      where:
+        user.role === 'SUPER_ADMIN'
+          ? { isActive: true }
+          : { isActive: true, id: { in: pairedUnitIds } },
       select: { id: true, name: true, code: true, category: { select: { name: true } } },
       orderBy: { name: 'asc' }
     })

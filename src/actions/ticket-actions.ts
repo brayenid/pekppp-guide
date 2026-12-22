@@ -307,6 +307,7 @@ export async function getOpdTicketsAction(params?: {
   priority?: string
   category?: string
   search?: string
+  unitId?: string
 }) {
   try {
     const user = await getCurrentUserAction()
@@ -319,18 +320,26 @@ export async function getOpdTicketsAction(params?: {
       where: { userId: user.id },
       select: { unitId: true }
     })
-    const unitIds = userUnits.map((u) => u.unitId)
+    const pairedUnitIds = userUnits.map((u) => u.unitId)
 
-    // Base condition: Tiket yang ditujukan ke unit lokus OPD, ATAU tiket yang diajukan oleh akun OPD ini
-    const baseConditions: any[] = []
-    if (unitIds.length > 0) {
-      baseConditions.push({ targetUnitId: { in: unitIds } })
+    // Base condition:
+    // - Jika SUPER_ADMIN meninjau /opd/tiket?unitId=XXX -> filter ketat ke unitId tersebut
+    // - Jika akun OPD -> WAJIB hanya tiket yang dikirimnya sendiri (authorId) ATAU didisposisikan ke unit yang di-pair padanya
+    let baseWhere: any
+    if (user.role === 'SUPER_ADMIN' && params?.unitId) {
+      baseWhere = { targetUnitId: params.unitId }
+    } else {
+      const scopedUnitIds =
+        params?.unitId && pairedUnitIds.includes(params.unitId)
+          ? [params.unitId]
+          : pairedUnitIds
+
+      const baseConditions: any[] = [{ authorId: user.id }]
+      if (scopedUnitIds.length > 0) {
+        baseConditions.push({ targetUnitId: { in: scopedUnitIds } })
+      }
+      baseWhere = baseConditions.length > 1 ? { OR: baseConditions } : baseConditions[0]
     }
-    baseConditions.push({ authorId: user.id })
-
-    const baseWhere: any = baseConditions.length > 1
-      ? { OR: baseConditions }
-      : baseConditions[0] || {}
 
     const page = Math.max(1, params?.page || 1)
     const limit = Math.max(5, Math.min(params?.limit || 15, 100))

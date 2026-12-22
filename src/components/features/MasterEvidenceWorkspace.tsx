@@ -272,6 +272,7 @@ export function MasterEvidenceWorkspace({
   const [activeAspect, setActiveAspect] = useState<string>('I')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [openAccordionKey, setOpenAccordionKey] = useState<string | null>(null)
+  const [openSlotMenuKey, setOpenSlotMenuKey] = useState<string | null>(null)
   const [openGuideSlotKey, setOpenGuideSlotKey] = useState<string | null>(null)
   const [uploadingKey, setUploadingKey] = useState<string | null>(null)
   const [openDropdownAttId, setOpenDropdownAttId] = useState<string | null>(null)
@@ -1791,178 +1792,177 @@ export function MasterEvidenceWorkspace({
                 id={`slot-${slot.slotKey}`}
                 className="p-3.5 rounded-xl border border-stroke/60 bg-surface hover:border-stroke hover:shadow-soft-card shadow-2xs space-y-2.5 transition-all flex flex-col justify-between scroll-mt-20">
                 <div className="space-y-2">
-                  {/* Top Row: Title + Indicator Badge + Action Buttons */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                      <span className="text-[11px] font-semibold text-ink-secondary bg-surface-subtle px-2 py-0.5 rounded-md border border-stroke/50 shrink-0">
-                        #{sIdx + 1}
-                      </span>
-                      {indicatorNums.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handleCopyIndicatorPageLink(slot)}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 inline-flex items-center gap-1 transition-all cursor-pointer ${
-                            copiedIndicatorBadgeKey === slot.slotKey
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                              : 'bg-brand-light hover:bg-brand hover:text-white text-brand border-brand/20'
-                          }`}
-                          title={`Klik untuk menyalin tautan halaman Indikator ${indicatorNums.map((n) => `#${n}`).join(', ')}`}>
-                          <span>Indikator {indicatorNums.map((n) => `Q${n}`).join(', ')}</span>
-                          {copiedIndicatorBadgeKey === slot.slotKey ? (
-                            <Check className="w-2.5 h-2.5 text-emerald-600 animate-in zoom-in-75 duration-150" />
-                          ) : (
-                            <Copy className="w-2.5 h-2.5 opacity-60 hover:opacity-100" />
-                          )}
-                        </button>
-                      )}
-                      <h3 className="font-semibold text-xs sm:text-sm text-ink leading-snug">
-                        {slot.title}
-                      </h3>
-                      {hasUploaded && activeMetaCategory === 'PHYSICAL_FACILITY' ? (
-                        docMeta?.facilityType ? (
-                          <button
-                            type="button"
-                            onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                            title={`Fasilitas: ${docMeta.facilityType}${docMeta.locationDescription ? ` • Lokasi: ${docMeta.locationDescription}` : ''} (Klik untuk edit detail fasilitas)`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-900 dark:text-emerald-300 border border-emerald-200/90 dark:border-emerald-800/60 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all cursor-pointer shrink-0 group">
-                            <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
-                            <span className="max-w-[160px] truncate">{docMeta.facilityType}</span>
-                            {docMeta.conditionStatus && (
-                              <span className="font-normal text-emerald-800 dark:text-emerald-300/80">
-                                • {getConditionStatusLabel(docMeta.conditionStatus)}
-                              </span>
-                            )}
-                            <Edit3 className="w-2.5 h-2.5 text-emerald-700/60 dark:text-emerald-400/60 group-hover:text-emerald-900 dark:group-hover:text-emerald-200 ml-0.5" />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                            title="Klik untuk mengisi jenis & kondisi fasilitas pada foto ini"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 hover:bg-zinc-200/80 dark:bg-surface-subtle dark:hover:bg-surface text-zinc-700 dark:text-ink-secondary border border-zinc-200 dark:border-stroke hover:border-zinc-300 dark:hover:border-stroke transition-all cursor-pointer shrink-0 group">
-                            <span>Detail fasilitas belum diisi</span>
-                            <Edit3 className="w-2.5 h-2.5 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-ink ml-0.5" />
-                          </button>
-                        )
-                      ) : hasUploaded && activeMetaCategory === 'DIGITAL_SYSTEM' ? (
-                        docMeta?.systemName ? (
-                          <button
-                            type="button"
-                            onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                            title={`Sistem/Kanal: ${docMeta.systemName}${docMeta.url ? ` (${docMeta.url})` : ''} (Klik untuk edit metadata sistem)`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 dark:hover:bg-sky-900/50 text-sky-900 dark:text-sky-300 border border-sky-200/90 dark:border-sky-800/60 hover:border-sky-300 dark:hover:border-sky-700 transition-all cursor-pointer shrink-0 group">
-                            <CheckCircle2 className="w-2.5 h-2.5 text-sky-600 dark:text-sky-400" />
-                            <span className="max-w-[160px] truncate">{docMeta.systemName}</span>
-                            {docMeta.operationalStatus && (
-                              <span className="font-normal text-sky-800 dark:text-sky-300/80">
-                                • {getOperationalStatusLabel(docMeta.operationalStatus)}
-                              </span>
-                            )}
-                            <Edit3 className="w-2.5 h-2.5 text-sky-700/60 dark:text-sky-400/60 group-hover:text-sky-900 dark:group-hover:text-sky-200 ml-0.5" />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                            title="Klik untuk mengisi nama kanal/sistem & status operasional"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 hover:bg-zinc-200/80 dark:bg-surface-subtle dark:hover:bg-surface text-zinc-700 dark:text-ink-secondary border border-zinc-200 dark:border-stroke hover:border-zinc-300 dark:hover:border-stroke transition-all cursor-pointer shrink-0 group">
-                            <span>Detail kanal belum diisi</span>
-                            <Edit3 className="w-2.5 h-2.5 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-ink ml-0.5" />
-                          </button>
-                        )
-                      ) : detectedYear ? (
-                        <button
-                          type="button"
-                          onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                          title={
-                            docNumber
-                              ? `Nomor SK: ${docNumber} (Klik untuk edit tahun & nomor SK)`
-                              : 'Klik untuk edit tahun & nomor SK'
-                          }
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 border border-amber-200/90 dark:border-amber-800/60 hover:border-amber-300 dark:hover:border-amber-700 transition-all cursor-pointer shrink-0 group">
-                          <Calendar className="w-2.5 h-2.5 text-amber-700 dark:text-amber-400" />
-                          <span>Tahun {detectedYear}</span>
-                          {docNumber && (
-                            <span className="font-normal text-amber-800 dark:text-amber-300/80 max-w-[130px] truncate">
-                              • {docNumber}
-                            </span>
-                          )}
-                          <Edit3 className="w-2.5 h-2.5 text-amber-700/60 dark:text-amber-400/60 group-hover:text-amber-900 dark:group-hover:text-amber-200 ml-0.5" />
-                        </button>
-                      ) : hasUploaded ? (
-                        <button
-                          type="button"
-                          onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                          title="Klik untuk mengisi tahun & nomor SK secara manual"
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 hover:bg-zinc-200/80 dark:bg-surface-subtle dark:hover:bg-surface text-zinc-700 dark:text-ink-secondary border border-zinc-200 dark:border-stroke hover:border-zinc-300 dark:hover:border-stroke transition-all cursor-pointer shrink-0 group">
-                          <span>Tahun belum tercatat</span>
-                          <Edit3 className="w-2.5 h-2.5 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-ink ml-0.5" />
-                        </button>
-                      ) : null}
-                    </div>
+                  {/* Top Row: Calm Title + Single Metadata Line + Primary Action & Dropdown */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[11px] font-mono text-ink-muted shrink-0">
+                          {String(sIdx + 1).padStart(2, '0')}
+                        </span>
+                        <h3 className="font-semibold text-sm text-ink leading-snug">
+                          {slot.title}
+                        </h3>
+                      </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      {hasUploaded && (
-                        <>
-                          {isAdmin && (
+                      {/* 1 Baris Metadata Tenang (Tanpa Banjir Pill Berwarna) */}
+                      <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-ink-muted pl-6">
+                        {indicatorNums.length > 0 && (
+                          <>
                             <button
                               type="button"
-                              disabled={extractingSlotKey === slot.slotKey}
-                              onClick={() => handleExtractMetadata(master?.id, slot.slotKey)}
-                              title={
-                                activeMetaCategory === 'PHYSICAL_FACILITY'
-                                  ? 'Identifikasi jenis & kondisi fasilitas otomatis dengan AI Vision'
-                                  : activeMetaCategory === 'DIGITAL_SYSTEM'
-                                    ? 'Identifikasi sistem & status kanal otomatis dengan AI Vision'
-                                    : 'Ekstrak Tahun & Nomor SK menggunakan AI Vision'
-                              }
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-purple-200 dark:border-purple-800/60 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/50 text-purple-900 dark:text-purple-300 transition-colors cursor-pointer disabled:opacity-50">
-                              {extractingSlotKey === slot.slotKey ? (
-                                <Loader2 className="w-3 h-3 animate-spin text-purple-600 dark:text-purple-400" />
-                              ) : (
-                                <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+                              onClick={() => handleCopyIndicatorPageLink(slot)}
+                              className="inline-flex items-center gap-1 hover:text-brand transition-colors cursor-pointer"
+                              title={`Klik untuk menyalin tautan halaman Indikator ${indicatorNums.map((n) => `#${n}`).join(', ')}`}>
+                              <span>Indikator {indicatorNums.map((n) => `Q${n}`).join(', ')}</span>
+                              {copiedIndicatorBadgeKey === slot.slotKey && (
+                                <Check className="w-3 h-3 text-emerald-600" />
                               )}
-                              <span className="hidden sm:inline">Ekstrak AI</span>
                             </button>
-                          )}
+                            <span className="opacity-40">·</span>
+                          </>
+                        )}
 
-                          <button
-                            type="button"
-                            onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
-                            title={
-                              activeMetaCategory === 'PHYSICAL_FACILITY'
-                                ? 'Edit Jenis, Kondisi & Lokasi Fasilitas'
+                        {hasUploaded && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openManualMetadataModal(slot, master, primaryAtt)}
+                              className="hover:text-ink transition-colors cursor-pointer"
+                              title="Klik untuk ubah metadata">
+                              {activeMetaCategory === 'PHYSICAL_FACILITY'
+                                ? docMeta?.facilityType
+                                  ? `${docMeta.facilityType}${docMeta.conditionStatus ? ` (${getConditionStatusLabel(docMeta.conditionStatus)})` : ''}`
+                                  : 'Detail fasilitas belum diisi'
                                 : activeMetaCategory === 'DIGITAL_SYSTEM'
-                                  ? 'Edit Nama Kanal, URL & Status Sistem Digital'
-                                  : 'Edit Tahun & Nomor Dokumen secara Manual'
-                            }
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border border-stroke/60 bg-surface-subtle hover:bg-surface-hover text-ink-secondary hover:text-ink transition-colors cursor-pointer">
-                            <Edit3 className="w-3 h-3 text-ink-muted" />
-                            <span className="hidden sm:inline">Edit Metadata</span>
-                          </button>
-                        </>
+                                  ? docMeta?.systemName
+                                    ? `${docMeta.systemName}${docMeta.operationalStatus ? ` (${getOperationalStatusLabel(docMeta.operationalStatus)})` : ''}`
+                                    : 'Detail kanal belum diisi'
+                                  : detectedYear
+                                    ? `Tahun ${detectedYear}${docNumber ? ` · ${docNumber}` : ''}`
+                                    : 'Tahun belum tercatat'}
+                            </button>
+                            <span className="opacity-40">·</span>
+                          </>
+                        )}
+
+                        <span className={hasUploaded ? 'text-emerald-700 dark:text-emerald-400 font-medium inline-flex items-center gap-1' : ''}>
+                          {hasUploaded && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                          {hasUploaded ? `${attachments.length}/${maxCount} Berkas` : 'Belum ada berkas'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Aksi Kanan: 1 Tombol Utama + 1 Dropdown Opsi Slot (⋮) */}
+                    <div className="flex items-center gap-1.5 shrink-0 relative">
+                      {canAddMore && (
+                        <button
+                          type="button"
+                          disabled={isUploading}
+                          onClick={() => handleOpenUploadModal(slot)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stroke/70 bg-surface hover:bg-surface-subtle hover:border-brand/50 text-ink hover:text-brand transition-colors cursor-pointer disabled:opacity-50">
+                          {isUploading ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5" />
+                          )}
+                          <span className="hidden sm:inline">Tambah</span>
+                        </button>
                       )}
 
                       <button
                         type="button"
                         onClick={() =>
-                          setOpenAccordionKey(isAccordionOpen ? null : slot.slotKey)
+                          setOpenSlotMenuKey(openSlotMenuKey === slot.slotKey ? null : slot.slotKey)
                         }
-                        title="Riwayat Unggahan"
-                        className="px-2.5 py-1 rounded-lg border border-stroke/60 bg-surface-subtle hover:bg-surface-hover text-ink text-[11px] font-medium inline-flex items-center gap-1 transition-all cursor-pointer">
-                        <History className="w-3 h-3 text-ink-muted" />
-                        <span>{historyCount}</span>
-                        {isAccordionOpen ? (
-                          <ChevronUp className="w-3 h-3 text-ink-muted" />
-                        ) : (
-                          <ChevronDown className="w-3 h-3 text-ink-muted" />
-                        )}
+                        className="p-1.5 rounded-lg border border-stroke/60 bg-surface hover:bg-surface-subtle text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                        title="Opsi Slot">
+                        <MoreVertical className="w-4 h-4" />
                       </button>
+
+                      {openSlotMenuKey === slot.slotKey && (
+                        <div
+                          className="absolute right-0 top-9 z-30 w-52 rounded-xl border border-stroke bg-surface shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-100"
+                          onMouseLeave={() => setOpenSlotMenuKey(null)}>
+                          {hasUploaded && isAdmin && (
+                            <button
+                              type="button"
+                              disabled={extractingSlotKey === slot.slotKey}
+                              onClick={() => {
+                                setOpenSlotMenuKey(null)
+                                handleExtractMetadata(master?.id, slot.slotKey)
+                              }}
+                              className="w-full px-3 py-2 text-left flex items-center gap-2 text-ink hover:bg-surface-subtle transition-colors cursor-pointer disabled:opacity-50">
+                              <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                              <span>Ekstrak AI</span>
+                            </button>
+                          )}
+
+                          {hasUploaded && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenSlotMenuKey(null)
+                                openManualMetadataModal(slot, master, primaryAtt)
+                              }}
+                              className="w-full px-3 py-2 text-left flex items-center gap-2 text-ink hover:bg-surface-subtle transition-colors cursor-pointer">
+                              <Edit3 className="w-3.5 h-3.5 text-ink-muted" />
+                              <span>Edit Metadata</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenSlotMenuKey(null)
+                              setOpenAccordionKey(isAccordionOpen ? null : slot.slotKey)
+                            }}
+                            className="w-full px-3 py-2 text-left flex items-center justify-between text-ink hover:bg-surface-subtle transition-colors cursor-pointer">
+                            <span className="flex items-center gap-2">
+                              <History className="w-3.5 h-3.5 text-ink-muted" />
+                              <span>Riwayat Aktivitas</span>
+                            </span>
+                            <span className="text-[10px] font-mono text-ink-muted">{historyCount}</span>
+                          </button>
+
+                          {checklistItems.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenSlotMenuKey(null)
+                                setOpenGuideSlotKey(isGuideOpen ? null : slot.slotKey)
+                              }}
+                              className="w-full px-3 py-2 text-left flex items-center justify-between text-ink hover:bg-surface-subtle transition-colors cursor-pointer">
+                              <span className="flex items-center gap-2">
+                                <Info className="w-3.5 h-3.5 text-ink-muted" />
+                                <span>Panduan &amp; Kriteria</span>
+                              </span>
+                              <span className="text-[10px] font-mono text-ink-muted">{checklistItems.length}</span>
+                            </button>
+                          )}
+
+                          {hasUploaded && (
+                            <>
+                              <div className="my-1 border-t border-stroke/50" />
+                              <button
+                                type="button"
+                                disabled={isUploading}
+                                onClick={() => {
+                                  setOpenSlotMenuKey(null)
+                                  setDeleteSlotTarget(slot)
+                                }}
+                                className="w-full px-3 py-2 text-left flex items-center gap-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer">
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus Semua Berkas</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Short Description */}
-                  <p className="text-xs text-ink-secondary leading-snug">{slot.description}</p>
+                  <p className="text-xs text-ink-secondary leading-relaxed pl-6">{slot.description}</p>
 
                   {/* Baris Pintasan Panduan Bukti Dukung & Contoh Format per Indikator/Slot */}
                   {(checklistItems.length > 0 || exampleUrls.length > 0) && (
@@ -2288,64 +2288,8 @@ export function MasterEvidenceWorkspace({
                           )
                         })}
 
-                        {/* Tombol Tambah Berkas Compact */}
-                        {canAddMore && (
-                          <button
-                            type="button"
-                            disabled={isUploading}
-                            onClick={() => handleOpenUploadModal(slot)}
-                            className="flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-dashed border-stroke/80 bg-surface-subtle/30 hover:bg-surface-subtle/80 hover:border-brand/60 transition-all gap-1.5 text-xs text-ink-secondary hover:text-brand cursor-pointer group min-h-[42px]">
-                            {isUploading ? (
-                              <>
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />
-                                <span className="font-medium text-xs">Mengunggah...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-3.5 h-3.5 text-ink-muted group-hover:text-brand transition-colors" />
-                                <span className="font-medium text-xs">Tambah Berkas</span>
-                              </>
-                            )}
-                          </button>
-                        )}
                       </div>
                     </div>
-                  )}
-                </div>
-
-                {/* Compact Footer Row */}
-                <div className="pt-2 border-t border-stroke/40 flex items-center justify-between gap-2 text-[11px] text-ink-muted flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {!hasUploaded ? (
-                      <span className="font-normal text-ink-muted">Belum Ada</span>
-                    ) : (
-                      <span className="font-medium text-emerald-700 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        {attachments.length}/{maxCount} Berkas
-                      </span>
-                    )}
-
-                    <span className="text-stroke">•</span>
-
-                    <span className="font-normal text-ink-muted">
-                      {rule.allowedDocumentType === 'IMAGE_ONLY'
-                        ? `Foto (Maks. ${maxCount} @${rule.maxImageSizeMb ?? rule.maxFileSizeMb ?? 3}MB)`
-                        : rule.allowedDocumentType === 'PDF_ONLY'
-                          ? `PDF (Maks. ${maxCount} @${rule.maxPdfSizeMb ?? rule.maxFileSizeMb ?? 20}MB)`
-                          : `Hybrid (Maks. ${maxCount} • PDF @${rule.maxPdfSizeMb ?? 20}MB, Foto @${rule.maxImageSizeMb ?? 3}MB)`}
-                    </span>
-                  </div>
-
-                  {hasUploaded && (
-                    <button
-                      type="button"
-                      disabled={isUploading}
-                      onClick={() => setDeleteSlotTarget(slot)}
-                      className="inline-flex items-center gap-1 text-[11px] text-ink-muted hover:text-rose-600 transition-colors cursor-pointer py-0.5 px-1 rounded hover:bg-rose-50/70"
-                      title="Hapus semua berkas pada slot ini">
-                      <Trash2 className="w-3 h-3 text-ink-muted hover:text-rose-600" />
-                      <span>Hapus Semua</span>
-                    </button>
                   )}
                 </div>
 
