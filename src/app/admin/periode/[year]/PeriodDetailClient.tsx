@@ -873,7 +873,7 @@ export default function PeriodDetailClient({
                 type="button"
                 variant="brand"
                 size="sm"
-                onClick={() => setIsReconciliationOpen(true)}
+                onClick={() => router.push(`/admin/periode/${period.year}/pairing`)}
                 leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
                 className="h-8 text-xs shrink-0 rounded-full whitespace-nowrap px-3.5 font-medium"
                 title="Buka Spreadsheet Rekonsiliasi & Binding Lokus dengan Portal MenPAN-RB">
