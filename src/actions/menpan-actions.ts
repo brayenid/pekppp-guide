@@ -969,39 +969,99 @@ export async function saveMenpanBulkReconciliationAction(data: {
       return { success: false, message: 'Tidak ada baris rekonsiliasi yang dipilih.' }
     }
 
-    let linkedCount = 0
-    let createdUnitsCount = 0
-    // Cache pertanyaan per kode form ('F01' | 'F02' | 'F03') agar hanya memanggil maksimal 3 request ke server MenPAN
-    const questionsCache = new Map<string, any[]>()
+    // ── PRA-VALIDASI KONFLIK & ANTI-TIMPA SEBELUM MENYIMPAN KE DB ──
+    const activeEntries = entries.filter((e) => e.unitId && e.unitId !== 'SKIP')
+    if (activeEntries.length === 0) {
+      return {
+        success: false,
+        message: 'Tidak ada lokus yang dipilih untuk dipasangkan. Pilih minimal satu unit tujuan.'
+      }
+    }
 
-    for (const entry of entries) {
+    const existingYearEvals = await db.evaluation.findMany({
+      where: { year },
+      include: { unit: { select: { id: true, name: true } } }
+    })
+    const evalByUnitId = new Map(existingYearEvals.map((ev) => [ev.unitId, ev]))
+    const evalByRemoteUuid = new Map<string, (typeof existingYearEvals)[number]>()
+    for (const ev of existingYearEvals) {
+      if (ev.menpanEvaluationId) evalByRemoteUuid.set(ev.menpanEvaluationId, ev)
+      const forms = (ev.syncLogs as any)?.forms
+      if (forms && typeof forms === 'object') {
+        for (const f of Object.values(forms) as any[]) {
+          if (f?.uuid) evalByRemoteUuid.set(f.uuid, ev)
+        }
+      }
+    }
+
+    const seenTargetUnitIds = new Set<string>()
+    const entriesToProcess: typeof activeEntries = []
+    const conflictErrors: string[] = []
+
+    for (const entry of activeEntries) {
       const entryUuids = [
         entry.remoteUuid,
         ...(entry.forms?.map((f) => f.uuid) || [])
       ].filter(Boolean)
 
-      if (!entry.unitId || entry.unitId === 'SKIP') {
-        const existing = await db.evaluation.findFirst({
-          where: {
-            year,
-            menpanEvaluationId: { in: entryUuids }
-          }
-        })
-        if (existing) {
-          await db.evaluation.update({
-            where: { id: existing.id },
-            data: {
-              menpanEvaluationId: null,
-              menpanEvaluationName: null,
-              menpanFormSheetName: null,
-              syncStatus: 'IDLE',
-              syncLogs: {}
-            }
-          })
+      if (entry.unitId !== 'CREATE_NEW') {
+        // 1. Cek duplikat unit dalam satu batch pengiriman
+        if (seenTargetUnitIds.has(entry.unitId)) {
+          const uName = evalByUnitId.get(entry.unitId)?.unit?.name || entry.unitId
+          conflictErrors.push(`Unit "${uName}" dipilih lebih dari 1 kali untuk lokus MenPAN berbeda.`)
+          continue
         }
+        seenTargetUnitIds.add(entry.unitId)
+
+        // 2. Cek apakah Unit target SUDAH terpasang di DB tahun ini
+        const existingForUnit = evalByUnitId.get(entry.unitId)
+        if (existingForUnit?.menpanEvaluationId) {
+          const isSameRemote = entryUuids.includes(existingForUnit.menpanEvaluationId)
+          if (isSameRemote) {
+            conflictErrors.push(
+              `Pairing sudah terjadi sebelumnya: "${existingForUnit.unit.name}" sudah terpasang dengan "${existingForUnit.menpanEvaluationName || entry.remoteName}".`
+            )
+          } else {
+            conflictErrors.push(
+              `Konflik: Unit "${existingForUnit.unit.name}" sudah terpasang dengan "${existingForUnit.menpanEvaluationName || existingForUnit.menpanEvaluationId}". Lepaskan tautan lama terlebih dahulu.`
+            )
+          }
+          continue
+        }
+      }
+
+      // 3. Cek apakah Remote MenPAN UUID SUDAH terpasang ke Unit lain di DB tahun ini
+      let remoteAlreadyBound: (typeof existingYearEvals)[number] | undefined
+      for (const u of entryUuids) {
+        if (evalByRemoteUuid.has(u)) {
+          remoteAlreadyBound = evalByRemoteUuid.get(u)
+          break
+        }
+      }
+      if (remoteAlreadyBound) {
+        conflictErrors.push(
+          `Pairing sudah terjadi: Lokus MenPAN "${entry.remoteName}" sudah terpasang ke unit "${remoteAlreadyBound.unit.name}". Lepaskan tautan lama terlebih dahulu.`
+        )
         continue
       }
 
+      entriesToProcess.push(entry)
+    }
+
+    if (conflictErrors.length > 0) {
+      return {
+        success: false,
+        message: conflictErrors[0],
+        errors: conflictErrors
+      }
+    }
+
+    let linkedCount = 0
+    let createdUnitsCount = 0
+    // Cache pertanyaan per kode form ('F01' | 'F02' | 'F03') agar hanya memanggil maksimal 3 request ke server MenPAN
+    const questionsCache = new Map<string, any[]>()
+
+    for (const entry of entriesToProcess) {
       let targetUnitId = entry.unitId
 
       // Kasus: User memilih buat Unit Baru di Master Lokus
@@ -1132,6 +1192,7 @@ export async function saveMenpanBulkReconciliationAction(data: {
     }
 
     revalidatePath(`/admin/periode/${year}`)
+    revalidatePath(`/admin/periode/${year}/pairing`)
     revalidatePath('/admin/periode')
     revalidatePath('/admin/lokus')
     revalidatePath('/admin/peserta')

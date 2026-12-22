@@ -627,7 +627,7 @@ export default function PeriodDetailClient({
           {
             label: 'Rekonsiliasi MenPAN-RB',
             icon: <FileSpreadsheet className="w-4 h-4" />,
-            onClick: () => setIsReconciliationOpen(true)
+            onClick: () => router.push(`/admin/periode/${period.year}/pairing`)
           },
           {
             label: 'Laporan Komprehensif',
@@ -692,7 +692,7 @@ export default function PeriodDetailClient({
                     <button
                       onClick={() => {
                         setIsActionDropdownOpen(false)
-                        setIsReconciliationOpen(true)
+                        router.push(`/admin/periode/${period.year}/pairing`)
                       }}
                       className="dropdown-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink hover:bg-surface-subtle hover:text-brand transition-colors text-left cursor-pointer group">
                       <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-400 flex items-center justify-center shrink-0 group-hover:bg-teal-600 group-hover:text-white transition-colors">
