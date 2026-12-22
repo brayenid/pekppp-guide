@@ -47,9 +47,11 @@ interface RemoteCandidate {
   remoteName: string
   formSheetName?: string
   forms?: Array<{ formCode: 'F01' | 'F02' | 'F03'; uuid: string; formSheetId?: string; formSheetName: string }>
-  isAlreadyBound?: boolean
-  matchedUnitId?: string | null
-  matchedUnitName?: string | null
+  status?: 'BOUND' | 'EXACT_MATCH' | 'SUGGESTED_MATCH' | 'UNMATCHED'
+  unitId?: string | null
+  unitName?: string | null
+  suggestedUnitId?: string | null
+  suggestedUnitName?: string | null
   isPriority?: boolean
 }
 
@@ -94,8 +96,9 @@ export function PairingPageClient({
       // Pre-fill rekomendasi unit hanya untuk yang belum terpasang
       const initSel: Record<string, string> = {}
       for (const r of rows) {
-        if (!r.isAlreadyBound && r.matchedUnitId && !boundUnitIds.has(r.matchedUnitId)) {
-          initSel[r.remoteUuid] = r.matchedUnitId
+        const recUnitId = r.unitId || r.suggestedUnitId
+        if (r.status !== 'BOUND' && recUnitId && !boundUnitIds.has(recUnitId)) {
+          initSel[r.remoteUuid] = recUnitId
         }
       }
       setSelectedUnitByRemote(initSel)
@@ -162,7 +165,7 @@ export function PairingPageClient({
       setRemoteList((prev) =>
         prev.map((r) =>
           r.remoteUuid === remote.remoteUuid
-            ? { ...r, isAlreadyBound: true, matchedUnitId: unitId, matchedUnitName: unitObj?.name || '' }
+            ? { ...r, status: 'BOUND', unitId, unitName: unitObj?.name || '' }
             : r
         )
       )
@@ -198,7 +201,7 @@ export function PairingPageClient({
       if (!q) return true
       return (
         r.remoteName.toLowerCase().includes(q) ||
-        (r.matchedUnitName || '').toLowerCase().includes(q)
+        (r.unitName || r.suggestedUnitName || '').toLowerCase().includes(q)
       )
     })
   }, [remoteList, search])
@@ -296,9 +299,13 @@ export function PairingPageClient({
           ) : (
             <div className="divide-y divide-line">
               {filteredRemote.map((remote) => {
-                const isBound = remote.isAlreadyBound || boundRemoteIds.has(remote.remoteUuid)
+                const isBound = remote.status === 'BOUND' || boundRemoteIds.has(remote.remoteUuid)
                 const selectedUnit = selectedUnitByRemote[remote.remoteUuid] || ''
                 const isSaving = savingRemoteId === remote.remoteUuid
+                const boundTargetName =
+                  remote.unitName ||
+                  boundList.find((b) => b.menpanEvaluationId === remote.remoteUuid)?.unitName ||
+                  'Unit Terdaftar'
 
                 return (
                   <div
@@ -322,7 +329,7 @@ export function PairingPageClient({
                     <div className="flex items-center gap-2 shrink-0">
                       {isBound ? (
                         <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium px-3 py-1.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-                          Terpasang ke: {remote.matchedUnitName || 'Unit Terdaftar'}
+                          Terpasang ke: {boundTargetName}
                         </span>
                       ) : (
                         <>
