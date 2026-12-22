@@ -55,6 +55,8 @@ jobs:
           .env.*
           .htaccess
           EOF
+          # 7. Nonaktifkan auto-deploy Vercel khusus di branch production-deploy
+          cp vercel.json deploy-pkg/vercel.json
 
       - name: 6. Push Compiled Output to 'production-deploy' Branch
         env:
