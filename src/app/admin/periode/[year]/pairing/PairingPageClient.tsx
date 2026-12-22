@@ -19,8 +19,8 @@ import { toast } from 'sonner'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { Button } from '../../../../../components/ui/Button'
 import {
-  fetchRemoteMenpanReconciliationAction,
-  reconcileMenpanEvaluationsAction,
+  getMenpanReconciliationDataAction,
+  saveMenpanBulkReconciliationAction,
   unbindEvaluationFromMenpanAction
 } from '../../../../../actions/menpan-actions'
 
@@ -84,7 +84,7 @@ export function PairingPageClient({
     setIsLoadingRemote(true)
     setRemoteError(null)
     try {
-      const res: any = await fetchRemoteMenpanReconciliationAction(year)
+      const res: any = await getMenpanReconciliationDataAction(year)
       if (!res?.success) {
         setRemoteError(res?.message || 'Gagal memuat daftar lokus dari server MenPAN-RB.')
         setRemoteList([])
@@ -123,7 +123,7 @@ export function PairingPageClient({
 
     setSavingRemoteId(remote.remoteUuid)
     try {
-      const res: any = await reconcileMenpanEvaluationsAction({
+      const res: any = await saveMenpanBulkReconciliationAction({
         year,
         entries: [
           {
