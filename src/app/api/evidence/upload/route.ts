@@ -12,21 +12,50 @@ import {
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData()
-    const evaluationId = formData.get('evaluationId') as string
-    const rawAspectCode = formData.get('aspectCode') as string
-    const aspectCode = normalizeAspectCode(rawAspectCode)
-    const slotKey = formData.get('slotKey') as string
-    const title = (formData.get('title') as string) || 'Dokumen Bukti Dukung'
-    const unitId = (formData.get('unitId') as string) || 'unit_shared'
-    const uploaderName = (formData.get('uploaderName') as string) || 'Admin OPD'
-    const note = (formData.get('note') as string) || undefined
+    const contentType = req.headers.get('content-type') || ''
+    let evaluationId = ''
+    let rawAspectCode = ''
+    let slotKey = ''
+    let title = 'Dokumen Bukti Dukung'
+    let unitId = 'unit_shared'
+    let uploaderName = 'Admin OPD'
+    let note: string | undefined = undefined
+    let files: File[] = []
+    let directFiles: Array<{
+      fileUrl: string
+      fileName: string
+      fileSize: number
+      fileType: 'PDF' | 'IMAGE' | 'DOCUMENT' | 'LINK'
+      mimeType?: string
+    }> = []
 
-    // Ambil berkas-berkas yang dikirim (bisa multiple via 'files' atau 'file')
-    const filesRaw = formData.getAll('files').length > 0
-      ? formData.getAll('files')
-      : formData.getAll('file')
-    const files = filesRaw.filter((f): f is File => f instanceof File && f.size > 0)
+    if (contentType.includes('application/json')) {
+      const body = await req.json()
+      evaluationId = body.evaluationId || ''
+      rawAspectCode = body.aspectCode || ''
+      slotKey = body.slotKey || ''
+      title = body.title || 'Dokumen Bukti Dukung'
+      unitId = body.unitId || 'unit_shared'
+      uploaderName = body.uploaderName || 'Admin OPD'
+      note = body.note || undefined
+      directFiles = Array.isArray(body.directFiles) ? body.directFiles : []
+    } else {
+      const formData = await req.formData()
+      evaluationId = formData.get('evaluationId') as string
+      rawAspectCode = formData.get('aspectCode') as string
+      slotKey = formData.get('slotKey') as string
+      title = (formData.get('title') as string) || 'Dokumen Bukti Dukung'
+      unitId = (formData.get('unitId') as string) || 'unit_shared'
+      uploaderName = (formData.get('uploaderName') as string) || 'Admin OPD'
+      note = (formData.get('note') as string) || undefined
+
+      const filesRaw = formData.getAll('files').length > 0
+        ? formData.getAll('files')
+        : formData.getAll('file')
+      files = filesRaw.filter((f): f is File => f instanceof File && f.size > 0)
+    }
+
+    const aspectCode = normalizeAspectCode(rawAspectCode)
 
     if (!evaluationId || !rawAspectCode || !slotKey) {
       return NextResponse.json(
@@ -35,7 +64,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    if (files.length === 0) {
+    if (files.length === 0 && directFiles.length === 0) {
       return NextResponse.json(
         { success: false, error: 'Tidak ada berkas file yang disertakan.' },
         { status: 400 }
@@ -133,6 +162,33 @@ export async function POST(req: NextRequest) {
     // Proses Unggah Seluruh Berkas ke Storage
     const newAttachments: EvidenceAttachmentItem[] = [...existingAttachments]
     const newActivities: any[] = []
+
+    for (const df of directFiles) {
+      const attachmentId = `att_${Date.now()}_${Math.random().toString(36).substring(7)}`
+      newAttachments.push({
+        id: attachmentId,
+        fileUrl: df.fileUrl,
+        fileName: df.fileName,
+        fileSize: df.fileSize,
+        fileType: df.fileType,
+        storageProvider: 'R2',
+        uploadedAt: new Date().toISOString(),
+        uploaderName,
+        version: 1,
+        versions: []
+      })
+
+      newActivities.push({
+        id: `act_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+        timestamp: new Date().toISOString(),
+        action: 'UPLOAD',
+        actorName: uploaderName,
+        fileName: df.fileName,
+        fileUrl: df.fileUrl,
+        previousUrl: null,
+        note: note || `Mengunggah berkas langsung: ${df.fileName}`
+      })
+    }
 
     for (const file of files) {
       const arrayBuffer = await file.arrayBuffer()

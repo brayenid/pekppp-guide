@@ -314,6 +314,50 @@ export async function getPublicMediaAssetsAction(params?: {
 }
 
 /**
+ * Mendaftarkan berkas yang sudah diunggah langsung (Direct Upload Presigned URL) ke R2 ke tabel MediaAsset
+ */
+export async function registerDirectMediaAssetAction(params: {
+  title: string
+  description?: string
+  category: string
+  fileName: string
+  fileUrl: string
+  fileSize: number
+  mimeType?: string
+  isPublic?: boolean
+  metadata?: MediaAssetMetadata
+}) {
+  try {
+    await requireSuperAdmin()
+
+    const fileType = detectFileType(params.fileName, params.mimeType)
+    const asset = await db.mediaAsset.create({
+      data: {
+        title: params.title.trim() || cleanTitleFromFilename(params.fileName),
+        description: params.description?.trim() || null,
+        category: params.category.trim() || 'Template Dokumen',
+        fileName: params.fileName,
+        fileUrl: params.fileUrl,
+        fileType,
+        mimeType: params.mimeType || null,
+        fileSize: params.fileSize || 0,
+        storageProvider: 'R2',
+        metadata: (params.metadata || {}) as any,
+        isPublic: params.isPublic ?? true
+      }
+    })
+
+    revalidatePath('/admin/media')
+    revalidatePath('/contoh-berkas')
+    revalidatePath('/opd/contoh-berkas')
+    return { success: true, asset: asset as unknown as MediaAssetItem }
+  } catch (error: any) {
+    console.error('Error in registerDirectMediaAssetAction:', error)
+    return { success: false, error: error.message || 'Gagal mencatat berkas media.' }
+  }
+}
+
+/**
  * Mengunggah berkas baru ke Pustaka Media Agnostik
  */
 export async function uploadMediaAssetAction(formData: FormData) {

@@ -14,21 +14,47 @@ import {
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData()
-    const unitId = formData.get('unitId') as string
-    const rawAspectCode = formData.get('aspectCode') as string
+    const contentType = req.headers.get('content-type') || ''
+    let unitId = ''
+    let rawAspectCode = ''
+    let slotKey = ''
+    let title = 'Dokumen Bukti Dukung'
+    let uploaderName = 'Admin OPD'
+    let note = ''
+    let files: File[] = []
+    let directFiles: Array<{
+      fileUrl: string
+      fileName: string
+      fileSize: number
+      fileType: 'PDF' | 'IMAGE' | 'DOCUMENT' | 'LINK'
+      mimeType?: string
+    }> = []
+
+    if (contentType.includes('application/json')) {
+      const body = await req.json()
+      unitId = body.unitId || ''
+      rawAspectCode = body.aspectCode || ''
+      slotKey = body.slotKey || ''
+      title = body.title || 'Dokumen Bukti Dukung'
+      uploaderName = body.uploaderName || 'Admin OPD'
+      note = body.note || ''
+      directFiles = Array.isArray(body.directFiles) ? body.directFiles : []
+    } else {
+      const formData = await req.formData()
+      unitId = formData.get('unitId') as string
+      rawAspectCode = formData.get('aspectCode') as string
+      slotKey = formData.get('slotKey') as string
+      title = (formData.get('title') as string) || 'Dokumen Bukti Dukung'
+      uploaderName = (formData.get('uploaderName') as string) || 'Admin OPD'
+      note = (formData.get('note') as string) || ''
+      const rawFiles = formData.getAll('files') as File[]
+      const singleFile = formData.get('file') as File | null
+      files = rawFiles.length > 0 ? rawFiles : singleFile ? [singleFile] : []
+    }
+
     const aspectCode = normalizeAspectCode(rawAspectCode)
-    const slotKey = formData.get('slotKey') as string
-    const title = (formData.get('title') as string) || 'Dokumen Bukti Dukung'
-    const uploaderName = (formData.get('uploaderName') as string) || 'Admin OPD'
-    const note = (formData.get('note') as string) || ''
 
-    const rawFiles = formData.getAll('files') as File[]
-    const singleFile = formData.get('file') as File | null
-    const files: File[] =
-      rawFiles.length > 0 ? rawFiles : singleFile ? [singleFile] : []
-
-    if (!unitId || !aspectCode || !slotKey || files.length === 0) {
+    if (!unitId || !aspectCode || !slotKey || (files.length === 0 && directFiles.length === 0)) {
       return NextResponse.json(
         {
           success: false,
@@ -58,7 +84,8 @@ export async function POST(req: NextRequest) {
     const rule = await getRuleForSlot(slotKey)
 
     // Cek batas total file per slot
-    if (existingAttachments.length + files.length > rule.maxTotalFiles) {
+    const incomingCount = files.length + directFiles.length
+    if (existingAttachments.length + incomingCount > rule.maxTotalFiles) {
       return NextResponse.json(
         {
           success: false,
@@ -79,6 +106,34 @@ export async function POST(req: NextRequest) {
       f.type === 'application/pdf' ||
       f.type.includes('word') ||
       f.type.includes('officedocument')
+
+    // Tambahkan berkas yang sudah diunggah langsung (Direct Upload R2)
+    for (const df of directFiles) {
+      const attachmentId = `att_${Date.now()}_${Math.random().toString(36).substring(7)}`
+      newAttachments.push({
+        id: attachmentId,
+        fileUrl: df.fileUrl,
+        fileName: df.fileName,
+        fileSize: df.fileSize,
+        fileType: df.fileType,
+        storageProvider: 'R2',
+        uploadedAt: new Date().toISOString(),
+        uploaderName,
+        version: 1,
+        versions: []
+      })
+
+      newActivities.push({
+        id: `act_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+        timestamp: new Date().toISOString(),
+        action: 'UPLOAD',
+        actorName: uploaderName,
+        fileName: df.fileName,
+        fileUrl: df.fileUrl,
+        previousUrl: null,
+        note: note || `Mengunggah berkas langsung ke Master: ${df.fileName}`
+      })
+    }
 
     for (const file of files) {
       const isImg = isImageFile(file)
@@ -134,6 +189,34 @@ export async function POST(req: NextRequest) {
 
     const newAttachments: EvidenceAttachmentItem[] = [...existingAttachments]
     const newActivities: any[] = []
+
+    // Tambahkan berkas yang sudah diunggah langsung (Direct Upload R2)
+    for (const df of directFiles) {
+      const attachmentId = `att_${Date.now()}_${Math.random().toString(36).substring(7)}`
+      newAttachments.push({
+        id: attachmentId,
+        fileUrl: df.fileUrl,
+        fileName: df.fileName,
+        fileSize: df.fileSize,
+        fileType: df.fileType,
+        storageProvider: 'R2',
+        uploadedAt: new Date().toISOString(),
+        uploaderName,
+        version: 1,
+        versions: []
+      })
+
+      newActivities.push({
+        id: `act_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+        timestamp: new Date().toISOString(),
+        action: 'UPLOAD',
+        actorName: uploaderName,
+        fileName: df.fileName,
+        fileUrl: df.fileUrl,
+        previousUrl: null,
+        note: note || `Mengunggah berkas langsung ke Master: ${df.fileName}`
+      })
+    }
 
     for (const file of files) {
       const arrayBuffer = await file.arrayBuffer()
@@ -235,7 +318,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       masterRecord,
-      uploadedCount: files.length,
+      uploadedCount: incomingCount,
       totalAttachments: newAttachments.length
     })
   } catch (err: any) {

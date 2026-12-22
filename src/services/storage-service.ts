@@ -2,6 +2,7 @@
 // Hybrid Storage Engine: Cloudflare R2 with Local Filesystem Fallback
 
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import path from 'path'
 import fs from 'fs'
 
@@ -161,6 +162,65 @@ export class StorageService {
         fileType: 'DOCUMENT',
         error: err.message || 'Gagal menyimpan berkas'
       }
+    }
+  }
+
+  /**
+   * Menerbitkan Presigned PUT URL sementara untuk Direct Upload langsung dari browser ke Cloudflare R2.
+   * Mengembalikan null jika R2 tidak terkonfigurasi.
+   */
+  static async createPresignedUploadUrl({
+    fileName,
+    mimeType,
+    unitId,
+    aspectCode,
+    slotKey,
+    expiresInSeconds = 300
+  }: {
+    fileName: string
+    mimeType: string
+    unitId: string
+    aspectCode: string
+    slotKey: string
+    expiresInSeconds?: number
+  }): Promise<{
+    presignedUrl: string
+    fileUrl: string
+    fileName: string
+    fileType: 'PDF' | 'IMAGE' | 'DOCUMENT' | 'LINK'
+    r2Key: string
+  } | null> {
+    if (!this.isR2Configured()) return null
+    const client = this.getR2Client()
+    if (!client) return null
+
+    const bucketName = process.env.R2_BUCKET_NAME!
+    const timestamp = Date.now()
+    const sanitizedName = fileName.replace(/[^a-zA-Z0-9.-]/g, '_')
+    const uniqueFileName = `${timestamp}_${sanitizedName}`
+    const r2Key = `evidence/${unitId}/${aspectCode}/${slotKey}/${uniqueFileName}`
+    const fileType = getFileType(fileName, mimeType)
+
+    const command = new PutObjectCommand({
+      Bucket: bucketName,
+      Key: r2Key,
+      ContentType: mimeType || 'application/octet-stream'
+    })
+
+    const presignedUrl = await getSignedUrl(client, command, { expiresIn: expiresInSeconds })
+
+    let publicBaseUrl = (process.env.R2_PUBLIC_URL || `https://${bucketName}.r2.dev`).trim()
+    if (!publicBaseUrl.startsWith('http://') && !publicBaseUrl.startsWith('https://')) {
+      publicBaseUrl = `https://${publicBaseUrl}`
+    }
+    const fileUrl = `${publicBaseUrl.replace(/\/+$/, '')}/${r2Key}`
+
+    return {
+      presignedUrl,
+      fileUrl,
+      fileName: sanitizedName,
+      fileType,
+      r2Key
     }
   }
 

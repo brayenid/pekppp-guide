@@ -23,6 +23,7 @@ import {
   compressImageBlob,
   compressPdfBlob
 } from '../lib/file-compressor'
+import { tryDirectUploadToR2 } from '../lib/direct-upload-client'
 
 export interface CompressibleFileTarget {
   id: string
@@ -144,21 +145,48 @@ export function FileCompressorModal({
         return
       }
 
-      setProgress({ stage: 'UPLOADING', percent: 94, detail: 'Menyimpan berkas terkompresi ke penyimpanan...' })
+      setProgress({ stage: 'UPLOADING', percent: 94, detail: 'Mengunggah berkas terkompresi...' })
 
-      const form = new FormData()
-      form.append('file', compressed.blob, compressed.fileName)
-      form.append('sourceType', target.sourceType || 'MEDIA_ASSET')
-      form.append('assetId', target.id)
-      if (target.evidenceRef) {
-        form.append('masterId', target.evidenceRef.masterId)
-        form.append('attachmentId', target.evidenceRef.attachmentId)
-      }
-
-      const saveRes = await fetch('/api/admin/media/compress', {
-        method: 'POST',
-        body: form
+      // Coba Direct Upload ke R2 terlebih dahulu (bebas limit 413), fallback ke server jika R2 nonaktif
+      const directRes = await tryDirectUploadToR2(compressed.blob, {
+        fileName: compressed.fileName,
+        mimeType: compressed.mimeType,
+        unitId: target.evidenceRef?.unitId || 'media-library',
+        aspectCode: target.evidenceRef?.aspectCode || 'MEDIA',
+        slotKey: target.evidenceRef?.slotKey || 'compressed'
       })
+
+      let saveRes: Response
+      if (directRes) {
+        saveRes = await fetch('/api/admin/media/compress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceType: target.sourceType || 'MEDIA_ASSET',
+            assetId: target.id,
+            masterId: target.evidenceRef?.masterId || '',
+            attachmentId: target.evidenceRef?.attachmentId || '',
+            directFileUrl: directRes.fileUrl,
+            directFileName: directRes.fileName,
+            directFileSize: directRes.fileSize,
+            directFileType: directRes.fileType,
+            directMimeType: directRes.mimeType
+          })
+        })
+      } else {
+        const form = new FormData()
+        form.append('file', compressed.blob, compressed.fileName)
+        form.append('sourceType', target.sourceType || 'MEDIA_ASSET')
+        form.append('assetId', target.id)
+        if (target.evidenceRef) {
+          form.append('masterId', target.evidenceRef.masterId)
+          form.append('attachmentId', target.evidenceRef.attachmentId)
+        }
+        saveRes = await fetch('/api/admin/media/compress', {
+          method: 'POST',
+          body: form
+        })
+      }
       const saveData = await saveRes.json().catch(() => ({}))
 
       if (!saveRes.ok || !saveData.success) {

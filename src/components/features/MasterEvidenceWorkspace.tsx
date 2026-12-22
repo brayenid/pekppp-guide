@@ -806,22 +806,61 @@ export function MasterEvidenceWorkspace({
       formData.append('uploaderName', uploaderName)
 
       const { compressImageClient } = await import('../../lib/client-image-compressor')
+      const { tryDirectUploadToR2 } = await import('../../lib/direct-upload-client')
+      const processedFiles: File[] = []
       for (const file of fileArray) {
         const isImg =
           file.type.startsWith('image/') ||
           /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name)
         if (isImg) {
           const compressed = await compressImageClient(file)
-          formData.append('files', compressed)
+          processedFiles.push(compressed)
         } else {
-          formData.append('files', file)
+          processedFiles.push(file)
         }
       }
 
-      const res = await fetch('/api/evidence/master-upload', {
-        method: 'POST',
-        body: formData
-      })
+      const directFiles: any[] = []
+      let allDirectOk = true
+      for (const pf of processedFiles) {
+        const directRes = await tryDirectUploadToR2(pf, {
+          fileName: pf.name,
+          mimeType: pf.type,
+          unitId: selectedUnitId,
+          aspectCode: slot.aspectCode,
+          slotKey: slot.slotKey
+        })
+        if (directRes) {
+          directFiles.push(directRes)
+        } else {
+          allDirectOk = false
+          break
+        }
+      }
+
+      let res: Response
+      if (allDirectOk && directFiles.length > 0) {
+        res = await fetch('/api/evidence/master-upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            unitId: selectedUnitId,
+            aspectCode: slot.aspectCode,
+            slotKey: slot.slotKey,
+            title: slot.title,
+            uploaderName,
+            directFiles
+          })
+        })
+      } else {
+        for (const pf of processedFiles) {
+          formData.append('files', pf)
+        }
+        res = await fetch('/api/evidence/master-upload', {
+          method: 'POST',
+          body: formData
+        })
+      }
       const data = await res.json()
 
       if (data.success) {

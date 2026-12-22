@@ -41,10 +41,12 @@ import {
   MediaAssetItem,
   MediaAssetMetadata,
   uploadMediaAssetAction,
+  registerDirectMediaAssetAction,
   syncExistingMediaAction,
   updateMediaAssetAction,
   deleteMediaAssetAction
 } from '../../../actions/media-actions'
+import { tryDirectUploadToR2 } from '../../../lib/direct-upload-client'
 
 const DEFAULT_CATEGORIES = [
   'Template Dokumen',
@@ -306,18 +308,44 @@ export function MediaManagerClient({
         version: uploadVersion.trim() || undefined
       }
 
-      const formData = new FormData()
-      formData.append('file', uploadFile)
-      formData.append('title', uploadTitle)
-      formData.append('description', uploadDesc)
-      formData.append('category', finalCategory)
-      formData.append('metadata', JSON.stringify(metadata))
-      formData.append('isPublic', uploadIsPublic ? 'true' : 'false')
+      // Coba Direct Upload langsung ke R2 terlebih dahulu (bebas limit 413/10MB)
+      let res: { success: boolean; asset?: MediaAssetItem; error?: string }
+      const directRes = await tryDirectUploadToR2(uploadFile, {
+        fileName: uploadFile.name,
+        mimeType: uploadFile.type,
+        unitId: 'media-library',
+        aspectCode: 'MEDIA',
+        slotKey: 'general'
+      })
 
-      const res = await uploadMediaAssetAction(formData)
+      if (directRes) {
+        res = await registerDirectMediaAssetAction({
+          title: uploadTitle,
+          description: uploadDesc,
+          category: finalCategory,
+          fileName: directRes.fileName,
+          fileUrl: directRes.fileUrl,
+          fileSize: directRes.fileSize,
+          mimeType: directRes.mimeType,
+          isPublic: uploadIsPublic,
+          metadata
+        })
+      } else {
+        const formData = new FormData()
+        formData.append('file', uploadFile)
+        formData.append('title', uploadTitle)
+        formData.append('description', uploadDesc)
+        formData.append('category', finalCategory)
+        formData.append('metadata', JSON.stringify(metadata))
+        formData.append('isPublic', uploadIsPublic ? 'true' : 'false')
+        res = await uploadMediaAssetAction(formData)
+      }
+
       if (res.success && res.asset) {
         toast.success(`Berkas "${res.asset.title}" berhasil ditambahkan ke pustaka!`)
         setItems((prev) => [res.asset as MediaAssetItem, ...prev])
+        setTotalCount((prev) => prev + 1)
+        setTotalSizeBytes((prev) => prev + (res.asset?.fileSize || 0))
         setIsUploadOpen(false)
         // Reset form
         setUploadFile(null)

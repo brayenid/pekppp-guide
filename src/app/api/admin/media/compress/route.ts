@@ -16,18 +16,49 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
     }
 
-    const formData = await req.formData()
-    const file = formData.get('file') as File | null
-    const sourceType = (formData.get('sourceType') as string) || 'MEDIA_ASSET'
-    const assetId = (formData.get('assetId') as string) || ''
-    const masterId = (formData.get('masterId') as string) || ''
-    const attachmentId = (formData.get('attachmentId') as string) || ''
+    const contentType = req.headers.get('content-type') || ''
+    let file: File | null = null
+    let sourceType = 'MEDIA_ASSET'
+    let assetId = ''
+    let masterId = ''
+    let attachmentId = ''
+    let directUpload: {
+      fileUrl: string
+      fileName: string
+      fileSize: number
+      fileType: string
+      mimeType?: string
+    } | null = null
 
-    if (!file) {
+    if (contentType.includes('application/json')) {
+      const body = await req.json()
+      sourceType = body.sourceType || 'MEDIA_ASSET'
+      assetId = body.assetId || ''
+      masterId = body.masterId || ''
+      attachmentId = body.attachmentId || ''
+      if (body.directFileUrl) {
+        directUpload = {
+          fileUrl: body.directFileUrl,
+          fileName: body.directFileName || 'compressed.pdf',
+          fileSize: Number(body.directFileSize || 0),
+          fileType: body.directFileType || 'PDF',
+          mimeType: body.directMimeType
+        }
+      }
+    } else {
+      const formData = await req.formData()
+      file = formData.get('file') as File | null
+      sourceType = (formData.get('sourceType') as string) || 'MEDIA_ASSET'
+      assetId = (formData.get('assetId') as string) || ''
+      masterId = (formData.get('masterId') as string) || ''
+      attachmentId = (formData.get('attachmentId') as string) || ''
+    }
+
+    if (!file && !directUpload) {
       return NextResponse.json({ success: false, error: 'Berkas hasil kompresi tidak ditemukan.' }, { status: 400 })
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer())
+    const buffer = file ? Buffer.from(await file.arrayBuffer()) : null
 
     // ── CASE 1: UnitEvidenceMaster ──
     if (sourceType === 'EVIDENCE_MASTER' && masterId) {
@@ -36,14 +67,23 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Data bukti dukung tidak ditemukan.' }, { status: 404 })
       }
 
-      const uploadRes = await StorageService.uploadFile({
-        buffer,
-        fileName: file.name,
-        mimeType: file.type || 'application/pdf',
-        unitId: existing.unitId,
-        aspectCode: existing.aspectCode,
-        slotKey: existing.slotKey
-      })
+      const uploadRes = directUpload
+        ? {
+            success: true,
+            provider: 'R2' as const,
+            fileUrl: directUpload.fileUrl,
+            fileName: directUpload.fileName,
+            fileSize: directUpload.fileSize,
+            fileType: directUpload.fileType as any
+          }
+        : await StorageService.uploadFile({
+            buffer: buffer!,
+            fileName: file!.name,
+            mimeType: file!.type || 'application/pdf',
+            unitId: existing.unitId,
+            aspectCode: existing.aspectCode,
+            slotKey: existing.slotKey
+          })
 
       if (!uploadRes.success) {
         return NextResponse.json({ success: false, error: uploadRes.error || 'Gagal mengunggah berkas terkompresi.' }, { status: 500 })
@@ -131,17 +171,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Aset media tidak ditemukan.' }, { status: 404 })
     }
 
-    const uploadRes = await StorageService.uploadFile({
-      buffer,
-      fileName: file.name,
-      mimeType: file.type || media.mimeType || 'application/octet-stream',
-      unitId: 'media-library',
-      aspectCode: 'MEDIA',
-      slotKey: 'compressed'
-    })
+    const uploadRes = directUpload
+      ? {
+          success: true,
+          provider: 'R2' as const,
+          fileUrl: directUpload.fileUrl,
+          fileName: directUpload.fileName,
+          fileSize: directUpload.fileSize,
+          fileType: directUpload.fileType as any
+        }
+      : await StorageService.uploadFile({
+          buffer: buffer!,
+          fileName: file!.name,
+          mimeType: file!.type || media.mimeType || 'application/octet-stream',
+          unitId: 'media-library',
+          aspectCode: 'MEDIA',
+          slotKey: 'compressed'
+        })
 
     if (!uploadRes.success) {
-      return NextResponse.json({ success: false, error: uploadRes.error || 'Gagal mengunggah berkas terkompresi.' }, { status: 500 })
+      return NextResponse.json({ success: false, error: (uploadRes as any).error || 'Gagal mengunggah berkas terkompresi.' }, { status: 500 })
     }
 
     const oldUrl = media.fileUrl
@@ -152,7 +201,7 @@ export async function POST(req: NextRequest) {
         fileName: uploadRes.fileName,
         fileSize: uploadRes.fileSize,
         fileType: uploadRes.fileType,
-        mimeType: file.type || media.mimeType,
+        mimeType: directUpload?.mimeType || file?.type || media.mimeType,
         storageProvider: uploadRes.provider
       }
     })

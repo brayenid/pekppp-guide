@@ -784,20 +784,56 @@ export function AspectEvidenceWorkspace({
     }
 
     setUploadingKey(slot.slotKey)
-    const formData = new FormData()
-    fileArray.forEach((f) => formData.append('files', f))
-    formData.append('evaluationId', evaluationId)
-    formData.append('aspectCode', aspectCode)
-    formData.append('slotKey', slot.slotKey)
-    formData.append('title', slot.title)
-    formData.append('unitId', unitId)
-    formData.append('uploaderName', uploaderName)
-
     try {
-      const res = await fetch('/api/evidence/upload', {
-        method: 'POST',
-        body: formData
-      })
+      const { tryDirectUploadToR2 } = await import('../../lib/direct-upload-client')
+      const directFiles: any[] = []
+      let allDirectOk = true
+
+      for (const f of fileArray) {
+        const directRes = await tryDirectUploadToR2(f, {
+          fileName: f.name,
+          mimeType: f.type,
+          unitId,
+          aspectCode,
+          slotKey: slot.slotKey
+        })
+        if (directRes) {
+          directFiles.push(directRes)
+        } else {
+          allDirectOk = false
+          break
+        }
+      }
+
+      let res: Response
+      if (allDirectOk && directFiles.length > 0) {
+        res = await fetch('/api/evidence/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            evaluationId,
+            aspectCode,
+            slotKey: slot.slotKey,
+            title: slot.title,
+            unitId,
+            uploaderName,
+            directFiles
+          })
+        })
+      } else {
+        const formData = new FormData()
+        fileArray.forEach((f) => formData.append('files', f))
+        formData.append('evaluationId', evaluationId)
+        formData.append('aspectCode', aspectCode)
+        formData.append('slotKey', slot.slotKey)
+        formData.append('title', slot.title)
+        formData.append('unitId', unitId)
+        formData.append('uploaderName', uploaderName)
+        res = await fetch('/api/evidence/upload', {
+          method: 'POST',
+          body: formData
+        })
+      }
       const data = await res.json()
 
       if (data.success) {
