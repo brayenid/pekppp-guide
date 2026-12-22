@@ -76,6 +76,8 @@ export function PairingPageClient({
   const [savingRemoteId, setSavingRemoteId] = useState<string | null>(null)
   const [unbindingId, setUnbindingId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNBOUND' | 'BOUND'>('ALL')
+  const [priorityByRemote, setPriorityByRemote] = useState<Record<string, boolean>>({})
 
   const boundUnitIds = useMemo(() => new Set(boundList.map((b) => b.unitId)), [boundList])
   const boundRemoteIds = useMemo(() => new Set(boundList.map((b) => b.menpanEvaluationId)), [boundList])
@@ -93,15 +95,18 @@ export function PairingPageClient({
       const rows: RemoteCandidate[] = res.rows || res.items || []
       setRemoteList(rows)
 
-      // Pre-fill rekomendasi unit hanya untuk yang belum terpasang
+      // Pre-fill rekomendasi unit & prioritas
       const initSel: Record<string, string> = {}
+      const initPrio: Record<string, boolean> = {}
       for (const r of rows) {
+        initPrio[r.remoteUuid] = Boolean(r.isPriority)
         const recUnitId = r.unitId || r.suggestedUnitId
         if (r.status !== 'BOUND' && recUnitId && !boundUnitIds.has(recUnitId)) {
           initSel[r.remoteUuid] = recUnitId
         }
       }
       setSelectedUnitByRemote(initSel)
+      setPriorityByRemote(initPrio)
     } catch (err: any) {
       setRemoteError(err?.message || 'Terjadi kesalahan saat menghubungi API MenPAN-RB.')
     } finally {
@@ -132,7 +137,7 @@ export function PairingPageClient({
             formSheetName: remote.formSheetName,
             forms: remote.forms,
             unitId,
-            isPriority: Boolean(remote.isPriority)
+            isPriority: priorityByRemote[remote.remoteUuid] ?? Boolean(remote.isPriority)
           }
         ]
       })
@@ -198,13 +203,16 @@ export function PairingPageClient({
   const filteredRemote = useMemo(() => {
     const q = search.trim().toLowerCase()
     return remoteList.filter((r) => {
+      const isBound = r.status === 'BOUND' || boundRemoteIds.has(r.remoteUuid)
+      if (statusFilter === 'BOUND' && !isBound) return false
+      if (statusFilter === 'UNBOUND' && isBound) return false
       if (!q) return true
       return (
         r.remoteName.toLowerCase().includes(q) ||
         (r.unitName || r.suggestedUnitName || '').toLowerCase().includes(q)
       )
     })
-  }, [remoteList, search])
+  }, [remoteList, search, statusFilter, boundRemoteIds])
 
   const filteredBound = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -264,6 +272,24 @@ export function PairingPageClient({
             }`}>
             Sudah Terpasang ({boundList.length})
           </button>
+
+          {activeTab === 'remote' && (
+            <div className="flex items-center gap-1 ml-2 pl-2 border-l border-line">
+              {(['ALL', 'UNBOUND', 'BOUND'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+                    statusFilter === st
+                      ? 'bg-brand/10 text-brand border border-brand/30'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}>
+                  {st === 'ALL' ? 'Semua' : st === 'UNBOUND' ? 'Belum Terpasang' : 'Sudah Terpasang'}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="relative w-full sm:w-72">
@@ -326,13 +352,52 @@ export function PairingPageClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
                       {isBound ? (
-                        <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium px-3 py-1.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-                          Terpasang ke: {boundTargetName}
-                        </span>
+                        <>
+                          <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium px-3 py-1.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+                            Terpasang ke: {boundTargetName}
+                          </span>
+                          {(() => {
+                            const boundRec = boundList.find(
+                              (b) => b.menpanEvaluationId === remote.remoteUuid || b.unitId === remote.unitId
+                            )
+                            if (!boundRec) return null
+                            return (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleUnbind(boundRec)}
+                                disabled={unbindingId === boundRec.evaluationId}
+                                leftIcon={
+                                  unbindingId === boundRec.evaluationId ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : (
+                                    <Unlink className="w-3.5 h-3.5 text-rose-600" />
+                                  )
+                                }>
+                                Lepas / Ganti
+                              </Button>
+                            )
+                          })()}
+                        </>
                       ) : (
                         <>
+                          <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted cursor-pointer select-none px-2">
+                            <input
+                              type="checkbox"
+                              checked={priorityByRemote[remote.remoteUuid] ?? Boolean(remote.isPriority)}
+                              onChange={(e) =>
+                                setPriorityByRemote((prev) => ({
+                                  ...prev,
+                                  [remote.remoteUuid]: e.target.checked
+                                }))
+                              }
+                              className="rounded border-line text-brand focus:ring-brand"
+                            />
+                            Prioritas
+                          </label>
+
                           <select
                             value={selectedUnit}
                             onChange={(e) =>
@@ -344,6 +409,7 @@ export function PairingPageClient({
                             disabled={isSaving}
                             className="px-3 py-2 text-xs rounded-xl border border-line bg-surface text-ink max-w-xs focus:outline-none focus:border-brand">
                             <option value="">-- Pilih Unit Lokal --</option>
+                            <option value="CREATE_NEW">+ Buat Unit Baru ({remote.remoteName})</option>
                             {allUnits.map((u) => {
                               const alreadyUsed = boundUnitIds.has(u.id)
                               return (
