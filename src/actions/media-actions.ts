@@ -85,6 +85,7 @@ export async function getMediaAssetsAction(params?: {
   category?: string
   fileType?: string
   aspectFilter?: string
+  sortBy?: 'newest' | 'oldest' | 'size_desc' | 'size_asc' | 'name_asc' | 'name_desc' | 'downloads_desc'
   page?: number
   limit?: number
   onlyPublic?: boolean
@@ -241,6 +242,28 @@ export async function getMediaAssetsAction(params?: {
         return Array.isArray(aspects) && aspects.includes(params.aspectFilter!)
       })
     }
+
+    // Terapkan sortir lengkap
+    const sortBy = params?.sortBy || 'newest'
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'oldest':
+          return new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
+        case 'size_desc':
+          return (b.fileSize || 0) - (a.fileSize || 0)
+        case 'size_asc':
+          return (a.fileSize || 0) - (b.fileSize || 0)
+        case 'name_asc':
+          return (a.title || a.fileName || '').localeCompare(b.title || b.fileName || '', 'id', { sensitivity: 'base' })
+        case 'name_desc':
+          return (b.title || b.fileName || '').localeCompare(a.title || a.fileName || '', 'id', { sensitivity: 'base' })
+        case 'downloads_desc':
+          return (b.downloadCount || 0) - (a.downloadCount || 0)
+        case 'newest':
+        default:
+          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      }
+    })
 
     const totalCount = filtered.length
     const skip = (page - 1) * limit

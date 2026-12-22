@@ -20,6 +20,7 @@ export async function GET(req: NextRequest) {
     const search = (searchParams.get('search') || '').trim()
     const category = searchParams.get('category') || 'ALL'
     const fileType = searchParams.get('fileType') || 'ALL'
+    const sortBy = (searchParams.get('sortBy') || 'newest') as any
 
     const res = await getMediaAssetsAction({
       page,
@@ -27,6 +28,7 @@ export async function GET(req: NextRequest) {
       search: search || undefined,
       category,
       fileType,
+      sortBy,
       includeEvidence: true
     })
 

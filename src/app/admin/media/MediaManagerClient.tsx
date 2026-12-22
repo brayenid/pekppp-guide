@@ -107,6 +107,7 @@ export function MediaManagerClient({
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('ALL')
   const [selectedFileType, setSelectedFileType] = useState('ALL')
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'size_desc' | 'size_asc' | 'name_asc' | 'name_desc' | 'downloads_desc'>('newest')
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
 
   const [isPending, startTransition] = useTransition()
@@ -180,6 +181,7 @@ export function MediaManagerClient({
         if (search.trim()) params.set('search', search.trim())
         if (selectedCategory !== 'ALL') params.set('category', selectedCategory)
         if (selectedFileType !== 'ALL') params.set('fileType', selectedFileType)
+        if (sortBy !== 'newest') params.set('sortBy', sortBy)
 
         const res = await fetch(`/api/admin/media?${params.toString()}`)
         if (res.ok) {
@@ -200,7 +202,7 @@ export function MediaManagerClient({
     }, 250)
 
     return () => clearTimeout(timer)
-  }, [search, selectedCategory, selectedFileType])
+  }, [search, selectedCategory, selectedFileType, sortBy])
 
   // Real Server-Side Load More
   const loadMore = useCallback(async () => {
@@ -215,6 +217,7 @@ export function MediaManagerClient({
       if (search.trim()) params.set('search', search.trim())
       if (selectedCategory !== 'ALL') params.set('category', selectedCategory)
       if (selectedFileType !== 'ALL') params.set('fileType', selectedFileType)
+      if (sortBy !== 'newest') params.set('sortBy', sortBy)
 
       const res = await fetch(`/api/admin/media?${params.toString()}`)
       if (res.ok) {
@@ -237,7 +240,7 @@ export function MediaManagerClient({
     } finally {
       setIsLoadingMore(false)
     }
-  }, [page, isLoadingMore, hasMore, isFilterFetching, search, selectedCategory, selectedFileType])
+  }, [page, isLoadingMore, hasMore, isFilterFetching, search, selectedCategory, selectedFileType, sortBy])
 
   // IntersectionObserver for Infinite Scroll Auto-Loadmore
   useEffect(() => {
@@ -488,6 +491,21 @@ export function MediaManagerClient({
               <option value="PDF">Dokumen PDF (.pdf)</option>
               <option value="SPREADSHEET">Excel / Spreadsheet (.xlsx)</option>
               <option value="IMAGE">Gambar &amp; Foto (.jpg, .png)</option>
+            </select>
+
+            {/* Sortir Lengkap Dropdown */}
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              aria-label="Urutkan berkas"
+              className="px-3 py-2 text-xs font-medium rounded-xl border border-line bg-surface text-ink appearance-none cursor-pointer focus:outline-none focus:border-brand">
+              <option value="newest">Urutkan: Terbaru</option>
+              <option value="oldest">Urutkan: Terlama</option>
+              <option value="size_desc">Urutkan: Ukuran Terbesar</option>
+              <option value="size_asc">Urutkan: Ukuran Terkecil</option>
+              <option value="name_asc">Urutkan: Nama A – Z</option>
+              <option value="name_desc">Urutkan: Nama Z – A</option>
+              <option value="downloads_desc">Urutkan: Paling Banyak Diunduh</option>
             </select>
 
             {/* Toggle View Mode */}
