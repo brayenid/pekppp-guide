@@ -21,6 +21,7 @@ export default async function AdminMediaPage() {
       <MediaManagerClient
         initialItems={res.items || []}
         totalCount={res.totalCount || 0}
+        totalSizeBytes={res.totalSizeBytes || 0}
         categoryCounts={res.categoryCounts || {}}
         fileTypeCounts={res.fileTypeCounts || {}}
       />

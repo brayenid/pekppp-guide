@@ -34,6 +34,15 @@ export interface MediaAssetItem {
   downloadCount: number
   createdAt: Date
   updatedAt: Date
+  sourceType?: 'MEDIA_ASSET' | 'EVIDENCE_MASTER'
+  evidenceRef?: {
+    masterId: string
+    unitId: string
+    unitName: string
+    aspectCode: string
+    slotKey: string
+    attachmentId: string
+  }
 }
 
 function detectFileType(fileName: string, mime?: string | null): string {
@@ -79,55 +88,121 @@ export async function getMediaAssetsAction(params?: {
   page?: number
   limit?: number
   onlyPublic?: boolean
+  includeEvidence?: boolean
 }) {
   try {
     const page = Math.max(1, params?.page || 1)
     const limit = Math.min(100, Math.max(1, params?.limit || 30))
-    const skip = (page - 1) * limit
+    const includeEvidence = params?.onlyPublic ? false : (params?.includeEvidence ?? true)
 
-    const where: any = {}
-
-    if (params?.onlyPublic) {
-      where.isPublic = true
-    }
-
-    if (params?.search) {
-      const q = params.search.trim()
-      where.OR = [
-        { title: { contains: q, mode: 'insensitive' } },
-        { fileName: { contains: q, mode: 'insensitive' } },
-        { description: { contains: q, mode: 'insensitive' } },
-        { category: { contains: q, mode: 'insensitive' } }
-      ]
-    }
-
-    if (params?.category && params.category !== 'ALL') {
-      where.category = params.category
-    }
-
-    if (params?.fileType && params.fileType !== 'ALL') {
-      where.fileType = params.fileType
-    }
-
-    const [items, totalCount, allItems] = await Promise.all([
-      db.mediaAsset.findMany({
-        where,
-        orderBy: [{ category: 'asc' }, { updatedAt: 'desc' }],
-        skip,
-        take: limit
-      }),
-      db.mediaAsset.count({ where }),
+    const [rawMediaAssets, rawEvidenceMasters] = await Promise.all([
       db.mediaAsset.findMany({
         where: params?.onlyPublic ? { isPublic: true } : {},
-        select: { category: true, fileType: true, metadata: true }
-      })
+        orderBy: [{ updatedAt: 'desc' }]
+      }),
+      includeEvidence
+        ? db.unitEvidenceMaster.findMany({
+            include: { unit: { select: { id: true, name: true } } },
+            orderBy: [{ updatedAt: 'desc' }]
+          })
+        : Promise.resolve([])
     ])
 
-    // Hitung aggregasi kategori & format
-    const categoryCounts: Record<string, number> = { ALL: allItems.length }
-    const fileTypeCounts: Record<string, number> = { ALL: allItems.length }
+    // Gabungkan MediaAsset + lampiran UnitEvidenceMaster menjadi satu indeks terpadu
+    const unifiedAll: MediaAssetItem[] = []
 
-    for (const item of allItems) {
+    for (const m of rawMediaAssets) {
+      unifiedAll.push({
+        ...(m as unknown as MediaAssetItem),
+        sourceType: 'MEDIA_ASSET'
+      })
+    }
+
+    for (const ev of rawEvidenceMasters) {
+      const atts = Array.isArray(ev.attachments) ? (ev.attachments as any[]) : []
+      if (atts.length > 0) {
+        for (const att of atts) {
+          if (!att?.fileUrl) continue
+          const fName = att.fileName || ev.fileName || 'dokumen'
+          const fType = att.fileType || detectFileType(fName)
+          const uploadedAt = att.uploadedAt ? new Date(att.uploadedAt) : ev.updatedAt
+          unifiedAll.push({
+            id: `ev:${ev.id}::${att.id || fName}`,
+            title: ev.title || cleanTitleFromFilename(fName),
+            description: `${ev.unit?.name || 'Lokus'} · Aspek ${ev.aspectCode} (${ev.slotKey})`,
+            category: 'Bukti Dukung Lokus',
+            fileName: fName,
+            fileUrl: att.fileUrl,
+            fileType: fType,
+            mimeType: fType === 'PDF' ? 'application/pdf' : fType === 'IMAGE' ? 'image/jpeg' : null,
+            fileSize: typeof att.fileSize === 'number' ? att.fileSize : (ev.fileSize || 0),
+            storageProvider: att.storageProvider || ev.storageProvider || 'R2',
+            metadata: {
+              source: ev.unit?.name || 'Lokus',
+              relatedAspects: [ev.aspectCode],
+              tags: [ev.slotKey, att.uploaderName || ev.uploaderName || 'OPD'].filter(Boolean)
+            },
+            isPublic: false,
+            downloadCount: 0,
+            createdAt: uploadedAt,
+            updatedAt: uploadedAt,
+            sourceType: 'EVIDENCE_MASTER',
+            evidenceRef: {
+              masterId: ev.id,
+              unitId: ev.unitId,
+              unitName: ev.unit?.name || 'Lokus',
+              aspectCode: ev.aspectCode,
+              slotKey: ev.slotKey,
+              attachmentId: att.id || ''
+            }
+          })
+        }
+      } else if (ev.fileUrl) {
+        const fName = ev.fileName || 'dokumen'
+        const fType = ev.fileType || detectFileType(fName)
+        unifiedAll.push({
+          id: `ev:${ev.id}::legacy`,
+          title: ev.title || cleanTitleFromFilename(fName),
+          description: `${ev.unit?.name || 'Lokus'} · Aspek ${ev.aspectCode} (${ev.slotKey})`,
+          category: 'Bukti Dukung Lokus',
+          fileName: fName,
+          fileUrl: ev.fileUrl,
+          fileType: fType,
+          mimeType: fType === 'PDF' ? 'application/pdf' : fType === 'IMAGE' ? 'image/jpeg' : null,
+          fileSize: ev.fileSize || 0,
+          storageProvider: ev.storageProvider || 'R2',
+          metadata: {
+            source: ev.unit?.name || 'Lokus',
+            relatedAspects: [ev.aspectCode],
+            tags: [ev.slotKey].filter(Boolean)
+          },
+          isPublic: false,
+          downloadCount: 0,
+          createdAt: ev.createdAt,
+          updatedAt: ev.updatedAt,
+          sourceType: 'EVIDENCE_MASTER',
+          evidenceRef: {
+            masterId: ev.id,
+            unitId: ev.unitId,
+            unitName: ev.unit?.name || 'Lokus',
+            aspectCode: ev.aspectCode,
+            slotKey: ev.slotKey,
+            attachmentId: 'legacy'
+          }
+        })
+      }
+    }
+
+    // Urutkan terbaru dulu
+    unifiedAll.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+
+    // Hitung aggregasi global (sebelum filter)
+    const categoryCounts: Record<string, number> = { ALL: unifiedAll.length }
+    const fileTypeCounts: Record<string, number> = { ALL: unifiedAll.length }
+    let totalSizeBytes = 0
+
+    for (const item of unifiedAll) {
+      totalSizeBytes += item.fileSize || 0
       if (item.category) {
         categoryCounts[item.category] = (categoryCounts[item.category] || 0) + 1
       }
@@ -136,19 +211,47 @@ export async function getMediaAssetsAction(params?: {
       }
     }
 
-    // Jika ada filter aspectFilter di metadata
-    let finalItems = items as unknown as MediaAssetItem[]
+    // Terapkan filter
+    let filtered = unifiedAll
+    if (params?.search && params.search.trim()) {
+      const q = params.search.trim().toLowerCase()
+      filtered = filtered.filter((it) => {
+        const metaStr = JSON.stringify(it.metadata || {}).toLowerCase()
+        return (
+          (it.title || '').toLowerCase().includes(q) ||
+          (it.fileName || '').toLowerCase().includes(q) ||
+          (it.description || '').toLowerCase().includes(q) ||
+          (it.category || '').toLowerCase().includes(q) ||
+          metaStr.includes(q)
+        )
+      })
+    }
+
+    if (params?.category && params.category !== 'ALL') {
+      filtered = filtered.filter((it) => it.category === params.category)
+    }
+
+    if (params?.fileType && params.fileType !== 'ALL') {
+      filtered = filtered.filter((it) => it.fileType === params.fileType)
+    }
+
     if (params?.aspectFilter && params.aspectFilter !== 'ALL') {
-      finalItems = finalItems.filter((it) => {
+      filtered = filtered.filter((it) => {
         const aspects = it.metadata?.relatedAspects
         return Array.isArray(aspects) && aspects.includes(params.aspectFilter!)
       })
     }
 
+    const totalCount = filtered.length
+    const skip = (page - 1) * limit
+    const pagedItems = filtered.slice(skip, skip + limit)
+
     return {
       success: true,
-      items: finalItems,
+      items: pagedItems,
       totalCount,
+      totalAllCount: unifiedAll.length,
+      totalSizeBytes,
       page,
       limit,
       totalPages: Math.ceil(totalCount / limit),
@@ -161,6 +264,8 @@ export async function getMediaAssetsAction(params?: {
       success: false,
       items: [],
       totalCount: 0,
+      totalAllCount: 0,
+      totalSizeBytes: 0,
       page: 1,
       limit: 30,
       totalPages: 0,

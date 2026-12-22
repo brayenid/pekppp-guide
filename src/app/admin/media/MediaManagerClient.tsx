@@ -28,13 +28,15 @@ import {
   Calendar,
   Sparkles,
   Info,
-  Loader2
+  Loader2,
+  Minimize2
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { Badge } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { ConfirmationModal } from '../../../components/ui/ConfirmationModal'
+import { FileCompressorModal, CompressibleFileTarget } from '../../../components/FileCompressorModal'
 import {
   MediaAssetItem,
   MediaAssetMetadata,
@@ -83,16 +85,19 @@ function getFileTypeBadge(fileType: string) {
 export function MediaManagerClient({
   initialItems,
   totalCount: initialTotalCount,
+  totalSizeBytes: initialTotalSizeBytes = 0,
   categoryCounts: initialCategoryCounts,
   fileTypeCounts: initialFileTypeCounts
 }: {
   initialItems: MediaAssetItem[]
   totalCount: number
+  totalSizeBytes?: number
   categoryCounts: Record<string, number>
   fileTypeCounts: Record<string, number>
 }) {
   const [items, setItems] = useState<MediaAssetItem[]>(initialItems)
   const [totalCount, setTotalCount] = useState(initialTotalCount)
+  const [totalSizeBytes, setTotalSizeBytes] = useState(initialTotalSizeBytes)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(initialItems.length < initialTotalCount)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -117,6 +122,7 @@ export function MediaManagerClient({
   const [editingItem, setEditingItem] = useState<MediaAssetItem | null>(null)
   const [previewItem, setPreviewItem] = useState<MediaAssetItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<MediaAssetItem | null>(null)
+  const [compressTarget, setCompressTarget] = useState<CompressibleFileTarget | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   // Upload Form State (Agnostik)
@@ -181,6 +187,7 @@ export function MediaManagerClient({
           if (data.success) {
             setItems(data.items || [])
             setTotalCount(data.totalCount || 0)
+            if (typeof data.totalSizeBytes === 'number') setTotalSizeBytes(data.totalSizeBytes)
             setPage(1)
             setHasMore((data.items?.length || 0) < (data.totalCount || 0))
           }
@@ -415,8 +422,10 @@ export function MediaManagerClient({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
           <span className="text-[11px] font-medium text-ink-muted uppercase tracking-wider block">Total Aset Media</span>
-          <div className="text-2xl font-bold font-mono text-ink">{items.length}</div>
-          <div className="text-[11px] text-ink-muted">Berkas terdaftar di katalog</div>
+          <div className="text-2xl font-bold font-mono text-ink">{totalCount}</div>
+          <div className="text-[11px] text-ink-muted">
+            Total besar: <span className="font-mono font-semibold text-ink">{formatBytes(totalSizeBytes)}</span>
+          </div>
         </div>
 
         <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-line shadow-2xs space-y-1">
@@ -663,8 +672,36 @@ export function MediaManagerClient({
                       </button>
                     )}
 
+                    {(asset.fileType === 'PDF' || asset.fileType === 'IMAGE') && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCompressTarget({
+                            id: asset.id,
+                            title: asset.title,
+                            fileName: asset.fileName,
+                            fileUrl: asset.fileUrl,
+                            fileType: asset.fileType,
+                            fileSize: asset.fileSize,
+                            sourceLabel: asset.description || asset.category,
+                            sourceType: asset.sourceType || 'MEDIA_ASSET',
+                            evidenceRef: asset.evidenceRef
+                          })
+                        }
+                        className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-emerald-600 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-colors"
+                        title="Kompres Berkas">
+                        <Minimize2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
                     <a
-                      href={`/api/media/${asset.id}/download`}
+                      href={
+                        asset.sourceType === 'EVIDENCE_MASTER'
+                          ? asset.fileUrl
+                          : `/api/media/${asset.id}/download`
+                      }
+                      target={asset.sourceType === 'EVIDENCE_MASTER' ? '_blank' : undefined}
+                      rel={asset.sourceType === 'EVIDENCE_MASTER' ? 'noopener noreferrer' : undefined}
                       download
                       className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-brand hover:bg-surface-subtle transition-colors inline-flex items-center"
                       title="Unduh Berkas">
@@ -1311,13 +1348,21 @@ export function MediaManagerClient({
               <div className="flex-1 bg-surface-subtle p-2 overflow-hidden flex items-center justify-center">
                 {previewItem.fileType === 'PDF' ? (
                   <iframe
-                    src={`/api/media/${previewItem.id}/preview`}
+                    src={
+                      previewItem.sourceType === 'EVIDENCE_MASTER'
+                        ? `/api/evidence/proxy?url=${encodeURIComponent(previewItem.fileUrl)}`
+                        : `/api/media/${previewItem.id}/preview`
+                    }
                     className="w-full h-full rounded-xl border border-line bg-white"
                     title="PDF Preview"
                   />
                 ) : previewItem.fileType === 'IMAGE' ? (
                   <img
-                    src={`/api/media/${previewItem.id}/preview`}
+                    src={
+                      previewItem.sourceType === 'EVIDENCE_MASTER'
+                        ? `/api/evidence/proxy?url=${encodeURIComponent(previewItem.fileUrl)}`
+                        : `/api/media/${previewItem.id}/preview`
+                    }
                     alt={previewItem.title}
                     className="max-h-full max-w-full object-contain rounded-xl shadow"
                   />
@@ -1343,6 +1388,22 @@ export function MediaManagerClient({
         description={`Apakah Anda yakin ingin menghapus "${deleteTarget?.title}" dari Media Manager? Berkas tidak akan lagi tersedia di halaman Contoh Berkas Lokus.`}
         confirmText="Ya, Hapus"
         variant="danger"
+      />
+
+      {/* ── MODAL 5: Reusable File Compressor Modal ── */}
+      <FileCompressorModal
+        target={compressTarget}
+        onClose={() => setCompressTarget(null)}
+        onCompressed={({ id, newFileUrl, newFileName, newFileSize, oldFileSize }) => {
+          setItems((prev) =>
+            prev.map((it) =>
+              it.id === id
+                ? { ...it, fileUrl: newFileUrl, fileName: newFileName, fileSize: newFileSize }
+                : it
+            )
+          )
+          setTotalSizeBytes((prev) => Math.max(0, prev - Math.max(0, oldFileSize - newFileSize)))
+        }}
       />
     </div>
   )
