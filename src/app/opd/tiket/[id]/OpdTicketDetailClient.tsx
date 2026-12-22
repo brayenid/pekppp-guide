@@ -227,8 +227,8 @@ export function OpdTicketDetailClient({
           <Link
             href={`/lapor/${ticket.ticketCode}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 transition-all cursor-pointer">
-            <ExternalLink className="w-3.5 h-3.5 text-white shrink-0" />
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-800 transition-all cursor-pointer">
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             <span>Lihat Halaman Publik</span>
           </Link>
         }
