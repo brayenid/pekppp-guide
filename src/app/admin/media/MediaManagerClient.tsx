@@ -29,7 +29,8 @@ import {
   Sparkles,
   Info,
   Loader2,
-  Minimize2
+  Minimize2,
+  MoreVertical
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/PageHeader'
@@ -37,6 +38,7 @@ import { Badge } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { ConfirmationModal } from '../../../components/ui/ConfirmationModal'
 import { FileCompressorModal, CompressibleFileTarget } from '../../../components/FileCompressorModal'
+import { MediaThumbnail } from '../../../components/media/MediaThumbnail'
 import {
   MediaAssetItem,
   MediaAssetMetadata,
@@ -122,6 +124,21 @@ export function MediaManagerClient({
 
   // Modals state
   const [isUploadOpen, setIsUploadOpen] = useState(false)
+  const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!openActionMenuId) return
+    const closeMenu = () => setOpenActionMenuId(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenActionMenuId(null)
+    }
+    window.addEventListener('click', closeMenu)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('click', closeMenu)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [openActionMenuId])
   const [editingItem, setEditingItem] = useState<MediaAssetItem | null>(null)
   const [previewItem, setPreviewItem] = useState<MediaAssetItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<MediaAssetItem | null>(null)
@@ -631,162 +648,165 @@ export function MediaManagerClient({
           )}
         </div>
       ) : viewMode === 'grid' ? (
-        /* ── Grid View ── */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        /* ── Compact Google Drive-Style Grid View ── */
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
           {filteredItems.map((asset) => {
             const typeCfg = getFileTypeBadge(asset.fileType)
             const TypeIcon = typeCfg.icon
-            const meta = asset.metadata || {}
-            const tags = Array.isArray(meta.tags) ? meta.tags : []
-            const aspects = Array.isArray(meta.relatedAspects) ? meta.relatedAspects : []
+            const isMenuOpen = openActionMenuId === asset.id
+            const canPreview = asset.fileType === 'PDF' || asset.fileType === 'IMAGE'
+            const downloadHref =
+              asset.sourceType === 'EVIDENCE_MASTER'
+                ? asset.fileUrl
+                : `/api/media/${asset.id}/download`
 
             return (
               <div
                 key={asset.id}
-                className="rounded-2xl border border-line bg-surface p-5 shadow-2xs flex flex-col justify-between hover:border-brand/40 transition-all group">
-                <div className="space-y-3">
-                  {/* Card Header: Type Badge & Category */}
-                  <div className="flex items-center justify-between gap-2">
+                className="relative rounded-2xl border border-line bg-surface p-2.5 shadow-2xs hover:border-brand/50 hover:shadow-xs transition-all group flex flex-col gap-2">
+                {/* Compact Header: Type Icon + Title + ⋮ Action Drawer */}
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono border ${typeCfg.bg}`}>
-                      <TypeIcon className="w-3 h-3" />
-                      {typeCfg.label}
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${typeCfg.bg}`}>
+                      <TypeIcon className="w-3.5 h-3.5" />
                     </span>
-
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-surface-subtle border border-line text-ink-muted">
-                      {asset.category}
-                    </span>
-                  </div>
-
-                  {/* Document Title & Description */}
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-ink leading-snug line-clamp-2 group-hover:text-brand transition-colors">
+                    <h4
+                      onClick={() => (canPreview ? setPreviewItem(asset) : window.open(downloadHref, '_blank', 'noopener,noreferrer'))}
+                      title={asset.title}
+                      className="text-xs font-semibold text-ink truncate cursor-pointer group-hover:text-brand transition-colors">
                       {asset.title}
                     </h4>
-                    {asset.description && (
-                      <p className="text-xs text-ink-secondary leading-relaxed line-clamp-2">
-                        {asset.description}
-                      </p>
-                    )}
                   </div>
 
-                  {/* Metadata Keterkaitan Chips (Tags, Aspek Terkait, Sumber) */}
-                  <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
-                    {/* Related Aspects if present in metadata */}
-                    {aspects.length > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-light text-brand font-medium border border-brand/20">
-                        <Link2 className="w-3 h-3" />
-                        <span>Terkait Aspek {aspects.join(', ')}</span>
-                      </span>
-                    )}
+                  {/* ⋮ Dropdown Trigger */}
+                  <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenActionMenuId(isMenuOpen ? null : asset.id)}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                        isMenuOpen
+                          ? 'bg-surface-subtle text-ink'
+                          : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                      }`}
+                      title="Opsi berkas">
+                      <MoreVertical className="w-3.5 h-3.5" />
+                    </button>
 
-                    {/* Source / Instansi if present */}
-                    {meta.source && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-subtle text-ink-muted border border-line">
-                        <Building className="w-3 h-3" />
-                        <span>{meta.source}</span>
-                      </span>
-                    )}
+                    {isMenuOpen && (
+                      <div className="absolute right-0 top-full mt-1 w-44 z-40 rounded-xl border border-line bg-surface shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-100">
+                        {canPreview && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenActionMenuId(null)
+                              setPreviewItem(asset)
+                            }}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                            <Eye className="w-3.5 h-3.5 text-brand" />
+                            <span>Pratinjau</span>
+                          </button>
+                        )}
 
-                    {/* Tags */}
-                    {tags.slice(0, 3).map((tag: string, i: number) => (
-                      <span
-                        key={i}
-                        className="px-2 py-0.5 rounded-md bg-surface-subtle text-ink-muted border border-line">
-                        #{tag}
-                      </span>
-                    ))}
-                    {tags.length > 3 && (
-                      <span className="text-ink-muted text-[10px]">+{tags.length - 3}</span>
-                    )}
-                  </div>
+                        {canPreview && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenActionMenuId(null)
+                              setCompressTarget({
+                                id: asset.id,
+                                title: asset.title,
+                                fileName: asset.fileName,
+                                fileUrl: asset.fileUrl,
+                                fileType: asset.fileType,
+                                fileSize: asset.fileSize,
+                                sourceLabel: asset.description || asset.category,
+                                sourceType: asset.sourceType || 'MEDIA_ASSET',
+                                evidenceRef: asset.evidenceRef
+                              })
+                            }}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                            <Minimize2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Kompres Berkas</span>
+                          </button>
+                        )}
 
-                  {/* Meta Details: File Size & Downloads */}
-                  <div className="pt-2 border-t border-line/60 flex items-center justify-between text-[11px] text-ink-muted font-mono">
-                    <span>{formatBytes(asset.fileSize)}</span>
-                    <span>{asset.downloadCount || 0}x diunduh</span>
+                        <a
+                          href={downloadHref}
+                          target={asset.sourceType === 'EVIDENCE_MASTER' ? '_blank' : undefined}
+                          rel={asset.sourceType === 'EVIDENCE_MASTER' ? 'noopener noreferrer' : undefined}
+                          download
+                          onClick={() => setOpenActionMenuId(null)}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                          <Download className="w-3.5 h-3.5 text-ink-muted" />
+                          <span>Unduh</span>
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenActionMenuId(null)
+                            handleCopyLink(asset.id)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                          {copiedId === asset.id ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 text-ink-muted" />
+                          )}
+                          <span>Salin Tautan</span>
+                        </button>
+
+                        <div className="my-1 border-t border-line/60" />
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenActionMenuId(null)
+                            setEditingItem(asset)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                          <Edit2 className="w-3.5 h-3.5 text-ink-muted" />
+                          <span>Ubah Metadata</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenActionMenuId(null)
+                            setDeleteTarget(asset)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-left cursor-pointer">
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Card Action Buttons */}
-                <div className="pt-4 border-t border-line/60 mt-4 flex items-center justify-between gap-1">
-                  <div className="flex items-center gap-1">
-                    {(asset.fileType === 'PDF' || asset.fileType === 'IMAGE') && (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewItem(asset)}
-                        className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-brand hover:bg-surface-subtle transition-colors"
-                        title="Pratinjau Berkas">
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                {/* Lightweight Thumbnail Preview */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    canPreview
+                      ? setPreviewItem(asset)
+                      : window.open(downloadHref, '_blank', 'noopener,noreferrer')
+                  }
+                  className="w-full text-left cursor-pointer focus:outline-none">
+                  <MediaThumbnail
+                    assetId={asset.id}
+                    fileUrl={asset.fileUrl}
+                    fileName={asset.fileName}
+                    fileType={asset.fileType}
+                    sourceType={asset.sourceType}
+                  />
+                </button>
 
-                    {(asset.fileType === 'PDF' || asset.fileType === 'IMAGE') && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCompressTarget({
-                            id: asset.id,
-                            title: asset.title,
-                            fileName: asset.fileName,
-                            fileUrl: asset.fileUrl,
-                            fileType: asset.fileType,
-                            fileSize: asset.fileSize,
-                            sourceLabel: asset.description || asset.category,
-                            sourceType: asset.sourceType || 'MEDIA_ASSET',
-                            evidenceRef: asset.evidenceRef
-                          })
-                        }
-                        className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-emerald-600 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-colors"
-                        title="Kompres Berkas">
-                        <Minimize2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-
-                    <a
-                      href={
-                        asset.sourceType === 'EVIDENCE_MASTER'
-                          ? asset.fileUrl
-                          : `/api/media/${asset.id}/download`
-                      }
-                      target={asset.sourceType === 'EVIDENCE_MASTER' ? '_blank' : undefined}
-                      rel={asset.sourceType === 'EVIDENCE_MASTER' ? 'noopener noreferrer' : undefined}
-                      download
-                      className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-brand hover:bg-surface-subtle transition-colors inline-flex items-center"
-                      title="Unduh Berkas">
-                      <Download className="w-3.5 h-3.5" />
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => handleCopyLink(asset.id)}
-                      className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-brand hover:bg-surface-subtle transition-colors"
-                      title="Salin Tautan API Download">
-                      {copiedId === asset.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setEditingItem(asset)}
-                      className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors"
-                      title="Ubah Metadata &amp; Kategori">
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(asset)}
-                      className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
-                      title="Hapus dari Katalog">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                {/* Compact Footer: Size + Category */}
+                <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink-muted px-0.5">
+                  <span className="truncate">{asset.category}</span>
+                  <span className="font-mono shrink-0">{formatBytes(asset.fileSize)}</span>
                 </div>
               </div>
             )
