@@ -36,7 +36,8 @@ import {
   Calendar,
   Edit3,
   Copy,
-  Check
+  Check,
+  Link2
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '../ui/Button'
@@ -514,8 +515,12 @@ export function MasterEvidenceWorkspace({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isInfoModalOpen])
 
-  // Modal Tambah Berkas (Dropzone & Multi-File Picker)
+  // Modal Tambah Berkas (Dropzone & Multi-File Picker + Tarik dari Google Drive)
   const [uploadModalSlot, setUploadModalSlot] = useState<SlotItemView | null>(null)
+  const [uploadModalTab, setUploadModalTab] = useState<'FILE' | 'GDRIVE'>('FILE')
+  const [gdriveUrlInput, setGdriveUrlInput] = useState('')
+  const [gdriveCustomName, setGdriveCustomName] = useState('')
+  const [isImportingGdrive, setIsImportingGdrive] = useState(false)
   const [pickedFilesForUpload, setPickedFilesForUpload] = useState<File[]>([])
   const [redactedQueueIndices, setRedactedQueueIndices] = useState<number[]>([])
   const [isDragOverUpload, setIsDragOverUpload] = useState(false)
@@ -879,6 +884,10 @@ export function MasterEvidenceWorkspace({
 
   const handleOpenUploadModal = (slot: SlotItemView) => {
     setUploadModalSlot(slot)
+    setUploadModalTab('FILE')
+    setGdriveUrlInput('')
+    setGdriveCustomName('')
+    setIsImportingGdrive(false)
     setIsModalGuideOpen(false)
     setPickedFilesForUpload([])
     setRedactedQueueIndices([])
@@ -1013,6 +1022,78 @@ export function MasterEvidenceWorkspace({
     setPickedFilesForUpload([])
     setRedactedQueueIndices([])
     await handleDirectFileUpload(targetSlot, filesToUpload)
+  }
+
+  // Tarik berkas dari tautan Google Drive langsung ke storage (R2 / Lokal)
+  const handleImportFromGdrive = async () => {
+    if (!uploadModalSlot) return
+    const urls = gdriveUrlInput
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+
+    if (urls.length === 0) {
+      toast.warning('Masukkan minimal satu tautan Google Drive.')
+      return
+    }
+
+    const existingRec = recordMap.get(`${activeAspect}::${uploadModalSlot.slotKey}`)
+    const currentAttachments = existingRec?.attachments || []
+    const rule = getRule(uploadModalSlot.slotKey, uploadModalSlot.documentType)
+    if (currentAttachments.length + urls.length > rule.maxTotalFiles) {
+      toast.error(
+        `Batas kuota terlampaui! Maksimal ${rule.maxTotalFiles} berkas untuk slot "${uploadModalSlot.title}".`
+      )
+      return
+    }
+
+    setIsImportingGdrive(true)
+    setUploadingKey(uploadModalSlot.slotKey)
+    const toastId = toast.loading(
+      urls.length > 1
+        ? `Menarik ${urls.length} berkas dari Google Drive ke penyimpanan...`
+        : `Menarik berkas dari Google Drive ke penyimpanan...`
+    )
+
+    try {
+      const res = await fetch('/api/evidence/master-upload/import-gdrive', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          unitId: unit.id,
+          aspectCode: activeAspect,
+          slotKey: uploadModalSlot.slotKey,
+          title: uploadModalSlot.title,
+          uploaderName,
+          driveUrls: urls,
+          customFileName: urls.length === 1 ? gdriveCustomName.trim() : ''
+        })
+      })
+      const data = await res.json()
+
+      if (data.success) {
+        const count = Array.isArray(data.importedFiles) ? data.importedFiles.length : urls.length
+        toast.success(
+          `${count} berkas berhasil ditarik dari Google Drive dan disimpan ke Master Bukti Dukung!`,
+          { id: toastId }
+        )
+        setUploadModalSlot(null)
+        setGdriveUrlInput('')
+        setGdriveCustomName('')
+        setPickedFilesForUpload([])
+        setRedactedQueueIndices([])
+        await refreshUnitRecords()
+      } else {
+        toast.error(data.error || 'Gagal menarik berkas dari Google Drive.', { id: toastId })
+      }
+    } catch {
+      toast.error('Terjadi kesalahan jaringan saat menarik berkas dari Google Drive.', {
+        id: toastId
+      })
+    } finally {
+      setIsImportingGdrive(false)
+      setUploadingKey(null)
+    }
   }
 
   // Tombol "Sensor & Unggah" jika hanya 1 berkas yang dipilih
@@ -2836,11 +2917,20 @@ export function MasterEvidenceWorkspace({
               ? `Khusus Dokumen (PDF, DOCX • Maks. ${modalRule.maxPdfSizeMb ?? modalRule.maxFileSizeMb ?? 20} MB/berkas)`
               : `Hybrid (PDF @${modalRule.maxPdfSizeMb ?? 20}MB • Foto @${modalRule.maxImageSizeMb ?? 3}MB)`
 
+        const parsedGdriveUrls = gdriveUrlInput
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+
         return (
           <FormModal
             isOpen={Boolean(uploadModalSlot)}
             onClose={() => {
+              if (isImportingGdrive) return
               setUploadModalSlot(null)
+              setUploadModalTab('FILE')
+              setGdriveUrlInput('')
+              setGdriveCustomName('')
               setPickedFilesForUpload([])
               setRedactedQueueIndices([])
             }}
@@ -2864,8 +2954,12 @@ export function MasterEvidenceWorkspace({
                   type="button"
                   variant="secondary"
                   size="sm"
+                  disabled={isImportingGdrive}
                   onClick={() => {
                     setUploadModalSlot(null)
+                    setUploadModalTab('FILE')
+                    setGdriveUrlInput('')
+                    setGdriveCustomName('')
                     setPickedFilesForUpload([])
                     setRedactedQueueIndices([])
                   }}>
@@ -2873,30 +2967,46 @@ export function MasterEvidenceWorkspace({
                 </Button>
 
                 <div className="flex items-center gap-2">
-                  {pickedFilesForUpload.length === 1 && (
+                  {uploadModalTab === 'FILE' && pickedFilesForUpload.length === 1 && (
                     <button
                       type="button"
                       onClick={handleProceedToRedactionOrUpload}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-all cursor-pointer">
-                      <ShieldAlert className="w-3.5 h-3.5" />
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                       <span>Buka Studio Sensor</span>
                     </button>
                   )}
 
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    disabled={pickedFilesForUpload.length === 0}
-                    onClick={handleUploadAllPickedFiles}
-                    className="gap-1.5">
-                    <UploadCloud className="w-3.5 h-3.5" />
-                    <span>
+                  {uploadModalTab === 'FILE' ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      disabled={pickedFilesForUpload.length === 0}
+                      onClick={handleUploadAllPickedFiles}
+                      leftIcon={<UploadCloud className="w-3.5 h-3.5 shrink-0" />}
+                      className="whitespace-nowrap">
                       {pickedFilesForUpload.length > 1
                         ? `Unggah Semua (${pickedFilesForUpload.length} Berkas)`
                         : 'Unggah Berkas'}
-                    </span>
-                  </Button>
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      isLoading={isImportingGdrive}
+                      disabled={parsedGdriveUrls.length === 0 || remainingQuota === 0}
+                      onClick={handleImportFromGdrive}
+                      leftIcon={<Link2 className="w-3.5 h-3.5 shrink-0" />}
+                      className="whitespace-nowrap">
+                      {isImportingGdrive
+                        ? 'Menarik Berkas...'
+                        : parsedGdriveUrls.length > 1
+                          ? `Tarik & Simpan (${parsedGdriveUrls.length} Link)`
+                          : 'Tarik & Simpan Berkas'}
+                    </Button>
+                  )}
                 </div>
               </div>
             }>
@@ -3005,6 +3115,74 @@ export function MasterEvidenceWorkspace({
                   </span>
                 </div>
 
+                {/* Switcher Metode Unggah: Perangkat vs Link Google Drive */}
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-surface-subtle/80 border border-line">
+                  <button
+                    type="button"
+                    disabled={isImportingGdrive}
+                    onClick={() => setUploadModalTab('FILE')}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      uploadModalTab === 'FILE'
+                        ? 'bg-surface text-brand shadow-2xs border border-line/80'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}>
+                    <UploadCloud className="w-3.5 h-3.5 shrink-0" />
+                    <span>Dari Perangkat</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isImportingGdrive}
+                    onClick={() => setUploadModalTab('GDRIVE')}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      uploadModalTab === 'GDRIVE'
+                        ? 'bg-surface text-brand shadow-2xs border border-line/80'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}>
+                    <Link2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Via Link Google Drive</span>
+                  </button>
+                </div>
+
+                {uploadModalTab === 'GDRIVE' ? (
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-ink">
+                        Tautan Berkas Google Drive / Google Docs
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={gdriveUrlInput}
+                        disabled={isImportingGdrive || remainingQuota === 0}
+                        onChange={(e) => setGdriveUrlInput(e.target.value)}
+                        placeholder={
+                          'Tempel link Google Drive di sini (bisa lebih dari 1 link, pisahkan dengan baris baru):\nhttps://drive.google.com/file/d/1ABC.../view?usp=sharing'
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-xs text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all resize-none"
+                      />
+                      <p className="text-[10.5px] text-ink-muted leading-relaxed">
+                        Berkas akan ditarik otomatis ke penyimpanan sistem (R2/Lokal). Pastikan akses berbagi diatur ke{' '}
+                        <strong className="text-ink-secondary">Siapa saja yang memiliki link</strong> (bukan folder/privat).
+                      </p>
+                    </div>
+
+                    {parsedGdriveUrls.length <= 1 && (
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-medium text-ink-secondary">
+                          Nama Berkas Kustom (Opsional)
+                        </label>
+                        <input
+                          type="text"
+                          value={gdriveCustomName}
+                          disabled={isImportingGdrive || remainingQuota === 0}
+                          onChange={(e) => setGdriveCustomName(e.target.value)}
+                          placeholder="Kosongkan untuk memakai nama asli dari Google Drive"
+                          className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-xs text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
                 <input
                   ref={modalFileInputRef}
                   type="file"
@@ -3175,6 +3353,8 @@ export function MasterEvidenceWorkspace({
                     </p>
                   </div>
                 </div>
+                  </>
+                )}
               </div>
             )}
           </FormModal>
