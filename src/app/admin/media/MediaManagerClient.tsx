@@ -575,12 +575,15 @@ export function MediaManagerClient({
               className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
                 selectedCategory === 'ALL' ? 'bg-white/20 text-white' : 'bg-surface text-ink-muted'
               }`}>
-              {totalCount}
+              {initialCategoryCounts['ALL'] ?? totalCount}
             </span>
           </button>
 
           {dynamicCategories.map((cat) => {
-            const count = items.filter((i) => i.category === cat).length
+            const count =
+              typeof initialCategoryCounts[cat] === 'number'
+                ? initialCategoryCounts[cat]
+                : items.filter((i) => i.category === cat).length
             if (count === 0 && selectedCategory !== cat) return null
             const isSelected = selectedCategory === cat
 
