@@ -44,6 +44,7 @@ import { Button } from '../ui/Button'
 import { FormModal } from '../ui/FormModal'
 import { ConfirmationModal } from '../ui/ConfirmationModal'
 import { DocumentRedactionModal } from './DocumentRedactionModal'
+import { MediaThumbnail } from '../media/MediaThumbnail'
 import { formatFileUrl } from '../../lib/utils'
 import { getAllF01Questions } from '../../lib/f01-parser'
 import type { UnitComplianceProfile } from '../../services/evidence-compliance-service'
@@ -2189,10 +2190,10 @@ export function MasterEvidenceWorkspace({
                     </div>
                   )}
 
-                  {/* Attached Files List */}
+                  {/* Attached Files List (Compact Google Drive Style + Thumbnail) */}
                   {attachments.length > 0 && (
                     <div className="pt-2 border-t border-stroke/30 space-y-1.5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                         {attachments.map((att, attIdx) => {
                           const isPdf =
                             att.fileType === 'PDF' ||
@@ -2209,115 +2210,60 @@ export function MasterEvidenceWorkspace({
                           return (
                             <div
                               key={att.id || attIdx}
-                              className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-stroke/50 bg-surface-subtle/50 hover:bg-surface-subtle transition-colors gap-1.5 text-xs">
-                              <a
-                                href={formatFileUrl(att.fileUrl)}
-                                target="_blank"
-                                rel="noreferrer"
-                                onClick={(e) => {
-                                  e.preventDefault()
-                                  handleOpenAttachment(att.fileUrl, att.fileName, att.fileType)
-                                }}
-                                title={`Buka ${att.fileName}`}
-                                className="flex items-center gap-1.5 min-w-0 flex-1 group/item hover:opacity-80 transition-opacity">
-                                <span
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
-                                    isPdf
-                                      ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                                      : isImg
-                                        ? 'bg-sky-100 text-sky-800 border border-sky-200'
-                                        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                  }`}>
-                                  {isPdf ? 'PDF' : isImg ? 'FOTO' : 'DOK'}
-                                </span>
-                                <div className="min-w-0">
+                              className="relative rounded-xl border border-stroke/60 bg-surface-subtle/40 hover:bg-surface-subtle hover:border-brand/40 transition-all p-2 flex flex-col gap-2 text-xs group">
+                              {/* Top Row: Badge + Filename + ⋮ Dropdown */}
+                              <div className="flex items-center justify-between gap-1 min-w-0">
+                                <a
+                                  href={formatFileUrl(att.fileUrl)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  onClick={(e) => {
+                                    e.preventDefault()
+                                    handleOpenAttachment(att.fileUrl, att.fileName, att.fileType)
+                                  }}
+                                  title={`Buka ${att.fileName}`}
+                                  className="flex items-center gap-1.5 min-w-0 flex-1 group/item">
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${
+                                      isPdf
+                                        ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                                        : isImg
+                                          ? 'bg-sky-100 text-sky-800 border border-sky-200'
+                                          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                    }`}>
+                                    {isPdf ? 'PDF' : isImg ? 'FOTO' : 'DOK'}
+                                  </span>
                                   <p
-                                    className="font-medium text-ink truncate group-hover/item:text-brand transition-colors text-xs"
+                                    className="font-medium text-ink truncate group-hover/item:text-brand transition-colors text-[11px]"
                                     title={att.fileName}>
                                     {att.fileName}
                                   </p>
-                                  <div className="flex items-center gap-1 text-[10px] text-ink-muted font-normal flex-wrap">
-                                    <span className="font-semibold text-ink-secondary">
-                                      v{att.version || 1}
-                                    </span>
-                                    {formattedSize && (
-                                      <>
-                                        <span>•</span>
-                                        <span>{formattedSize}</span>
-                                      </>
-                                    )}
-                                    {att.metadata?.facilityType && (
-                                      <>
-                                        <span>•</span>
-                                        <span className="text-emerald-700 dark:text-emerald-400 font-medium truncate max-w-[140px]">
-                                          {att.metadata.facilityType}
-                                        </span>
-                                      </>
-                                    )}
-                                    {att.metadata?.systemName && (
-                                      <>
-                                        <span>•</span>
-                                        <span className="text-sky-700 dark:text-sky-400 font-medium truncate max-w-[140px]">
-                                          {att.metadata.systemName}
-                                        </span>
-                                      </>
-                                    )}
-                                    {att.versions && att.versions.length > 0 && (
-                                      <>
-                                        <span>•</span>
-                                        <span className="text-brand font-medium">
-                                          +{att.versions.length} versi
-                                        </span>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              </a>
+                                </a>
 
-                              <div className="relative shrink-0 flex items-center gap-0.5" data-attachment-dropdown>
-                                {/* Tombol Salin Tautan Satuan Berkas */}
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    handleCopyFileLink(att)
-                                  }}
-                                  title={`Salin tautan berkas "${att.fileName}"`}
-                                  className={`p-1 rounded-md transition-colors cursor-pointer border ${
-                                    copiedFileId === att.id
-                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                                      : 'text-ink-muted hover:text-brand hover:bg-surface-elevated border-transparent hover:border-stroke/50'
-                                  }`}>
-                                  {copiedFileId === att.id ? (
-                                    <Check className="w-3.5 h-3.5 text-emerald-600 animate-in zoom-in-75 duration-150" />
-                                  ) : (
-                                    <Copy className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
+                                <div className="relative shrink-0 flex items-center" data-attachment-dropdown>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setOpenDropdownAttId(
+                                        openDropdownAttId === att.id ? null : att.id
+                                      )
+                                    }
+                                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                                      openDropdownAttId === att.id
+                                        ? 'bg-surface-elevated text-ink'
+                                        : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
+                                    }`}
+                                    title="Pilihan Berkas">
+                                    <MoreVertical className="w-3.5 h-3.5" />
+                                  </button>
 
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setOpenDropdownAttId(
-                                      openDropdownAttId === att.id ? null : att.id
-                                    )
-                                  }
-                                  className={`p-1 rounded-md transition-colors cursor-pointer border ${
-                                    openDropdownAttId === att.id
-                                      ? 'bg-surface-elevated text-ink border-stroke shadow-xs'
-                                      : 'text-ink-muted hover:text-ink hover:bg-surface-elevated border-transparent hover:border-stroke/50'
-                                  }`}
-                                  title="Pilihan Berkas">
-                                  <MoreVertical className="w-3.5 h-3.5" />
-                                </button>
-
-                                {/* Dropdown Menu */}
-                                {openDropdownAttId === att.id && (
-                                  <div className="absolute right-0 top-full mt-1 w-44 z-30 bg-surface rounded-xl border border-stroke/70 shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-150">
-                                    <div className="px-3 py-1 border-b border-stroke/40 text-[10px] text-ink-muted flex items-center justify-between">
-                                      <span>Versi Aktif</span>
-                                      <span className="font-semibold text-ink">
-                                        v{att.version || 1}
+                                  {/* Dropdown Menu */}
+                                  {openDropdownAttId === att.id && (
+                                    <div className="absolute right-0 top-full mt-1 w-44 z-30 bg-surface rounded-xl border border-stroke/70 shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-150">
+                                      <div className="px-3 py-1 border-b border-stroke/40 text-[10px] text-ink-muted flex items-center justify-between">
+                                        <span>Versi Aktif</span>
+                                        <span className="font-semibold text-ink">
+                                          v{att.version || 1}
                                       </span>
                                     </div>
 
@@ -2417,6 +2363,45 @@ export function MasterEvidenceWorkspace({
                                       </button>
                                     </div>
                                   </div>
+                                )}
+                              </div>
+                              </div>
+
+                              {/* Lightweight Thumbnail Preview */}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOpenAttachment(att.fileUrl, att.fileName, att.fileType)
+                                }
+                                className="w-full text-left cursor-pointer focus:outline-none">
+                                <MediaThumbnail
+                                  assetId={att.id || `${slot.slotKey}_${attIdx}`}
+                                  fileUrl={formatFileUrl(att.fileUrl)}
+                                  fileName={att.fileName}
+                                  fileType={isPdf ? 'PDF' : isImg ? 'IMAGE' : 'DOCUMENT'}
+                                  sourceType="EVIDENCE_MASTER"
+                                />
+                              </button>
+
+                              {/* Compact Footer: Version, Size, Metadata */}
+                              <div className="flex items-center justify-between gap-1 text-[10px] text-ink-muted px-0.5">
+                                <div className="flex items-center gap-1 min-w-0 truncate">
+                                  <span className="font-semibold text-ink-secondary shrink-0">
+                                    v{att.version || 1}
+                                  </span>
+                                  {att.versions && att.versions.length > 0 && (
+                                    <span className="text-brand font-medium shrink-0">
+                                      (+{att.versions.length})
+                                    </span>
+                                  )}
+                                  {(att.metadata?.facilityType || att.metadata?.systemName) && (
+                                    <span className="text-emerald-700 dark:text-emerald-400 font-medium truncate">
+                                      • {att.metadata.facilityType || att.metadata.systemName}
+                                    </span>
+                                  )}
+                                </div>
+                                {formattedSize && (
+                                  <span className="font-mono shrink-0">{formattedSize}</span>
                                 )}
                               </div>
                             </div>
