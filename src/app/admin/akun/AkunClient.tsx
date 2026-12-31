@@ -558,28 +558,31 @@ export default function AkunClient({
         }
       />
 
-      {/* Reusable Underline Tabs (Margin atas dinetralkan/dihapus) */}
-      <UnderlineTabs<AccountTabFilter>
-        className="-mt-4 sm:-mt-4"
-        items={accountTabItems}
-        activeId={activeAccountTab}
-        onChange={(val) => {
-          setActiveAccountTab(val)
-          setVisibleCount(PAGE_SIZE)
-        }}
-      />
-
       {/* Full Width Account List via Card + Toolbar Filter & Pencarian */}
       <Card padding="sm" className="space-y-3">
         {/* Toolbar Filter & Pencarian */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 flex-wrap">
+          <select
+            value={activeAccountTab}
+            onChange={(e) => {
+              setActiveAccountTab(e.target.value as AccountTabFilter)
+              setVisibleCount(PAGE_SIZE)
+            }}
+            className="px-3.5 py-2 rounded-xl bg-surface-subtle border border-stroke/60 text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 cursor-pointer sm:max-w-[220px] truncate">
+            {accountTabItems.map((tab) => (
+              <option key={tab.id} value={tab.id}>
+                {tab.label} ({tab.count ?? 0})
+              </option>
+            ))}
+          </select>
+
           <select
             value={unitFilter}
             onChange={(e) => {
               setUnitFilter(e.target.value)
               setVisibleCount(PAGE_SIZE)
             }}
-            className="px-3.5 py-2 rounded-xl bg-surface-subtle border border-stroke/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 cursor-pointer max-w-[200px] truncate">
+            className="px-3.5 py-2 rounded-xl bg-surface-subtle border border-stroke/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 cursor-pointer sm:max-w-[200px] truncate">
             <option value="ALL">Semua Unit Lokus</option>
             <option value="NONE">Tanpa Lokus (Belum Bind)</option>
             {allUnits.map((u) => (
@@ -609,10 +612,12 @@ export default function AkunClient({
           <span>
             {activeAccountTab === 'SUPER_ADMIN'
               ? 'Menampilkan akun administrator sistem dengan hak akses global ke seluruh lokus pelayanan.'
-              : activeAccountTab === 'OPD'
-                ? 'Menampilkan akun penanggung jawab OPD / unit kerja pengisi lembar evaluasi mandiri.'
-                : activeAccountTab === 'UNBOUND'
-                  ? 'Menampilkan akun OPD yang belum memiliki tautan unit lokus pelayanan.'
+              : activeAccountTab === 'EVALUATOR'
+                ? 'Menampilkan akun Evaluator yang menilai lokus sesuai jatah penugasan per tahun.'
+                : activeAccountTab === 'OPD'
+                  ? 'Menampilkan akun penanggung jawab OPD / unit kerja pengisi lembar evaluasi mandiri.'
+                  : activeAccountTab === 'UNBOUND'
+                    ? 'Menampilkan akun OPD yang belum memiliki tautan unit lokus pelayanan.'
                   : 'Daftar seluruh akun pengguna yang terdaftar pada sistem PEKPPP Kutai Barat.'}
           </span>
           <span className="font-semibold text-ink shrink-0 ml-auto">
