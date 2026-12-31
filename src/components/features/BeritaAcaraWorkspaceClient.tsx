@@ -87,6 +87,11 @@ export interface BeritaAcaraWorkspaceClientProps {
     F02?: string | null
     F03?: string | null
   }
+  operatorMetadata?: {
+    evaluator?: { fullName?: string; email?: string; updatedAt?: string } | null
+    opdOperator?: { fullName?: string; email?: string; updatedAt?: string } | null
+    assignedEvaluators?: Array<{ fullName: string; email: string }>
+  } | null
   initialBap: {
     groupUuid: string | null
     bapName: string
@@ -132,9 +137,11 @@ export function BeritaAcaraWorkspaceClient({
   aspectSummaryRows,
   indicatorRows,
   boundFormsSummary,
+  operatorMetadata,
   initialBap
 }: BeritaAcaraWorkspaceClientProps) {
   const isSuperAdmin = userRole === 'SUPER_ADMIN'
+  const [showOperatorMetadataInBap, setShowOperatorMetadataInBap] = useState(false)
 
   // Tab Mode: default ke Dokumen BAP agar rapi dan tenang
   const [activeTab, setActiveTab] = useState<'preview' | 'sections' | 'signers' | 'file'>('preview')
@@ -497,6 +504,16 @@ export function BeritaAcaraWorkspaceClient({
                 <span>PDF MenPAN-RB</span>
               </a>
             )}
+
+            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-subtle border border-stroke/60 text-xs font-medium text-ink-secondary cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showOperatorMetadataInBap}
+                onChange={(e) => setShowOperatorMetadataInBap(e.target.checked)}
+                className="rounded border-stroke text-brand focus:ring-brand/30 cursor-pointer"
+              />
+              <span>Tampilkan Data Operator di BAP</span>
+            </label>
 
             <Button
               type="button"
@@ -1314,6 +1331,43 @@ export function BeritaAcaraWorkspaceClient({
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {/* METADATA OPERATOR & EVALUATOR (OPSIONAL — DEFAULT TIDAK DITAMPILKAN) */}
+          {showOperatorMetadataInBap && operatorMetadata && (
+            <div className="mt-6 p-3.5 rounded-lg border border-neutral-300 bg-neutral-50/70 text-[11px] text-neutral-800 space-y-1.5 break-inside-avoid">
+              <p className="font-bold uppercase tracking-wider text-[10px] text-neutral-600">
+                Metadata Operator &amp; Evaluator Sistem
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <span className="text-neutral-500">Evaluator Penugasan ({year}): </span>
+                  <strong className="font-semibold">
+                    {operatorMetadata.assignedEvaluators && operatorMetadata.assignedEvaluators.length > 0
+                      ? operatorMetadata.assignedEvaluators
+                          .map((e) => `${e.fullName} (${e.email})`)
+                          .join(', ')
+                      : '-'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Terakhir Dinilai Oleh: </span>
+                  <strong className="font-semibold">
+                    {operatorMetadata.evaluator?.fullName
+                      ? `${operatorMetadata.evaluator.fullName} (${operatorMetadata.evaluator.email || '-'})`
+                      : '-'}
+                  </strong>
+                </div>
+                {operatorMetadata.opdOperator?.fullName && (
+                  <div className="sm:col-span-2">
+                    <span className="text-neutral-500">Operator OPD Terakhir: </span>
+                    <strong className="font-semibold">
+                      {operatorMetadata.opdOperator.fullName} ({operatorMetadata.opdOperator.email || '-'})
+                    </strong>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 

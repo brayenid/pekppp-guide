@@ -48,6 +48,8 @@ export default function LoginPage() {
         toast.success(`Selamat datang, ${res.user?.fullName}!`)
         if (res.user?.role === 'OPD') {
           router.push('/opd')
+        } else if (res.user?.role === 'EVALUATOR') {
+          router.push('/evaluator')
         } else {
           router.push('/admin')
         }

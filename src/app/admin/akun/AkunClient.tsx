@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { createProfileAction, bindUnitToProfileAction, unbindUnitFromProfileAction, updateProfileAction, deleteProfileAction, importProfilesAction } from '../../../actions/account-actions'
+import { createProfileAction, bindUnitToProfileAction, unbindUnitFromProfileAction, updateProfileAction, deleteProfileAction, importProfilesAction, assignEvaluatorUnitAction, unassignEvaluatorUnitAction } from '../../../actions/account-actions'
 import { UserCog, Plus, Building2, X, Pencil, Trash2, FileSpreadsheet, Search, Users, ShieldCheck, AlertCircle, Eye, EyeOff, Phone, ChevronDown, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { FormModal } from '../../../components/ui/FormModal'
@@ -18,9 +18,15 @@ export interface ProfileItem {
   email: string
   fullName: string
   phone?: string | null
-  role: 'SUPER_ADMIN' | 'OPD'
+  role: 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD'
   userUnits: Array<{
     unitId: string
+    unit: { id: string; name: string }
+  }>
+  evaluatorAssignments?: Array<{
+    id: string
+    unitId: string
+    year: number
     unit: { id: string; name: string }
   }>
 }
@@ -32,10 +38,14 @@ export interface UnitSimple {
 
 export default function AkunClient({
   initialProfiles,
-  allUnits
+  allUnits,
+  availableYears = [new Date().getFullYear()],
+  defaultYear = new Date().getFullYear()
 }: {
   initialProfiles: ProfileItem[]
   allUnits: UnitSimple[]
+  availableYears?: number[]
+  defaultYear?: number
 }) {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [fullName, setFullName] = useState('')
@@ -43,12 +53,14 @@ export default function AkunClient({
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [phone, setPhone] = useState('')
-  const [role, setRole] = useState<'SUPER_ADMIN' | 'OPD'>('OPD')
+  const [role, setRole] = useState<'SUPER_ADMIN' | 'EVALUATOR' | 'OPD'>('OPD')
   const [loading, setLoading] = useState(false)
+  const [assignYear, setAssignYear] = useState<number>(defaultYear)
+  const [assigningUnit, setAssigningUnit] = useState(false)
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('')
-  type AccountTabFilter = 'ALL' | 'OPD' | 'SUPER_ADMIN' | 'UNBOUND'
+  type AccountTabFilter = 'ALL' | 'OPD' | 'EVALUATOR' | 'SUPER_ADMIN' | 'UNBOUND'
   const [activeAccountTab, setActiveAccountTab] = useState<AccountTabFilter>('ALL')
   const [unitFilter, setUnitFilter] = useState('ALL')
 
@@ -77,7 +89,7 @@ export default function AkunClient({
   const [editPassword, setEditPassword] = useState('')
   const [showEditPassword, setShowEditPassword] = useState(false)
   const [editPhone, setEditPhone] = useState('')
-  const [editRole, setEditRole] = useState<'SUPER_ADMIN' | 'OPD'>('OPD')
+  const [editRole, setEditRole] = useState<'SUPER_ADMIN' | 'EVALUATOR' | 'OPD'>('OPD')
 
   // Delete states
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
@@ -342,6 +354,10 @@ export default function AkunClient({
     () => initialProfiles.filter((p) => p.role === 'OPD').length,
     [initialProfiles]
   )
+  const evaluatorCount = useMemo(
+    () => initialProfiles.filter((p) => p.role === 'EVALUATOR').length,
+    [initialProfiles]
+  )
   const adminCount = useMemo(
     () => initialProfiles.filter((p) => p.role === 'SUPER_ADMIN').length,
     [initialProfiles]
@@ -364,6 +380,12 @@ export default function AkunClient({
         badge: <Building2 className="w-3.5 h-3.5" />,
         label: 'Perangkat Daerah',
         count: opdCount
+      },
+      {
+        id: 'EVALUATOR',
+        badge: <UserCog className="w-3.5 h-3.5" />,
+        label: 'Evaluator',
+        count: evaluatorCount
       },
       {
         id: 'SUPER_ADMIN',
@@ -393,6 +415,7 @@ export default function AkunClient({
 
       let matchesTab = true
       if (activeAccountTab === 'OPD') matchesTab = p.role === 'OPD'
+      else if (activeAccountTab === 'EVALUATOR') matchesTab = p.role === 'EVALUATOR'
       else if (activeAccountTab === 'SUPER_ADMIN') matchesTab = p.role === 'SUPER_ADMIN'
       else if (activeAccountTab === 'UNBOUND') matchesTab = p.role === 'OPD' && p.userUnits.length === 0
 
@@ -545,6 +568,10 @@ export default function AkunClient({
                         <span className="inline-flex items-center rounded-full text-[10px] font-semibold px-2 py-0.5 bg-brand-light text-brand border border-brand/30">
                           Super Admin
                         </span>
+                      ) : profile.role === 'EVALUATOR' ? (
+                        <span className="inline-flex items-center rounded-full text-[10px] font-semibold px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800">
+                          Evaluator
+                        </span>
                       ) : (
                         <Badge variant="neutral" size="sm">
                           Perangkat Daerah
@@ -571,6 +598,16 @@ export default function AkunClient({
                       <span className="text-ink-muted/40">•</span>
                       {profile.role === 'SUPER_ADMIN' ? (
                         <span className="italic">Akses global semua lokus</span>
+                      ) : profile.role === 'EVALUATOR' ? (
+                        <button
+                          type="button"
+                          onClick={() => handleEditClick(profile)}
+                          className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                          <Building2 className="w-3 h-3" />
+                          <span>
+                            {(profile.evaluatorAssignments || []).filter((a) => a.year === defaultYear).length} Jatah Lokus ({defaultYear})
+                          </span>
+                        </button>
                       ) : (
                         <button
                           type="button"
@@ -741,9 +778,10 @@ export default function AkunClient({
             <label className="block text-xs font-medium text-ink-secondary">Role</label>
             <select
               value={role}
-              onChange={(e) => setRole(e.target.value as 'SUPER_ADMIN' | 'OPD')}
+              onChange={(e) => setRole(e.target.value as 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD')}
               className="w-full px-3.5 py-2 rounded-xl border border-stroke/70 bg-surface text-xs text-ink focus:outline-none focus:border-brand shadow-2xs cursor-pointer">
               <option value="OPD">OPD</option>
+              <option value="EVALUATOR">Evaluator</option>
               <option value="SUPER_ADMIN">Super Admin</option>
             </select>
           </div>
@@ -897,27 +935,150 @@ export default function AkunClient({
             <label className="block text-xs font-medium text-ink-secondary">Role</label>
             <select
               value={editRole}
-              onChange={(e) => setEditRole(e.target.value as 'SUPER_ADMIN' | 'OPD')}
+              onChange={(e) => setEditRole(e.target.value as 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD')}
               className="w-full px-3.5 py-2 rounded-xl border border-stroke/70 bg-surface text-xs text-ink focus:outline-none focus:border-brand shadow-2xs cursor-pointer">
               <option value="OPD">OPD</option>
+              <option value="EVALUATOR">Evaluator</option>
               <option value="SUPER_ADMIN">Super Admin</option>
             </select>
           </div>
 
           {/* Pengelolaan Lokus Pelayanan */}
           <div className="space-y-2 pt-2 border-t border-stroke/40">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <label className="block text-xs font-medium text-ink-secondary">
-                Lokus Pelayanan Ditautkan
+                {editRole === 'EVALUATOR'
+                  ? 'Jatah Lokus Penilaian Evaluator (Per Tahun)'
+                  : 'Lokus Pelayanan Ditautkan'}
               </label>
               {editRole === 'SUPER_ADMIN' && (
                 <span className="text-[10px] text-ink-muted italic">Akses Global</span>
+              )}
+              {editRole === 'EVALUATOR' && (
+                <select
+                  value={assignYear}
+                  onChange={(e) => setAssignYear(Number(e.target.value))}
+                  className="px-2.5 py-1 rounded-lg border border-stroke/70 bg-surface text-[11px] font-semibold text-ink cursor-pointer">
+                  {availableYears.map((y) => (
+                    <option key={y} value={y}>
+                      Tahun {y}
+                    </option>
+                  ))}
+                </select>
               )}
             </div>
 
             {editRole === 'SUPER_ADMIN' ? (
               <div className="p-2.5 rounded-xl bg-surface-subtle border border-stroke/50 text-[11px] text-ink-muted">
                 Akun berstatus <strong className="text-brand">Super Admin</strong> memiliki hak akses otomatis ke seluruh lokus pelayanan tanpa perlu ditautkan secara manual.
+              </div>
+            ) : editRole === 'EVALUATOR' ? (
+              <div className="space-y-2.5">
+                {(() => {
+                  const yearAssignments = (editingProfile?.evaluatorAssignments || []).filter(
+                    (a) => a.year === assignYear
+                  )
+                  return (
+                    <>
+                      {yearAssignments.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {yearAssignments.map((asgn) => (
+                            <span
+                              key={`${asgn.unitId}_${asgn.year}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 text-xs border border-indigo-200/80 dark:border-indigo-800/70">
+                              <Building2 className="w-3 h-3 text-indigo-500 shrink-0" />
+                              <span className="max-w-[200px] truncate">{asgn.unit.name}</span>
+                              <button
+                                type="button"
+                                disabled={assigningUnit}
+                                onClick={async () => {
+                                  if (!editingProfile) return
+                                  setAssigningUnit(true)
+                                  try {
+                                    const res = await unassignEvaluatorUnitAction(
+                                      editingProfile.id,
+                                      asgn.unitId,
+                                      assignYear
+                                    )
+                                    if (res.success) {
+                                      toast.success(`Penugasan "${asgn.unit.name}" (${assignYear}) dicabut.`)
+                                      setEditingProfile({
+                                        ...editingProfile,
+                                        evaluatorAssignments: (
+                                          editingProfile.evaluatorAssignments || []
+                                        ).filter(
+                                          (a) => !(a.unitId === asgn.unitId && a.year === assignYear)
+                                        )
+                                      })
+                                    }
+                                  } finally {
+                                    setAssigningUnit(false)
+                                  }
+                                }}
+                                className="text-indigo-400 hover:text-rose-600 rounded p-0.5 transition-colors cursor-pointer"
+                                title="Cabut penugasan lokus">
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-ink-muted italic">
+                          Belum ada jatah lokus untuk evaluator ini pada tahun {assignYear}.
+                        </p>
+                      )}
+
+                      {editingProfile && (
+                        <select
+                          disabled={assigningUnit}
+                          onChange={async (e) => {
+                            const selectedUnit = allUnits.find((u) => u.id === e.target.value)
+                            e.target.value = ''
+                            if (!selectedUnit) return
+                            setAssigningUnit(true)
+                            try {
+                              const res = await assignEvaluatorUnitAction(
+                                editingProfile.id,
+                                selectedUnit.id,
+                                assignYear
+                              )
+                              if (res.success) {
+                                toast.success(
+                                  `"${selectedUnit.name}" ditugaskan ke ${editingProfile.fullName} untuk tahun ${assignYear}.`
+                                )
+                                setEditingProfile({
+                                  ...editingProfile,
+                                  evaluatorAssignments: [
+                                    ...(editingProfile.evaluatorAssignments || []),
+                                    {
+                                      id: `tmp_${Date.now()}`,
+                                      unitId: selectedUnit.id,
+                                      year: assignYear,
+                                      unit: selectedUnit
+                                    }
+                                  ]
+                                })
+                              } else {
+                                toast.error(res.error || 'Gagal menugaskan lokus.')
+                              }
+                            } finally {
+                              setAssigningUnit(false)
+                            }
+                          }}
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-dashed border-indigo-300 dark:border-indigo-700 text-ink-secondary hover:text-ink focus:outline-none focus:border-brand bg-surface cursor-pointer shadow-2xs">
+                          <option value="">+ Tambah Jatah Lokus Tahun {assignYear}...</option>
+                          {allUnits
+                            .filter((u) => !yearAssignments.some((a) => a.unitId === u.id))
+                            .map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name}
+                              </option>
+                            ))}
+                        </select>
+                      )}
+                    </>
+                  )
+                })()}
               </div>
             ) : (
               <div className="space-y-2.5">

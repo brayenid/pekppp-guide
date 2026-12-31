@@ -44,7 +44,7 @@ export default async function EvaluasiUnitPage({
   const resolvedSearchParams = await searchParams
   const queryYear = resolvedSearchParams?.tahun ? parseInt(resolvedSearchParams.tahun, 10) : undefined
 
-  const access = await canAccessUnitEvaluation(unitId)
+  const access = await canAccessUnitEvaluation(unitId, queryYear)
 
   if (!access.allowed) {
     if (access.reason === 'NOT_LOGGED_IN') redirect(`/login?redirect=/evaluasi/${unitId}`)
@@ -102,11 +102,12 @@ export default async function EvaluasiUnitPage({
   }))
   const calculation = calculatePekpppScore(calculationInputs)
 
-  const isSuperAdmin = access.user?.role === 'SUPER_ADMIN'
+  const isEvaluatorOrAdmin = access.user?.role === 'SUPER_ADMIN' || access.user?.role === 'EVALUATOR'
+  const effectiveWorkspaceRole = isEvaluatorOrAdmin ? 'SUPER_ADMIN' : 'OPD'
 
-  // Pastikan field AI hanya dikirimkan ke Evaluator (SUPER_ADMIN)
+  // Pastikan field AI hanya dikirimkan ke Evaluator / SUPER_ADMIN
   const sanitizedScores = evaluation.scores.map((s: any) => {
-    if (isSuperAdmin) return s
+    if (isEvaluatorOrAdmin) return s
     // OPD / Lokus: Hapus seluruh informasi & rekomendasi AI
     const { aiSuggestedScore, aiConfidence, aiConfidenceReason, aiCriticalAudit, aiWeaknessNotes, aiVerificationTips, ...rest } = s
     return rest
@@ -119,8 +120,18 @@ export default async function EvaluasiUnitPage({
         showBackOnFirst
         items={[
           {
-            label: access.user?.role === 'OPD' ? 'Dashboard OPD' : `Tahun Penilaian ${evaluation.year}`,
-            href: access.user?.role === 'OPD' ? `/opd?tahun=${evaluation.year}&unitId=${unitId}` : `/admin/periode/${evaluation.year}`
+            label:
+              access.user?.role === 'OPD'
+                ? 'Dashboard OPD'
+                : access.user?.role === 'EVALUATOR'
+                  ? `Dashboard Evaluator (${evaluation.year})`
+                  : `Tahun Penilaian ${evaluation.year}`,
+            href:
+              access.user?.role === 'OPD'
+                ? `/opd?tahun=${evaluation.year}&unitId=${unitId}`
+                : access.user?.role === 'EVALUATOR'
+                  ? `/evaluator?tahun=${evaluation.year}`
+                  : `/admin/periode/${evaluation.year}`
           },
           { label: evaluation.unit.name }
         ]}
@@ -129,7 +140,7 @@ export default async function EvaluasiUnitPage({
       {/* Instant Client-Side Tab Switcher Wrapper */}
       <EvaluationTabWrapper
         f03Count={evaluation.f03Count}
-        userRole={access.user?.role || 'OPD'}
+        userRole={effectiveWorkspaceRole}
         incompleteAspectsCount={incompleteAspectsCount}
         evaluationId={evaluation.id}
         unitId={unitId}
@@ -142,17 +153,17 @@ export default async function EvaluasiUnitPage({
             unitId={unitId}
             unitName={evaluation.unit.name}
             calculation={calculation}
-            userRole={access.user?.role || 'OPD'}
+            userRole={effectiveWorkspaceRole}
             userId={access.user!.id}
             aspectNotes={evaluation.aspectNotes as any}
-            aiEvaluatorNotes={isSuperAdmin ? (evaluation.aiEvaluatorNotes as any) : null}
+            aiEvaluatorNotes={isEvaluatorOrAdmin ? (evaluation.aiEvaluatorNotes as any) : null}
             isF01Editable={isF01Editable}
             isEvidenceEditable={isEvidenceEditable}
             slotRules={slotRules}
           />
         }
         f03Content={
-          access.user?.role === 'SUPER_ADMIN' ? (
+          isEvaluatorOrAdmin ? (
             <F03EvaluatorClient
               unitId={unitId}
               unitName={evaluation.unit.name}

@@ -44,7 +44,7 @@ export default async function EvaluasiBeritaAcaraPage({
     ? parseInt(resolvedSearchParams.tahun, 10)
     : undefined
 
-  const access = await canAccessUnitEvaluation(unitId)
+  const access = await canAccessUnitEvaluation(unitId, queryYear)
   if (!access.allowed) {
     if (access.reason === 'NOT_LOGGED_IN') {
       redirect(`/login?redirect=/evaluasi/${unitId}/berita-acara${queryYear ? `?tahun=${queryYear}` : ''}`)
@@ -92,7 +92,27 @@ export default async function EvaluasiBeritaAcaraPage({
     notFound()
   }
 
-  const userRole = access.user?.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'OPD'
+  const isEvaluatorOrAdmin =
+    access.user?.role === 'SUPER_ADMIN' || access.user?.role === 'EVALUATOR'
+  const userRole = isEvaluatorOrAdmin ? 'SUPER_ADMIN' : 'OPD'
+
+  const assignedEvaluatorsRaw = await db.evaluatorAssignment.findMany({
+    where: { unitId, year: evaluation.year },
+    include: { user: { select: { id: true, fullName: true, email: true } } },
+    orderBy: { createdAt: 'asc' }
+  })
+  const rawOperatorMeta =
+    evaluation.operatorMetadata && typeof evaluation.operatorMetadata === 'object'
+      ? (evaluation.operatorMetadata as Record<string, any>)
+      : {}
+  const operatorMetadata = {
+    evaluator: rawOperatorMeta.evaluator || null,
+    opdOperator: rawOperatorMeta.opdOperator || null,
+    assignedEvaluators: assignedEvaluatorsRaw.map((a) => ({
+      fullName: a.user.fullName,
+      email: a.user.email
+    }))
+  }
 
   // Hitung skor F-02, F-03, dan IPP Akhir
   const calculationInputs = evaluation.scores.map((s: any) => ({
@@ -249,8 +269,18 @@ export default async function EvaluasiBeritaAcaraPage({
         showBackOnFirst
         items={[
           {
-            label: userRole === 'OPD' ? 'Dashboard OPD' : `Tahun Penilaian ${evaluation.year}`,
-            href: userRole === 'OPD' ? '/opd' : `/admin/periode/${evaluation.year}`
+            label:
+              access.user?.role === 'OPD'
+                ? 'Dashboard OPD'
+                : access.user?.role === 'EVALUATOR'
+                  ? `Dashboard Evaluator (${evaluation.year})`
+                  : `Tahun Penilaian ${evaluation.year}`,
+            href:
+              access.user?.role === 'OPD'
+                ? '/opd'
+                : access.user?.role === 'EVALUATOR'
+                  ? `/evaluator?tahun=${evaluation.year}`
+                  : `/admin/periode/${evaluation.year}`
           },
           {
             label: evaluation.unit.name,
@@ -282,6 +312,7 @@ export default async function EvaluasiBeritaAcaraPage({
         aspectSummaryRows={aspectSummaryRows}
         indicatorRows={indicatorRows}
         boundFormsSummary={boundFormsSummary}
+        operatorMetadata={operatorMetadata}
         initialBap={{
           groupUuid: bapWorkspace.groupUuid || null,
           bapName: bapWorkspace.bapName || evaluation.unit.name,

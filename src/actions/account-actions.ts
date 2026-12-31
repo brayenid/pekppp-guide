@@ -9,7 +9,13 @@ import { ActivityLogService } from '../services/activity-log-service'
 export async function listProfilesAction() {
   await requireSuperAdmin()
   return db.profile.findMany({
-    include: { userUnits: { include: { unit: true } } },
+    include: {
+      userUnits: { include: { unit: true } },
+      evaluatorAssignments: {
+        include: { unit: true },
+        orderBy: [{ year: 'desc' }, { createdAt: 'asc' }]
+      }
+    },
     orderBy: { createdAt: 'desc' }
   })
 }
@@ -19,7 +25,7 @@ export async function createProfileAction(data: {
   password: string
   fullName: string
   phone?: string | null
-  role: 'SUPER_ADMIN' | 'OPD'
+  role: 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD'
 }) {
   await requireSuperAdmin()
 
@@ -75,7 +81,7 @@ export async function updateProfileAction(
     password?: string
     fullName: string
     phone?: string | null
-    role: 'SUPER_ADMIN' | 'OPD'
+    role: 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD'
   }
 ) {
   await requireSuperAdmin()
@@ -229,4 +235,66 @@ export async function importProfilesAction(
 
   revalidatePath('/admin/akun')
   return { success: true, createdCount, updatedCount, skippedCount }
+}
+
+export async function assignEvaluatorUnitAction(userId: string, unitId: string, year: number) {
+  const admin = await requireSuperAdmin()
+  const existing = await db.evaluatorAssignment.findUnique({
+    where: { userId_unitId_year: { userId, unitId, year } }
+  })
+  if (existing) {
+    return { success: false, error: `Lokus ini sudah ditugaskan ke evaluator tersebut pada tahun ${year}.` }
+  }
+
+  const [profile, unit] = await Promise.all([
+    db.profile.findUnique({ where: { id: userId }, select: { fullName: true, email: true } }),
+    db.unit.findUnique({ where: { id: unitId }, select: { name: true } })
+  ])
+
+  await db.evaluatorAssignment.create({
+    data: {
+      userId,
+      unitId,
+      year,
+      assignedById: admin.id
+    }
+  })
+
+  await ActivityLogService.log({
+    category: 'USER_MGMT',
+    action: 'EVALUATOR_ASSIGN',
+    description: `Admin menugaskan lokus "${unit?.name || unitId}" kepada Evaluator "${profile?.fullName || userId}" untuk tahun ${year}.`,
+    unitId,
+    unitName: unit?.name,
+    metadata: { evaluatorId: userId, evaluatorEmail: profile?.email, year }
+  })
+
+  revalidatePath('/admin/akun')
+  revalidatePath('/evaluator')
+  return { success: true }
+}
+
+export async function unassignEvaluatorUnitAction(userId: string, unitId: string, year: number) {
+  await requireSuperAdmin()
+  const [profile, unit] = await Promise.all([
+    db.profile.findUnique({ where: { id: userId }, select: { fullName: true, email: true } }),
+    db.unit.findUnique({ where: { id: unitId }, select: { name: true } })
+  ])
+
+  await db.evaluatorAssignment.deleteMany({
+    where: { userId, unitId, year }
+  })
+
+  await ActivityLogService.log({
+    category: 'USER_MGMT',
+    action: 'EVALUATOR_UNASSIGN',
+    description: `Admin mencabut penugasan lokus "${unit?.name || unitId}" dari Evaluator "${profile?.fullName || userId}" untuk tahun ${year}.`,
+    unitId,
+    unitName: unit?.name,
+    metadata: { evaluatorId: userId, evaluatorEmail: profile?.email, year }
+  })
+
+  revalidatePath('/admin/akun')
+  revalidatePath('/evaluator')
+  return { success: true }
 }

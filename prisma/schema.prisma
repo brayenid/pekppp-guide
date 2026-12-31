@@ -10,6 +10,7 @@ generator client {
 
 enum Role {
   SUPER_ADMIN
+  EVALUATOR
   OPD
 }
 
@@ -98,8 +99,9 @@ model Unit {
   categoryId     String?
   category       Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   isActive       Boolean           @default(true)
-  userUnits      UserUnit[]
-  evaluations    Evaluation[]
+  userUnits            UserUnit[]
+  evaluatorAssignments EvaluatorAssignment[]
+  evaluations          Evaluation[]
   evidenceMasters UnitEvidenceMaster[]
   tickets        Ticket[]
   createdAt      DateTime          @default(now())
@@ -114,8 +116,9 @@ model Profile {
   fullName       String
   phone          String?            // Nomor WhatsApp aktif untuk notifikasi penilaian
   role           Role               @default(OPD)
-  userUnits      UserUnit[]
-  comments       IndicatorComment[]
+  userUnits            UserUnit[]
+  evaluatorAssignments EvaluatorAssignment[]
+  comments             IndicatorComment[]
   tickets        Ticket[]
   ticketMessages TicketMessage[]
   createdAt      DateTime           @default(now())
@@ -132,6 +135,22 @@ model UserUnit {
   createdAt DateTime @default(now())
 
   @@unique([userId, unitId])
+}
+
+// 4.1 Penugasan Jatah Lokus Evaluator per Tahun (Ditentukan Super Admin)
+model EvaluatorAssignment {
+  id           String   @id @default(uuid())
+  userId       String
+  user         Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unitId       String
+  unit         Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  year         Int
+  assignedById String?
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, unitId, year])
+  @@index([userId, year])
+  @@index([unitId, year])
 }
 
 // 5. Master Aspek Evaluasi (6 Aspek Utama)
@@ -188,6 +207,7 @@ model Evaluation {
   publicSurveyToken  String?     @unique // Token unik akses publik kuesioner
   aspectNotes    Json?           // Catatan evaluator per aspek: { [aspectCode]: string }
   aiEvaluatorNotes Json?         // Catatan rahasia AI khusus Evaluator: { [aspectCode]: { confidenceLevel, confidenceScore, summary, aspectGaps: string[], analyzedAt } }
+  operatorMetadata Json?         // Metadata operator OPD & evaluator (nama, email, waktu pembaruan) — opsional tampil di BAP
   finalIppScore  Float           @default(0) // 75% F-02 + 25% F-03
   isPublished    Boolean         @default(false) // Toggle publish per lokus
   publishedAt    DateTime?

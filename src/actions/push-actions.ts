@@ -18,7 +18,7 @@ export async function saveSubscriptionAction(input: SaveSubscriptionInput) {
   try {
     const user = await getCurrentUserAction()
 
-    let role: 'SUPER_ADMIN' | 'OPD' | null = null
+    let role: 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD' | null = null
     let unitId: string | null = null
 
     if (user) {

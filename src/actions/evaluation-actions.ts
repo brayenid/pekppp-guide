@@ -304,11 +304,49 @@ export async function getEvaluationDetailsAction(unitId: string, year?: number) 
 import { createNotificationHelper } from './notification-actions'
 import { getF01QuestionByNumber } from '../lib/f01-parser'
 
+import { getCurrentUserAction } from './auth-actions'
+
+async function recordEvaluationOperatorMetadata(
+  evaluationId: string,
+  slot: 'evaluator' | 'opdOperator'
+) {
+  try {
+    const user = await getCurrentUserAction()
+    if (!user) return
+    const existing = await db.evaluation.findUnique({
+      where: { id: evaluationId },
+      select: { operatorMetadata: true }
+    })
+    const prev =
+      existing?.operatorMetadata && typeof existing.operatorMetadata === 'object'
+        ? (existing.operatorMetadata as Record<string, any>)
+        : {}
+    await db.evaluation.update({
+      where: { id: evaluationId },
+      data: {
+        operatorMetadata: {
+          ...prev,
+          [slot]: {
+            id: user.id,
+            fullName: user.fullName,
+            email: user.email,
+            role: user.role,
+            updatedAt: new Date().toISOString()
+          }
+        } as any
+      }
+    })
+  } catch (err) {
+    console.error('Failed to record operatorMetadata:', err)
+  }
+}
+
 export async function saveScoresAction(
   evaluationId: string,
   scoresData: Array<{ indicatorId: string; score: number | null; notes?: string; proofUrl?: string }>
 ) {
   const result = await EvaluationService.saveEvaluationScores(evaluationId, scoresData)
+  await recordEvaluationOperatorMetadata(evaluationId, 'evaluator')
 
   try {
     const evalData = await db.evaluation.findUnique({

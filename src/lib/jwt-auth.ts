@@ -9,7 +9,7 @@ export interface UserSessionPayload {
   email: string
   fullName: string
   phone: string | null
-  role: 'SUPER_ADMIN' | 'OPD'
+  role: 'SUPER_ADMIN' | 'EVALUATOR' | 'OPD'
 }
 
 /**
@@ -63,7 +63,7 @@ export async function verifySessionToken(token: string): Promise<UserSessionPayl
       typeof payload.id !== 'string' ||
       typeof payload.email !== 'string' ||
       typeof payload.fullName !== 'string' ||
-      (payload.role !== 'SUPER_ADMIN' && payload.role !== 'OPD')
+      (payload.role !== 'SUPER_ADMIN' && payload.role !== 'EVALUATOR' && payload.role !== 'OPD')
     ) {
       return null
     }
