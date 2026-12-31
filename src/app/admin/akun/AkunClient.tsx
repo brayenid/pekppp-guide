@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { createProfileAction, bindUnitToProfileAction, unbindUnitFromProfileAction, updateProfileAction, deleteProfileAction, importProfilesAction, assignEvaluatorUnitAction, unassignEvaluatorUnitAction } from '../../../actions/account-actions'
+import { useRouter } from 'next/navigation'
+import { createProfileAction, bindUnitToProfileAction, unbindUnitFromProfileAction, updateProfileAction, deleteProfileAction, importProfilesAction, assignEvaluatorUnitAction, unassignEvaluatorUnitAction, syncEvaluatorAssignmentsBulkAction } from '../../../actions/account-actions'
 import { UserCog, Plus, Building2, X, Pencil, Trash2, FileSpreadsheet, Search, Users, ShieldCheck, AlertCircle, Eye, EyeOff, Phone, ChevronDown, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { FormModal } from '../../../components/ui/FormModal'
@@ -47,6 +48,7 @@ export default function AkunClient({
   availableYears?: number[]
   defaultYear?: number
 }) {
+  const router = useRouter()
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -57,6 +59,67 @@ export default function AkunClient({
   const [loading, setLoading] = useState(false)
   const [assignYear, setAssignYear] = useState<number>(defaultYear)
   const [assigningUnit, setAssigningUnit] = useState(false)
+
+  // Quick Bind Evaluator Modal states
+  const [isQuickBindOpen, setIsQuickBindOpen] = useState(false)
+  const [quickBindEvaluatorId, setQuickBindEvaluatorId] = useState('')
+  const [quickBindYear, setQuickBindYear] = useState<number>(defaultYear)
+  const [quickBindSelectedUnitIds, setQuickBindSelectedUnitIds] = useState<string[]>([])
+  const [quickBindSearch, setQuickBindSearch] = useState('')
+  const [quickBindOnlyUnassigned, setQuickBindOnlyUnassigned] = useState(false)
+  const [isSavingQuickBind, setIsSavingQuickBind] = useState(false)
+
+  const evaluatorProfiles = useMemo(
+    () => initialProfiles.filter((p) => p.role === 'EVALUATOR'),
+    [initialProfiles]
+  )
+
+  const loadQuickBindUnitsFor = (evaluatorId: string, year: number) => {
+    const target = evaluatorProfiles.find((p) => p.id === evaluatorId)
+    const ids = (target?.evaluatorAssignments || [])
+      .filter((a) => a.year === year)
+      .map((a) => a.unitId)
+    setQuickBindSelectedUnitIds(ids)
+  }
+
+  const openQuickBindModal = (evaluatorId?: string, year: number = defaultYear) => {
+    const targetId = evaluatorId || evaluatorProfiles[0]?.id || ''
+    if (!targetId) {
+      toast.warning('Belum ada akun dengan role Evaluator. Buat akun Evaluator terlebih dahulu.')
+      return
+    }
+    setQuickBindEvaluatorId(targetId)
+    setQuickBindYear(year)
+    setQuickBindSearch('')
+    setQuickBindOnlyUnassigned(false)
+    loadQuickBindUnitsFor(targetId, year)
+    setIsQuickBindOpen(true)
+  }
+
+  const handleSaveQuickBind = async () => {
+    if (!quickBindEvaluatorId) return
+    setIsSavingQuickBind(true)
+    try {
+      const res = await syncEvaluatorAssignmentsBulkAction(
+        quickBindEvaluatorId,
+        quickBindSelectedUnitIds,
+        quickBindYear
+      )
+      if (res.success) {
+        toast.success(
+          `Berhasil menyimpan ${quickBindSelectedUnitIds.length} jatah lokus untuk tahun ${quickBindYear}!`
+        )
+        setIsQuickBindOpen(false)
+        router.refresh()
+      } else {
+        toast.error('Gagal menyimpan penugasan evaluator.')
+      }
+    } catch {
+      toast.error('Terjadi kesalahan saat menyimpan penugasan.')
+    } finally {
+      setIsSavingQuickBind(false)
+    }
+  }
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('')
@@ -456,6 +519,12 @@ export default function AkunClient({
             variant: 'brand'
           },
           {
+            label: 'Binding Cepat Evaluator',
+            icon: <Building2 className="w-4 h-4" />,
+            onClick: () => openQuickBindModal(),
+            variant: 'secondary'
+          },
+          {
             label: 'Import Excel',
             icon: <FileSpreadsheet className="w-4 h-4" />,
             onClick: () => setIsImportOpen(true),
@@ -463,13 +532,20 @@ export default function AkunClient({
           }
         ]}
         actions={
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <Button
               type="button"
               variant="brand"
               onClick={() => setIsFormOpen(true)}
               leftIcon={<Plus className="w-4 h-4" />}>
               Tambah Akun Baru
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => openQuickBindModal()}
+              leftIcon={<Building2 className="w-4 h-4 text-indigo-600" />}>
+              Binding Cepat Evaluator
             </Button>
             <Button
               type="button"
@@ -601,11 +677,11 @@ export default function AkunClient({
                       ) : profile.role === 'EVALUATOR' ? (
                         <button
                           type="button"
-                          onClick={() => handleEditClick(profile)}
+                          onClick={() => openQuickBindModal(profile.id, defaultYear)}
                           className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                           <Building2 className="w-3 h-3" />
                           <span>
-                            {(profile.evaluatorAssignments || []).filter((a) => a.year === defaultYear).length} Jatah Lokus ({defaultYear})
+                            {(profile.evaluatorAssignments || []).filter((a) => a.year === defaultYear).length} Jatah Lokus ({defaultYear}) • Binding Cepat
                           </span>
                         </button>
                       ) : (
@@ -1287,6 +1363,201 @@ export default function AkunClient({
             </Button>
           </div>
         </div>
+      </FormModal>
+
+      {/* Modal Binding Cepat Evaluator (Multi-Select Lokus per Tahun) */}
+      <FormModal
+        isOpen={isQuickBindOpen}
+        onClose={() => !isSavingQuickBind && setIsQuickBindOpen(false)}
+        title="Binding Cepat Jatah Evaluator"
+        description="Centang beberapa lokus sekaligus untuk menugaskan jatah penilaian evaluator pada tahun tertentu."
+        icon={<Building2 className="w-4 h-4" />}
+        maxWidth="xl"
+        footer={
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-xs text-ink-muted">
+              Terpilih: <strong className="text-brand">{quickBindSelectedUnitIds.length}</strong> dari {allUnits.length} lokus
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={isSavingQuickBind}
+                onClick={() => setIsQuickBindOpen(false)}>
+                Batal
+              </Button>
+              <Button
+                type="button"
+                variant="brand"
+                size="sm"
+                isLoading={isSavingQuickBind}
+                disabled={!quickBindEvaluatorId}
+                onClick={handleSaveQuickBind}>
+                Simpan Penugasan ({quickBindSelectedUnitIds.length} Lokus)
+              </Button>
+            </div>
+          </div>
+        }>
+        {(() => {
+          const otherAssignedMap = new Map<string, string[]>()
+          for (const ev of evaluatorProfiles) {
+            if (ev.id === quickBindEvaluatorId) continue
+            for (const a of ev.evaluatorAssignments || []) {
+              if (a.year === quickBindYear) {
+                const list = otherAssignedMap.get(a.unitId) || []
+                list.push(ev.fullName)
+                otherAssignedMap.set(a.unitId, list)
+              }
+            }
+          }
+
+          const filteredUnits = allUnits.filter((u) => {
+            const matchesSearch =
+              !quickBindSearch.trim() ||
+              u.name.toLowerCase().includes(quickBindSearch.trim().toLowerCase())
+            const isAssignedToOther = otherAssignedMap.has(u.id)
+            const isSelectedByMe = quickBindSelectedUnitIds.includes(u.id)
+            const matchesUnassigned =
+              !quickBindOnlyUnassigned || (!isAssignedToOther && !isSelectedByMe)
+            return matchesSearch && matchesUnassigned
+          })
+
+          return (
+            <div className="space-y-3.5">
+              {/* Pilih Evaluator & Tahun */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="block text-[11px] font-semibold text-ink-secondary">
+                    Akun Evaluator
+                  </label>
+                  <select
+                    value={quickBindEvaluatorId}
+                    onChange={(e) => {
+                      const nextId = e.target.value
+                      setQuickBindEvaluatorId(nextId)
+                      loadQuickBindUnitsFor(nextId, quickBindYear)
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-stroke/70 bg-surface text-xs text-ink focus:outline-none focus:border-brand cursor-pointer">
+                    {evaluatorProfiles.map((ev) => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.fullName} ({ev.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-ink-secondary">
+                    Tahun Evaluasi
+                  </label>
+                  <select
+                    value={quickBindYear}
+                    onChange={(e) => {
+                      const nextYear = Number(e.target.value)
+                      setQuickBindYear(nextYear)
+                      loadQuickBindUnitsFor(quickBindEvaluatorId, nextYear)
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-stroke/70 bg-surface text-xs font-semibold text-ink focus:outline-none focus:border-brand cursor-pointer">
+                    {availableYears.map((y) => (
+                      <option key={y} value={y}>
+                        Tahun {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Pencarian & Aksi Cepat */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={quickBindSearch}
+                    onChange={(e) => setQuickBindSearch(e.target.value)}
+                    placeholder="Cari nama lokus..."
+                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stroke/70 bg-surface text-xs text-ink focus:outline-none focus:border-brand"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const toAdd = filteredUnits.map((u) => u.id)
+                      setQuickBindSelectedUnitIds((prev) => Array.from(new Set([...prev, ...toAdd])))
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/20 text-brand text-[11px] font-semibold cursor-pointer transition-colors">
+                    Pilih Semua ({filteredUnits.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuickBindSelectedUnitIds([])}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold cursor-pointer transition-colors">
+                    Kosongkan
+                  </button>
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-[11px] text-ink-secondary cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={quickBindOnlyUnassigned}
+                  onChange={(e) => setQuickBindOnlyUnassigned(e.target.checked)}
+                  className="rounded border-stroke text-brand focus:ring-brand/30 cursor-pointer"
+                />
+                <span>Hanya tampilkan lokus yang belum memiliki evaluator di tahun {quickBindYear}</span>
+              </label>
+
+              {/* Checklist Daftar Lokus */}
+              <div className="max-h-72 overflow-y-auto rounded-xl border border-stroke/60 divide-y divide-stroke/40 bg-surface-subtle/30">
+                {filteredUnits.length === 0 ? (
+                  <p className="p-6 text-center text-xs text-ink-muted italic">
+                    Tidak ada lokus yang cocok dengan filter.
+                  </p>
+                ) : (
+                  filteredUnits.map((u) => {
+                    const checked = quickBindSelectedUnitIds.includes(u.id)
+                    const otherNames = otherAssignedMap.get(u.id)
+                    return (
+                      <label
+                        key={u.id}
+                        className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer transition-colors ${
+                          checked ? 'bg-indigo-50/60 dark:bg-indigo-950/30' : 'hover:bg-surface-subtle'
+                        }`}>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setQuickBindSelectedUnitIds((prev) => [...prev, u.id])
+                              } else {
+                                setQuickBindSelectedUnitIds((prev) =>
+                                  prev.filter((id) => id !== u.id)
+                                )
+                              }
+                            }}
+                            className="rounded border-stroke text-brand focus:ring-brand/30 cursor-pointer shrink-0"
+                          />
+                          <span className={`truncate ${checked ? 'font-semibold text-ink' : 'text-ink-secondary'}`}>
+                            {u.name}
+                          </span>
+                        </div>
+                        {otherNames && otherNames.length > 0 && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 shrink-0 max-w-[160px] truncate">
+                            Jatah: {otherNames.join(', ')}
+                          </span>
+                        )}
+                      </label>
+                    )
+                  })
+                )}
+              </div>
+            </div>
+          )
+        })()}
       </FormModal>
     </div>
   )

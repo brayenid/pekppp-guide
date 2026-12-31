@@ -298,3 +298,52 @@ export async function unassignEvaluatorUnitAction(userId: string, unitId: string
   revalidatePath('/evaluator')
   return { success: true }
 }
+
+export async function syncEvaluatorAssignmentsBulkAction(
+  userId: string,
+  unitIds: string[],
+  year: number
+) {
+  const admin = await requireSuperAdmin()
+  const uniqueUnitIds = Array.from(new Set(unitIds.filter(Boolean)))
+
+  const profile = await db.profile.findUnique({
+    where: { id: userId },
+    select: { fullName: true, email: true }
+  })
+
+  await db.$transaction([
+    db.evaluatorAssignment.deleteMany({
+      where: { userId, year }
+    }),
+    ...(uniqueUnitIds.length > 0
+      ? [
+          db.evaluatorAssignment.createMany({
+            data: uniqueUnitIds.map((unitId) => ({
+              userId,
+              unitId,
+              year,
+              assignedById: admin.id
+            })),
+            skipDuplicates: true
+          })
+        ]
+      : [])
+  ])
+
+  await ActivityLogService.log({
+    category: 'USER_MGMT',
+    action: 'EVALUATOR_BULK_ASSIGN',
+    description: `Admin memperbarui jatah lokus Evaluator "${profile?.fullName || userId}" untuk tahun ${year} (${uniqueUnitIds.length} lokus).`,
+    metadata: {
+      evaluatorId: userId,
+      evaluatorEmail: profile?.email,
+      year,
+      unitCount: uniqueUnitIds.length
+    }
+  })
+
+  revalidatePath('/admin/akun')
+  revalidatePath('/evaluator')
+  return { success: true, count: uniqueUnitIds.length }
+}
