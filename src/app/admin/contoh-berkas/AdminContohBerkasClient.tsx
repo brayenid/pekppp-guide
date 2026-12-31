@@ -26,13 +26,15 @@ import {
   ArrowUp,
   ArrowDown,
   CheckCircle2,
-  EyeOff
+  EyeOff,
+  MoreVertical
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { Badge } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { ConfirmationModal } from '../../../components/ui/ConfirmationModal'
+import { MediaThumbnail } from '../../../components/media/MediaThumbnail'
 import { MediaPickerModal } from '../../../components/media/MediaPickerModal'
 import { MediaAssetItem } from '../../../actions/media-actions'
 import {
@@ -91,6 +93,21 @@ export function AdminContohBerkasClient({
   const [pickerInitialTab, setPickerInitialTab] = useState<'browse' | 'upload'>('browse')
   const [editingItem, setEditingItem] = useState<CuratedContohBerkasItem | null>(null)
   const [previewItem, setPreviewItem] = useState<CuratedContohBerkasItem | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!openMenuId) return
+    const close = () => setOpenMenuId(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenuId(null)
+    }
+    window.addEventListener('click', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('click', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [openMenuId])
   const [deleteTarget, setDeleteTarget] = useState<CuratedContohBerkasItem | null>(null)
 
   useEffect(() => {
@@ -398,114 +415,133 @@ export function AdminContohBerkasClient({
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
           {filteredItems.map((item, idx) => {
             const badge = getFileTypeBadge(item.mediaAsset?.fileType || 'DOCUMENT')
             const Icon = badge.icon
-            const meta = (item.mediaAsset?.metadata as any) || {}
+            const isMenuOpen = openMenuId === item.id
 
             return (
               <div
                 key={item.id}
-                className="p-4 sm:p-5 rounded-2xl border border-line bg-surface hover:border-brand/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs group">
-                <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                  {/* Order Index Pill */}
-                  <span className="w-7 h-7 rounded-lg bg-surface-subtle border border-line text-xs font-mono font-bold text-ink-muted flex items-center justify-center shrink-0 mt-0.5">
-                    #{idx + 1}
-                  </span>
-
-                  {/* Format Icon */}
-                  <div className={`p-2.5 rounded-xl ${badge.bg} border shrink-0 mt-0.5`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-
-                  {/* Details */}
-                  <div className="min-w-0 space-y-1 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-semibold text-ink-muted uppercase tracking-wider">
-                        {item.category}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${badge.bg}`}>
-                        {badge.label}
-                      </span>
-                      {!item.isActive && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                          Disembunyikan (Draft)
-                        </span>
-                      )}
-                    </div>
-
-                    <h4 className="text-sm sm:text-base font-semibold text-ink group-hover:text-brand transition-colors leading-snug">
-                      {item.title}
-                    </h4>
-
-                    {item.description && (
-                      <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
-
-                    <div className="text-[11px] text-ink-muted font-mono flex items-center gap-2 pt-0.5">
-                      <span className="truncate max-w-[200px]">{item.mediaAsset?.fileName}</span>
-                      <span>•</span>
-                      <span>{formatBytes(item.mediaAsset?.fileSize)}</span>
-                      <span>•</span>
-                      <span>{item.mediaAsset?.downloadCount || 0}x diunduh</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Action Controls */}
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center border-t sm:border-t-0 border-line pt-2 sm:pt-0 w-full sm:w-auto justify-between sm:justify-end">
-                  {/* Active Toggle */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleActive(item)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-                      item.isActive
-                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
-                        : 'bg-surface-subtle text-ink-muted border-line hover:text-ink'
-                    }`}
-                    title={item.isActive ? 'Klik untuk sembunyikan dari lokus' : 'Klik untuk tampilkan ke lokus'}>
-                    {item.isActive ? (
-                      <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Publik</span>
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5 text-ink-muted" />
-                        <span>Draft</span>
-                      </>
-                    )}
-                  </button>
-
-                  {/* Preview */}
+                className="relative p-2.5 rounded-2xl border border-line bg-surface hover:border-brand/50 hover:shadow-xs transition-all flex flex-col gap-2 shadow-2xs group">
+                {/* Compact Header: Icon + Title + ⋮ Dropdown */}
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <button
                     type="button"
                     onClick={() => setPreviewItem(item)}
-                    className="p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-subtle border border-line cursor-pointer"
-                    title="Pratinjau Berkas">
-                    <Eye className="w-4 h-4" />
+                    className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer">
+                    <span
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${badge.bg}`}>
+                      <Icon className="w-3.5 h-3.5" />
+                    </span>
+                    <span
+                      title={item.title}
+                      className="text-xs font-semibold text-ink group-hover:text-brand truncate">
+                      {item.title}
+                    </span>
                   </button>
 
-                  {/* Edit */}
-                  <button
-                    type="button"
-                    onClick={() => setEditingItem(item)}
-                    className="p-2 rounded-xl text-ink-muted hover:text-brand hover:bg-brand/10 border border-line cursor-pointer"
-                    title="Ubah Judul & Petunjuk Lokus">
-                    <Edit2 className="w-4 h-4" />
-                  </button>
+                  <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenMenuId(isMenuOpen ? null : item.id)}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                        isMenuOpen
+                          ? 'bg-surface-subtle text-ink'
+                          : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                      }`}
+                      title="Opsi berkas">
+                      <MoreVertical className="w-3.5 h-3.5" />
+                    </button>
 
-                  {/* Remove from Curated List */}
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(item)}
-                    className="p-2 rounded-xl text-ink-muted hover:text-rose-600 hover:bg-rose-500/10 border border-line cursor-pointer"
-                    title="Lepaskan dari Contoh Berkas">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    {isMenuOpen && (
+                      <div className="absolute right-0 top-full mt-1 w-44 z-40 rounded-xl border border-line bg-surface shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-100">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenMenuId(null)
+                            setPreviewItem(item)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                          <Eye className="w-3.5 h-3.5 text-brand" />
+                          <span>Pratinjau</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenMenuId(null)
+                            handleToggleActive(item)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                          {item.isActive ? (
+                            <>
+                              <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                              <span>Jadikan Draft</span>
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>Publikasikan</span>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenMenuId(null)
+                            setEditingItem(item)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                          <Edit2 className="w-3.5 h-3.5 text-ink-muted" />
+                          <span>Ubah Judul &amp; Info</span>
+                        </button>
+
+                        <div className="my-1 border-t border-line/60" />
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenMenuId(null)
+                            setDeleteTarget(item)
+                          }}
+                          className="w-full px-3 py-1.5 flex items-center gap-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-left cursor-pointer">
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Lepaskan</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Lightweight Thumbnail */}
+                <button
+                  type="button"
+                  onClick={() => setPreviewItem(item)}
+                  className="w-full text-left cursor-pointer focus:outline-none relative">
+                  <MediaThumbnail
+                    assetId={item.mediaAssetId}
+                    fileUrl={item.mediaAsset?.fileUrl || ''}
+                    fileName={item.mediaAsset?.fileName || item.title}
+                    fileType={item.mediaAsset?.fileType || 'DOCUMENT'}
+                  />
+                  {!item.isActive && (
+                    <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/90 text-white shadow-xs">
+                      DRAFT
+                    </span>
+                  )}
+                </button>
+
+                {/* Micro Footer */}
+                <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink-muted px-0.5">
+                  <span className="truncate">
+                    #{idx + 1} • {item.category}
+                  </span>
+                  <span className="font-mono shrink-0">
+                    {formatBytes(item.mediaAsset?.fileSize)}
+                  </span>
                 </div>
               </div>
             )

@@ -22,10 +22,12 @@ import {
   Clock,
   ChevronDown,
   Loader2,
-  FolderOpen
+  FolderOpen,
+  MoreVertical
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/PageHeader'
+import { MediaThumbnail } from '../../../components/media/MediaThumbnail'
 import type { CuratedContohBerkasItem } from '../../../actions/contoh-berkas-actions'
 
 function formatBytes(bytes?: number | null): string {
@@ -102,6 +104,21 @@ export function OpdContohBerkasClient({
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
   const [previewItem, setPreviewItem] = useState<CuratedContohBerkasItem | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!openMenuId) return
+    const close = () => setOpenMenuId(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenuId(null)
+    }
+    window.addEventListener('click', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('click', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [openMenuId])
 
   // Paginasi Load More Tanpa Gimmick
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
@@ -463,119 +480,106 @@ export function OpdContohBerkasClient({
         </div>
       ) : viewMode === 'grid' ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             {displayedItems.map((item) => {
               const badge = getFileTypeBadge(item.mediaAsset?.fileType || 'DOCUMENT')
-              const meta = (item.mediaAsset?.metadata as any) || {}
-              const related = Array.isArray(meta.relatedAspects) ? meta.relatedAspects : []
               const Icon = badge.icon
+              const isMenuOpen = openMenuId === item.id
 
               return (
                 <div
                   key={item.id}
-                  className="p-4 sm:p-5 rounded-2xl border border-line bg-surface hover:border-brand/40 shadow-2xs transition-all flex flex-col justify-between gap-4 group">
-                  <div className="space-y-3">
-                    {/* Category Pill + Format Badge */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold text-ink-muted uppercase tracking-wider truncate">
-                        {item.category}
+                  className="relative p-2.5 rounded-2xl border border-line bg-surface hover:border-brand/50 hover:shadow-xs shadow-2xs transition-all flex flex-col gap-2 group">
+                  {/* Compact Header: Icon + Title + ⋮ Dropdown */}
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(item)}
+                      className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer">
+                      <span
+                        className={`w-6 h-6 rounded-lg ${badge.iconBg} flex items-center justify-center shrink-0`}>
+                        <Icon className="w-3.5 h-3.5" />
                       </span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${badge.bg}`}>
-                        {badge.label}
+                      <span
+                        title={item.title}
+                        className="text-xs font-semibold text-ink group-hover:text-brand truncate">
+                        {item.title}
                       </span>
-                    </div>
+                    </button>
 
-                    {/* Icon & Title */}
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl ${badge.iconBg} flex items-center justify-center shrink-0 mt-0.5`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs sm:text-sm font-semibold text-ink group-hover:text-brand transition-colors line-clamp-2 leading-snug">
-                          {item.title}
-                        </h4>
-                        <div className="text-[11px] text-ink-muted font-mono mt-1 flex items-center gap-2">
-                          <span className="truncate max-w-[140px]">
-                            {item.mediaAsset?.fileName}
-                          </span>
-                          <span>•</span>
-                          <span>{formatBytes(item.mediaAsset?.fileSize)}</span>
+                    <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenuId(isMenuOpen ? null : item.id)}
+                        className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                          isMenuOpen
+                            ? 'bg-surface-subtle text-ink'
+                            : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                        }`}
+                        title="Opsi berkas">
+                        <MoreVertical className="w-3.5 h-3.5" />
+                      </button>
+
+                      {isMenuOpen && (
+                        <div className="absolute right-0 top-full mt-1 w-44 z-40 rounded-xl border border-line bg-surface shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-100">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null)
+                              setPreviewItem(item)
+                            }}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                            <Eye className="w-3.5 h-3.5 text-brand" />
+                            <span>Pratinjau</span>
+                          </button>
+
+                          <a
+                            href={`/api/media/${item.mediaAssetId}/download`}
+                            download
+                            onClick={() => setOpenMenuId(null)}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                            <Download className="w-3.5 h-3.5 text-ink-muted" />
+                            <span>Unduh Berkas</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null)
+                              handleCopyLink(item.mediaAssetId)
+                            }}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                            {copiedId === item.mediaAssetId ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5 text-ink-muted" />
+                            )}
+                            <span>Salin Tautan</span>
+                          </button>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Petunjuk Penggunaan bagi Lokus */}
-                    {item.description && (
-                      <p className="text-xs text-ink-muted line-clamp-3 leading-relaxed font-normal bg-surface-subtle/40 p-2.5 rounded-xl border border-line/60">
-                        {item.description}
-                      </p>
-                    )}
-
-                    {/* Metadata Chips: Instansi & Keterkaitan Aspek */}
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
-                      {meta.source && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-subtle text-ink-muted border border-line">
-                          <Building className="w-3 h-3 text-ink-muted" />
-                          <span className="truncate max-w-[120px]">{meta.source}</span>
-                        </span>
                       )}
-
-                      {meta.version && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-subtle text-ink-muted border border-line font-mono">
-                          <Clock className="w-3 h-3 text-ink-muted" />
-                          <span>{meta.version}</span>
-                        </span>
-                      )}
-
-                      {related.map((asp: string) => (
-                        <span
-                          key={asp}
-                          className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-brand/10 text-brand border border-brand/20">
-                          Aspek {asp}
-                        </span>
-                      ))}
                     </div>
                   </div>
 
-                  {/* Footer Actions */}
-                  <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
-                      {/* Preview Button */}
-                      <button
-                        type="button"
-                        onClick={() => setPreviewItem(item)}
-                        className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-                        title="Lihat Pratinjau">
-                        <Eye className="w-4 h-4" />
-                      </button>
+                  {/* Lightweight Thumbnail */}
+                  <button
+                    type="button"
+                    onClick={() => setPreviewItem(item)}
+                    className="w-full text-left cursor-pointer focus:outline-none">
+                    <MediaThumbnail
+                      assetId={item.mediaAssetId}
+                      fileUrl={item.mediaAsset?.fileUrl || ''}
+                      fileName={item.mediaAsset?.fileName || item.title}
+                      fileType={item.mediaAsset?.fileType || 'DOCUMENT'}
+                    />
+                  </button>
 
-                      {/* Copy Link Button */}
-                      <button
-                        type="button"
-                        onClick={() => handleCopyLink(item.mediaAssetId)}
-                        className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-                        title="Salin Tautan Unduhan">
-                        {copiedId === item.mediaAssetId ? (
-                          <Check className="w-4 h-4 text-emerald-600" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                      </button>
-
-                      <span className="text-[10px] text-ink-muted font-mono pl-1">
-                        {item.mediaAsset?.downloadCount || 0}x unduh
-                      </span>
-                    </div>
-
-                    {/* Download Link */}
-                    <a
-                      href={`/api/media/${item.mediaAssetId}/download`}
-                      download
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface border border-line hover:bg-brand hover:border-brand hover:text-white text-ink text-xs font-semibold transition-colors shadow-2xs">
-                      <Download className="w-3 h-3" />
-                      <span>Unduh</span>
-                    </a>
+                  {/* Micro Footer */}
+                  <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink-muted px-0.5">
+                    <span className="truncate">{item.category}</span>
+                    <span className="font-mono shrink-0">
+                      {formatBytes(item.mediaAsset?.fileSize)}
+                    </span>
                   </div>
                 </div>
               )

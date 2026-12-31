@@ -18,7 +18,8 @@ import {
   FolderOpen,
   Download,
   Sparkles,
-  Link2
+  Link2,
+  MoreVertical
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/PageHeader'
@@ -33,6 +34,7 @@ import {
 } from '../../../actions/evidence-slot-actions'
 import { ConfirmationModal } from '../../../components/ui/ConfirmationModal'
 import { MediaPickerModal } from '../../../components/media/MediaPickerModal'
+import { MediaThumbnail } from '../../../components/media/MediaThumbnail'
 import { MediaAssetItem } from '../../../actions/media-actions'
 import { formatFileUrl } from '../../../lib/utils'
 
@@ -73,6 +75,21 @@ export function EvidenceGuideManagerClient({ initialSlots }: { initialSlots: Slo
   const [slots, setSlots] = useState<SlotWithGuide[]>(initialSlots)
   const [activeAspect, setActiveAspect] = useState<string>('I')
   const [previewFile, setPreviewFile] = useState<string | null>(null)
+  const [openExampleMenuKey, setOpenExampleMenuKey] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!openExampleMenuKey) return
+    const close = () => setOpenExampleMenuKey(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenExampleMenuKey(null)
+    }
+    window.addEventListener('click', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('click', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [openExampleMenuKey])
   const [loadingSlot, setLoadingSlot] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<{ slotKey: string; slotTitle: string; exampleUrl: string } | null>(null)
   const [pickerTargetSlot, setPickerTargetSlot] = useState<{ slotKey: string; title: string } | null>(null)
@@ -372,78 +389,124 @@ export function EvidenceGuideManagerClient({ initialSlots }: { initialSlots: Slo
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                     {slot.exampleImages!.map((imgUrl, idx) => {
                       const lower = imgUrl.toLowerCase()
                       const isPdf = lower.endsWith('.pdf')
-                      const isImage = lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.webp')
+                      const isImage =
+                        lower.endsWith('.png') ||
+                        lower.endsWith('.jpg') ||
+                        lower.endsWith('.jpeg') ||
+                        lower.endsWith('.webp')
                       const readableName = getReadableNameFromUrl(imgUrl, idx)
+                      const menuKey = `${slot.slotKey}__${idx}`
+                      const isMenuOpen = openExampleMenuKey === menuKey
 
                       return (
                         <div
                           key={idx}
-                          className="p-3 rounded-xl border border-line bg-surface hover:border-brand/40 transition-all flex items-center justify-between gap-2 shadow-2xs group">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewFile(imgUrl)}
-                            className="flex items-center gap-2.5 min-w-0 text-left hover:underline cursor-pointer flex-1">
-                            {isPdf ? (
-                              <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 border border-rose-500/20 shrink-0">
-                                <FileText className="w-4 h-4" />
-                              </div>
-                            ) : isImage ? (
-                              <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 border border-purple-500/20 shrink-0">
-                                <ImageIcon className="w-4 h-4" />
-                              </div>
-                            ) : (
-                              <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 border border-blue-500/20 shrink-0">
-                                <FileText className="w-4 h-4" />
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <span className="text-xs font-semibold text-ink group-hover:text-brand truncate block">
-                                {readableName}
-                              </span>
-                              <span className="text-[10px] text-ink-muted block truncate font-mono">
-                                {isPdf ? 'Dokumen PDF' : isImage ? 'File Gambar' : 'Dokumen Format'}
-                              </span>
-                            </div>
-                          </button>
-
-                          <div className="flex items-center gap-1 shrink-0">
-                            {/* Preview */}
+                          className="relative p-2.5 rounded-xl border border-line bg-surface hover:border-brand/50 hover:shadow-xs transition-all flex flex-col gap-2 shadow-2xs group">
+                          {/* Compact Header: Icon + Name + ⋮ Dropdown */}
+                          <div className="flex items-center justify-between gap-1.5 min-w-0">
                             <button
                               type="button"
                               onClick={() => setPreviewFile(imgUrl)}
-                              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-                              title="Lihat Pratinjau">
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              className="flex items-center gap-1.5 min-w-0 text-left cursor-pointer flex-1">
+                              <span
+                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${
+                                  isPdf
+                                    ? 'bg-rose-500/10 text-rose-600 border-rose-500/20'
+                                    : isImage
+                                      ? 'bg-purple-500/10 text-purple-600 border-purple-500/20'
+                                      : 'bg-blue-500/10 text-blue-600 border-blue-500/20'
+                                }`}>
+                                {isImage ? (
+                                  <ImageIcon className="w-3.5 h-3.5" />
+                                ) : (
+                                  <FileText className="w-3.5 h-3.5" />
+                                )}
+                              </span>
+                              <span
+                                title={readableName}
+                                className="text-[11px] font-semibold text-ink group-hover:text-brand truncate">
+                                {readableName}
+                              </span>
                             </button>
 
-                            {/* Download */}
-                            <a
-                              href={formatFileUrl(imgUrl)}
-                              download
-                              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-                              title="Unduh Berkas">
-                              <Download className="w-3.5 h-3.5" />
-                            </a>
+                            <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => setOpenExampleMenuKey(isMenuOpen ? null : menuKey)}
+                                className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                                  isMenuOpen
+                                    ? 'bg-surface-subtle text-ink'
+                                    : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                                }`}
+                                title="Opsi berkas">
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
 
-                            {/* Delete / Unlink */}
-                            <button
-                              type="button"
-                              disabled={isProcessing}
-                              onClick={() =>
-                                setDeleteTarget({
-                                  slotKey: slot.slotKey,
-                                  slotTitle: slot.title,
-                                  exampleUrl: imgUrl
-                                })
-                              }
-                              className="p-1.5 rounded-lg text-ink-muted hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                              title="Lepaskan berkas panduan ini">
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                              {isMenuOpen && (
+                                <div className="absolute right-0 top-full mt-1 w-40 z-40 rounded-xl border border-line bg-surface shadow-lg py-1 text-xs animate-in fade-in zoom-in-95 duration-100">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenExampleMenuKey(null)
+                                      setPreviewFile(imgUrl)
+                                    }}
+                                    className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                                    <ExternalLink className="w-3.5 h-3.5 text-brand" />
+                                    <span>Pratinjau</span>
+                                  </button>
+
+                                  <a
+                                    href={formatFileUrl(imgUrl)}
+                                    download
+                                    onClick={() => setOpenExampleMenuKey(null)}
+                                    className="w-full px-3 py-1.5 flex items-center gap-2 text-ink hover:bg-surface-subtle text-left cursor-pointer">
+                                    <Download className="w-3.5 h-3.5 text-ink-muted" />
+                                    <span>Unduh</span>
+                                  </a>
+
+                                  <div className="my-1 border-t border-line/60" />
+
+                                  <button
+                                    type="button"
+                                    disabled={isProcessing}
+                                    onClick={() => {
+                                      setOpenExampleMenuKey(null)
+                                      setDeleteTarget({
+                                        slotKey: slot.slotKey,
+                                        slotTitle: slot.title,
+                                        exampleUrl: imgUrl
+                                      })
+                                    }}
+                                    className="w-full px-3 py-1.5 flex items-center gap-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-left cursor-pointer">
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span>Lepaskan</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Lightweight Thumbnail */}
+                          <button
+                            type="button"
+                            onClick={() => setPreviewFile(imgUrl)}
+                            className="w-full text-left cursor-pointer focus:outline-none">
+                            <MediaThumbnail
+                              assetId={`guide_${slot.slotKey}_${idx}_${imgUrl.slice(-16)}`}
+                              fileUrl={formatFileUrl(imgUrl)}
+                              fileName={readableName}
+                              fileType={isPdf ? 'PDF' : isImage ? 'IMAGE' : 'DOCUMENT'}
+                              sourceType="EVIDENCE_MASTER"
+                            />
+                          </button>
+
+                          {/* Micro Footer */}
+                          <div className="text-[10px] text-ink-muted font-mono truncate px-0.5">
+                            {isPdf ? 'Dokumen PDF' : isImage ? 'File Gambar' : 'Dokumen Format'}
                           </div>
                         </div>
                       )
